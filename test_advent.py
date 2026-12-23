@@ -169,6 +169,15 @@ def play(page, args):
             return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x => x)
         }""")
 
+        page.wait_for_selector("#newYear:not([hidden])", timeout=9500)
+        assert page.locator("#newYear .myScore").is_visible()
+        assert page.locator("#house .reunion").count() == 7
+        assert page.evaluate('''() => {
+            const roof = document.querySelector('#top > svg').getBoundingClientRect()
+            const door = document.querySelector('#entry').getBoundingClientRect()
+            return roof.top > 0 && door.bottom <= innerHeight && door.bottom > roof.bottom
+        }''')
+
     check_house()
     day(25)
     rows = page.locator(".row14")
@@ -275,6 +284,8 @@ def play(page, args):
 
     day(30)
     # Save the draft, reopen the same deep link and finish without resetting.
+    tap("pet")
+    assert page.locator("#mew").inner_text() == "Я залезу."
     page.locator("#treeMore").tap()
     hill = page.locator("#treeHill")
     assert hill.get_attribute("aria-valuenow") == "19"
@@ -307,7 +318,12 @@ def play(page, args):
     check_fireworks()
     if args.images:
         page.screenshot(path=str(Path.cwd().joinpath(f"week-{args.width}-31-fireworks.png")))
+    if not args.reduce:
+        page.locator("#encore").tap()
+        page.locator("#finishScene").tap()
+        page.wait_for_selector("#newYear:not([hidden])")
     page.locator("#filmReplay").tap()
+    assert not page.locator(".wideShot").count()
     for i in range(1,7):
         page.wait_for_selector("#box .movie13")
         page.locator(f'#box .primary[data-cmd="movie{i}"]').tap()

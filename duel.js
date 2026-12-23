@@ -29,8 +29,8 @@ const {duelIntro, duelCompare, duelActions} = (() => {
     url.searchParams.set('duel', score)
     const chain = groupScores(j).slice(-19)
     if (chain.length) url.searchParams.set('chain', chain.join('.'))
-    const question = chain.length ? 'Теперь твоя очередь.' : score === 100 ? 'Попробуешь тоже?' : 'Сколько у тебя получится?'
-    const text = `${eyeHooks[j].join(' ')} У меня ${score} из 100. ${question}`
+    const line = storyLines(j,score).join(' ').replace(/([^!.?])$/, '$1.')
+    const text = `${line} У меня ${score} из 100. ${eyeHooks[j].join(' ')}` + (chain.length ? ' Теперь твоя очередь.' : '')
     return {text, url: url.href}
   }
 
@@ -67,6 +67,7 @@ const {duelIntro, duelCompare, duelActions} = (() => {
     const {url, text} = invitation(j, score)
     const telegram = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&amp;text=' + encodeURIComponent(text)
     return `<div class="duel" data-duel-day="${j}">
+      <div class="duelRow">
       <button type="button" class="duelInvite" data-duel="toggle" aria-expanded="false" aria-controls="duelOptions${j}">
         <svg width="25" height="22" viewBox="0 0 25 22" fill="none" aria-hidden="true">
           <path d="M1 6 22 3 24 17 3 20Z" fill="#fae3c2" stroke="currentColor" stroke-width="1.5"/>
@@ -74,14 +75,15 @@ const {duelIntro, duelCompare, duelActions} = (() => {
           <circle cx="13" cy="12" r="2.7" fill="#a32b25"/>
         </svg>${groupScores(j).length?'Передать эстафету':'Вызвать друга'}
       </button>
+      <button type="button" class="duelStory" data-duel="story" aria-label="Сохранить открытку для сторис за ${25+j} декабря">Для сторис</button>
+      </div>
+      <div class="duelNotice" role="status" aria-live="polite"></div>
       <div class="duelOptions" id="duelOptions${j}" hidden>
         <div class="duelLinks">
           <a href="${telegram}" target="_blank" rel="noopener noreferrer">Telegram</a>
           <button type="button" data-duel="copy">Копировать</button>
-          <button type="button" data-duel="story" aria-label="Сохранить открытку для сторис">Для сторис</button>
         </div>
         <div class="relayNote">${groupScores(j).length?'В ссылке до 20 последних результатов без имен, включая твой.':'Друг увидит твой счет. Ответ откроется после игры.'}</div>
-        <div class="duelNotice" role="status" aria-live="polite"></div>
         <textarea readonly rows="4" aria-label="Приглашение со ссылкой для копирования" hidden></textarea>
       </div>
     </div>`
@@ -102,7 +104,7 @@ const {duelIntro, duelCompare, duelActions} = (() => {
       if (!options.hidden) root.scrollIntoView({block: 'nearest'})
       return
     }
-    if (options.hidden) return
+    if (options.hidden && button.dataset.duel !== 'story') return
     const j = Number(root.dataset.duelDay), score = points(j)
     if (score === null) return
     const {text, url} = invitation(j, score)

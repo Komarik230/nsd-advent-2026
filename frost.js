@@ -29,6 +29,9 @@ const frostGame = (() => {
       return `<i style="bottom:${position(n)}">${i % 2 ? '' : temp(n)}</i>`
     }).join('')
   const ice = value => Math.max(0, Math.min(1, (4 - value) / 42))
+  const winterSky = `<svg class="frost-snowfall" aria-hidden="true" viewBox="0 0 310 380" preserveAspectRatio="none">
+    ${Array.from({length:48},(_,i)=>`<circle cx="${(117*i+23)%313}" cy="${(53*i+30)%359}" r="${i%4===0?1.7:1}"/>`).join('')}
+  </svg>`
   const crystals = `<svg class="frost-pane" aria-hidden="true" viewBox="0 0 300 325" preserveAspectRatio="none">
     ${[0,1,2,3].map(i=>`<g transform="translate(${i%2?300:0} ${i>1?325:0}) scale(${i%2?-.88:.55} ${(i>1?-1:1)*(i%2?.88:.55)})">
       <path d="M0 94L4 57 11 68 7 37 15 43 12 27 34 39 22 17 58 20 47 10 101 0H0Z" fill="#9adbd0" opacity=".3"/>
@@ -51,20 +54,19 @@ const frostGame = (() => {
   function render(g) {
     const controls = keys.map(k => `
       <div class="frost-choice frost-${k}">
-        <span>${years[k]} год</span>
-        <b>${labels[k]}</b>
+        <div class="frost-caption"><b>${labels[k]}</b><span>${years[k]}<i> год</i></span></div>
         <output>${celsius(g[k])}</output>
         <div>${[-1, 1].map(delta => `<button type="button" aria-label="${labels[k]}, ${delta < 0 ? 'уменьшить' : 'увеличить'} на градус" data-frost-step="${k}:${delta}">${delta < 0 ? '−' : '+'}</button>`).join('')}</div>
       </div>`).join('')
     panel(`<section class="frost-game">
       <div class="frost-ask">Угадай рекорды тепла и холода в Москве 31&nbsp;декабря.</div>
-      <div class="frost-instruction">Передвинь обе отметки с точностью до градуса.</div>
+      <div class="frost-instruction">Сдвинь обе метки на термометре.</div>
       <div class="frost-stage">
-        ${street}${crystals}
+        ${winterSky}${street}${crystals}
         ${thermometer(keys.map(k => `<div class="frost-handle frost-${k}" id="${k==='high'?'frostHigh':'frostLow'}" role="slider" tabindex="0" aria-label="${labels[k]} 31 декабря ${years[k]} года" aria-orientation="vertical"></div>`).join(''))}
         <div class="frost-controls">${controls}</div>
       </div>
-      <button type="button" class="primary" id="frostCheck">Проверить</button>
+      <button type="button" class="primary" id="frostCheck">Открыть архив погоды</button>
     </section>`)
     const root = document.querySelector('.frost-game')
     const pad = root.querySelector('.frost-pad')
@@ -74,6 +76,7 @@ const frostGame = (() => {
     const buttons = root.querySelectorAll('[data-frost-step]')
     function update() {
       root.style.setProperty('--rimIce', ice(g[g.active || 'low']))
+      root.dataset.active = g.active || ''
       for (const k of keys) {
         const [min, max] = bounds(k)
         const el = handles[k]
@@ -127,6 +130,7 @@ const frostGame = (() => {
         (value >= (g.high + g.low) / 2 ? 'high' : 'low')
       drag = {k, id:e.pointerId, offset:direct ? g[k] - value : 0}
       pad.setPointerCapture(e.pointerId)
+      root.dataset.active = k
       handles[k].classList.add('frost-moving')
       if (!direct) change(k, value)
     }

@@ -13,6 +13,28 @@
     radial-gradient(circle,#b8e3d8 0 1px,transparent 1.6px) 9px 23px / 34px 73px;
   opacity:.73;
 }
+.midnight-neighbours {position:absolute;inset:auto 0 56px;width:100%;height:68%;pointer-events:none;z-index:-1}
+#box .game6 .midnight-stage .midnight-step {position:relative;z-index:1}
+#box .game6 .midnight-stage .midnight-step:before {
+  position:absolute;z-index:-1;content:"";inset:-1px 0 -12px;background:#132e45;
+}
+body #modal #box .game6 .midnight-stage .midnight-step button {border:none;color:#fff4d8;font-size:29px}
+body #modal #box .game6 .midnight-stage .midnight-step button:active {background:#fff4d8;color:#132e45}
+  body.inside13 #modal #box:has(.midnight-game) .duelIntro {color:#ffd590}
+  body.inside13 #modal #box:has(.midnight-game) {background-color:#132e45;color:#fff4d8}
+  body.inside13 #modal #box:has(.midnight-game)>.line {background:#132e45;border:0}
+  body.inside13 #modal #box:has(.midnight-game) .line :is(.back,.issueDate),
+  body.inside13 #modal #box:has(.midnight-game) .withPet h2 {color:#ffcd79}
+  body.inside13 #modal #box:has(.midnight-game) .midnight-question {color:#fff7e6}
+  body.inside13 #modal #box:has(.midnight-game) .midnight-guide {color:#c7e4db}
+  body.inside13 #modal #box .game6 button#midnightConfirm {
+    background:#ffcd79;color:#132e45;letter-spacing:-.02em;
+  }
+@media (orientation:portrait),(min-height:541px) {
+  body.inside13 #modal #box .game6 .midnight-stage {
+    margin-inline:calc(-1 * var(--gutter));padding-inline:var(--gutter);
+  }
+}
 .midnight-building {
   position:relative;margin:0 auto;width:min(93%,39vh,328px);
   filter:drop-shadow(3px 4px 2px #011b23aa);
@@ -41,7 +63,15 @@
 }
 @media (prefers-reduced-motion:no-preference) {
   body:not(.pause) #midnightGrid .is-lit i {animation:midnight-light .26s ease-out var(--midnight-delay) backwards}
+  body:not(.pause) #midnightGrid.midnight-first span:nth-child(-n+5) i {
+    animation:midnight-tap .85s ease-in-out .75s;
+  }
+  body:not(.pause) #midnightGrid.midnight-first span:nth-child(2) i {animation-delay:.84s}
+  body:not(.pause) #midnightGrid.midnight-first span:nth-child(3) i {animation-delay:.93s}
+  body:not(.pause) #midnightGrid.midnight-first span:nth-child(4) i {animation-delay:1.02s}
+  body:not(.pause) #midnightGrid.midnight-first span:nth-child(5) i {animation-delay:1.11s}
 }
+@keyframes midnight-tap {40% {box-shadow:inset 0 0 0 2px #ffd783}}
 @keyframes midnight-light {
   from {opacity:.25;transform:scale(.88)}
   48% {opacity:1;transform:scale(1.09);box-shadow:0 0 14px 3px #ffd85ba6}

@@ -41,6 +41,10 @@ const sunGame = (() => {
       <path fill="#fac080" d="M0 29L360 24V76H0Z"/>
       <path fill="url(#sunWeave)" d="M0 0H360V76H0Z"/>
       <path class="sunShade" fill="#22234b" d="M0 0H360V76H0Z"/>
+      <g class="sunRibbon">
+        <path d="M0 17Q76 45 148 15T324 5L360 0Q276 10 227 4T110 26Q57 44 0 17" fill="#8ed9c1"/>
+        <path d="M0 12Q73 42 150 8T344 5Q248 -12 181 1T89 28Q57 35 0 12" fill="#d0dfb0"/>
+      </g>
       <g class="sunDisc">
       <circle cx="204" cy="43" r="30" fill="none" stroke="#ffedbf" stroke-dasharray=".9 3" stroke-width="4"/>
       <circle cx="206" cy="45" r="25" fill="#be744f" opacity=".36"/>
@@ -54,6 +58,7 @@ const sunGame = (() => {
       <path d="M0 58Q48 42 129 51L213 48L289 54L360 38V76H0Z" fill="#a2cbbf"/>
       <path d="M94 51L228 48L264 53L189 52L206 55L126 58Z" fill="#f3edc4"/>
       ${pine(11, 62, 1.24)}${pine(48, 65, .88)}${pine(314, 54, .82)}
+      <path class="sunSmoke" d="M293 24Q297 18 287 17T279 11Q265 8 261 0L276 0Q267 5 282 7T291 12Q288 14 296 17T293 24" fill="#f3efda"/>
       <g transform="translate(264 25)">
         <path d="M0 32V16L14 3L43 13V32Z" fill="#953e35"/>
         <path d="M14 4L43 12V32H14Z" fill="#79353a"/>
@@ -96,14 +101,15 @@ const sunGame = (() => {
       <span class="sunName"><strong></strong><span>День · ${cities[id].length}</span></span>
     </button>`).join('')
     const slips = [2,0,1].map(i => `<button type="button" class="sunChoice" data-city="${i}">${cities[i].name}</button>`).join('')
-    panel(`<div class="sunTask">Перетащи название к&nbsp;полоске или нажми сначала на город, потом на полоску.</div>
+    panel(`<div class="sunTask">Выбери город, затем полоску.</div>
       <div class="sunBoard">${landscape()}${legend()}${scale()}${rows}
-        <div class="sunBank">${slips}<div class="sunSwap" hidden>Чтобы поменять два города местами, нажми на них по очереди.</div></div>
+        <div class="sunBank">${slips}<div class="sunSwap" hidden>Нажми на два города, чтобы поменять их местами.</div></div>
         <div class="sunNote">Время местное</div>
         <div class="sunLive" role="status"></div>
       </div>
-      <button type="button" class="primary sunCheck" disabled>Проверить</button>`)
+      <button type="button" class="primary sunCheck" disabled>Узнать время восхода</button>`)
     const board = document.querySelector('.game6 .sunBoard')
+    const task = document.querySelector('.game6 .sunTask')
     const choices = board.querySelectorAll('.sunChoice')
     const lanes = board.querySelectorAll('.sunRow')
     const submit = document.querySelector('.game6 .sunCheck')
@@ -120,15 +126,21 @@ const sunGame = (() => {
         lane.dataset.filled = String(!!name)
         lane.setAttribute('aria-pressed',String(selected===lane))
         lane.setAttribute('aria-label',`Полоска ${i+1}. ${name || 'Выбери город'}. ${hours(cities[g.order[i]])}`)
-        lane.querySelector('strong').textContent = name || 'Какой город?'
+        lane.querySelector('strong').textContent = name || 'Город'
       })
       choices.forEach(button => {
         button.disabled = g.answers.includes(+button.dataset.city)
         button.setAttribute('aria-pressed', String(selected===button))
       })
-      board.querySelector('.sunSwap').hidden = !ready(g)
-      submit.disabled = !ready(g)
+      const done = ready(g)
+      board.querySelector('.sunSwap').hidden = !done
+      submit.disabled = !done
+      task.textContent = selected
+        ? city(selected)<0 ? 'Выбери город внизу.' :
+          cities[city(selected)].name + ' — выбери полоску.'
+        : done ? 'Так и оставим?' : 'Выбери город, затем полоску.'
       board.classList.toggle('sunHolding', !!selected)
+      board.classList.toggle('sunUntouched', !selected && g.answers.every(i=>i<0))
     }
     function assign(first, second) {
       // A city can move to an empty strip or displace another label. Two assigned

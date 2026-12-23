@@ -1,14 +1,45 @@
 /* Type on the page, with only the four paper illustrations moving. */
-#box .game6 .rank-count {
-  color: #0c3033;
-  display: flex;
-  align-items: baseline;
-  gap: .3em;
-  margin: 15px 0 7px;
-  font-size: 15px;
-  font-weight: 640;
+#box .game6 .rank-guide {
+  color:#0c3033;
+  margin:6px 0 0;
+  padding:0;
+  font-variant-numeric:tabular-nums;
 }
-#box .game6 .rank-count b {font-weight:730; color:#a32b25}
+body #modal #box .game6 .rank-notes {margin:0;padding:0;border:0;background:none;color:inherit}
+body #modal #box .game6 .rank-notes summary {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+  margin:0;
+  padding:0;
+  min-height:44px;
+  list-style:none;
+  cursor:pointer;
+  line-height:1.15;
+  font-size:clamp(14px,3.8vw,16px);
+  font-weight:495;
+  color:#375654;
+}
+#box .rank-notes summary::-webkit-details-marker {display:none}
+#box .rank-notes summary::before,#box .rank-notes summary::after {display:none}
+#box .game6 .rank-count b {font-weight:730;color:#a32b25;margin-left:.08em}
+#box .rank-all {display:flex;align-items:center;gap:8px;font-weight:595;color:#0c3033}
+#box .rank-all::after {content:'+';font-size:1.24em;color:#a32b25}
+#box .rank-notes[open] .rank-all::after {content:'−'}
+#box .rank-notes[open] + .rank-one {display:none}
+#box .rank-one {
+  font-size:clamp(17px,4.7vw,21px);
+  font-weight:640;
+  letter-spacing:-.013em;
+  line-height:1.1;
+  padding-left:.72em;
+  border-left:4px solid #e8ad44;
+  min-height:2.2em;
+  display:flex;
+  align-items:center;
+  text-wrap:balance;
+}
 #box .game6 .clues14 {
   display: grid;
   gap: 5px;
@@ -48,15 +79,15 @@
   border-width:0 0 2px 2px;
   transform:rotate(-50deg);
 }
-body #box .game6 .clues14 + .cue {
-  margin:14px 0 10px;
-  min-height:2.5em;
+body #modal #box .game6 .rank-guide + .cue {
+  margin:16px 0 9px;
+  min-height:1.25em;
   line-height:1.25;
   font-size:clamp(14px,3.8vw,16px);
   color:#3e5653;
 }
-body #box .game6 .clues14 + .cue:has(+ .rank-chosen),
-body #box .game6 .clues14 + .cue:has(+ .rank14 .rank-hint) {color:#962b24}
+body #modal #box .game6 .rank-guide + .cue:has(+ .rank-chosen),
+body #modal #box .game6 .rank-guide + .cue:has(+ .rank14 .rank-hint) {color:#962b24}
 #box .game6 .rank14 {
   display:grid;
   grid-auto-rows:1fr;
@@ -64,7 +95,7 @@ body #box .game6 .clues14 + .cue:has(+ .rank14 .rank-hint) {color:#962b24}
   isolation:isolate;
   padding:0;
   background:none;
-  border-block:1.5px solid #0c3033;
+  border:0;
   border-radius:0;
   touch-action:none;
   -webkit-touch-callout:none;
@@ -85,14 +116,13 @@ body #box .game6 .clues14 + .cue:has(+ .rank14 .rank-hint) {color:#962b24}
   box-shadow:none;
   filter:none;
 }
-#box .rank14 .row14 + .row14 {box-shadow:inset 0 1px #0c303347}
 #box .rank14 .row14:focus-visible {outline:2px solid #a32b25;outline-offset:0}
 #box .rank14 .row14 > b {
-  flex:0 0 1.3em;
+  flex:0 0 1.05em;
   text-align:center;
-  font-size:clamp(17px,5vw,23px);
-  font-weight:710;
-  line-height:1.46;
+  font-size:clamp(26px,8vw,38px);
+  font-weight:770;
+  line-height:1.12;
   font-variant-numeric:tabular-nums;
   color:#a32b25;
 }
@@ -117,7 +147,7 @@ body #box .game6 .clues14 + .cue:has(+ .rank14 .rank-hint) {color:#962b24}
   font-weight:615;
   line-height:1.12;
   font-size:clamp(15px,4.35vw,19px);
-  text-wrap:pretty;
+  text-wrap:balance;
 }
 #box .game6 .rank14 .rank-card .paperProp {
   width:clamp(38px, 6.7dvh, 57px);
@@ -163,23 +193,46 @@ body #box .game6 .clues14 + .cue:has(+ .rank14 .rank-hint) {color:#962b24}
 #box .rank14 .rank-held .rank-card svg,
 #box .rank14 [aria-pressed=true] .rank-card svg {color:#ffcf74}
 @media (prefers-reduced-motion:no-preference) {
+  body:not(.pause) #box .rank-demo:not(:focus-within) .row14:nth-child(2) .rank-card {
+    animation:rank-show-move .98s 1.05s both;
+  }
   body:not(.pause) .rank-dragging .row14:not(.rank-held) .rank-card {
     transition:transform 125ms ease;
   }
 }
+@keyframes rank-show-move {
+  0%,100% {transform:none;box-shadow:none;background:transparent}
+  25%,45% {transform:translateY(-13px) rotate(-1.6deg);z-index:2;background:#f5e1b5;box-shadow:0 4px 9px #0c303324}
+  74% {transform:translateY(3px);background:#f5e1b5}
+}
 @media (max-height:710px) {
-  #box .game6 .rank-count {margin:8px 0 5px}
+  body #modal #box .game6 .rank-guide + .cue {margin:9px 0 5px}
+  body #modal #box .game6 .rank-question {margin-bottom:0}
   #box .game6 .clues14 {gap:3px}
-  body #box .game6 .clues14 + .cue {margin:8px 0}
   body #box .game6 .rank14 + .control {margin:3px auto 0}
 }
 @media (max-height:620px), (max-width:349px) {
-  #box .game6 .rank-count {font-size:14px}
+  body #modal #box .game6 .rank-guide + .cue {font-size:13px}
+  #box .rank-one {font-size:16px}
   #box .game6 .clues14 {font-size:13px}
   #box .game6 .rank14 .rank-card {padding-right:3px;gap:7px}
   #box .game6 .rank14 .rank-card .paperProp {width:38px}
   #box .rank14 .row14 {min-height:44px}
   #box .rank14 .rank-card strong {font-size:14px}
+}
+@media(min-height:800px) and (min-width:370px) {
+  body #modal #box .game6 .rank14 .row14 {min-height:clamp(71px,9.3dvh,92px)}
+  body #modal #box .game6 .rank14 .rank-card .paperProp {width:clamp(58px,7.55dvh,72px)}
+  body #modal #box .game6 .rank-guide + .cue {margin-block:17px 13px}
+}
+@media(min-width:550px) and (max-height:540px) and (orientation:landscape) {
+  body #modal #box .game6:has(.rank14) .fine {text-align:left}
+  body #modal #box .game6 .rank-guide + .cue {font-size:14px}
+  body #modal #box .game6 .rank-guide {margin:0}
+  body #modal #box .game6 .rank-guide .rank-one {font-size:16px}
+  body #modal #box .game6 .rank-guide .rank-notes summary {font-size:14px}
+  body #modal #box .game6 .rank14 .rank-card .paperProp {width:clamp(36px,12dvh,52px)}
+  #box .rank14 .row14 > b {font-size:26px}
 }
 #box .rank-reveal {
   --icon: clamp(32px, 9.5vw, 42px);

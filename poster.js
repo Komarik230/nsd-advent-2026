@@ -1,23 +1,166 @@
 'use strict'
 
-// Messages and story cards share a question without giving away the answer.
+// The headline belongs to the player. The invitation keeps the answer secret.
 const eyeHooks = [
-  ['На что сильнее вырос', 'спрос перед праздником?'],
-  ['Хватит ли 10 000 ₽', 'на стол для четверых?'],
-  ['В каких городах больше', 'заложили на украшения?'],
-  ['Узнаешь город', 'по длине дня?'],
-  ['Каким бывает мороз', '31 декабря в Москве?'],
+  ['На какие услуги', 'спрос вырос сильнее?'],
+  ['Во сколько обойдется', 'стол на четверых?'],
+  ['Где на украшения', 'заложили больше?'],
+  ['Где солнце взойдет', 'всего на четыре часа?'],
+  ['А ты помнишь рекорды', 'погоды в Москве?'],
   ['Сколько этажей', 'в кремлевской елке?'],
   ['В Москве 23:00. У кого', 'уже Новый год?'],
 ]
 
-// Personal totals and invitations are two prints of the same holiday edition.
+function storyLines(day, score) {
+  const r = state.runs?.[day] || {}
+  const fallback = ['Мой результат', (25+day)+' декабря']
+  if (score !== r.accuracy) return fallback
+  const exact = score === 100
+  switch (day) {
+    case 0:
+      return exact ? ['Я знаю толк', 'в новогодних делах'] : r.estimate < eyeTarget(0)
+        ? ['Спрос выше', 'моего прогноза'] : ['Мой прогноз', 'выше елки']
+    case 1:
+      return exact ? ['Мой расчет', 'сошелся до рубля'] : r.estimate < eyeTarget(1)
+        ? ['На мой бюджет', 'стол не накроешь'] : ['У меня еще', 'осталась сдача']
+    case 2:
+      return [['У меня совсем', 'другая тройка'],['Один город', 'из трех!'],
+        ['Два города', 'из трех!'],['У меня', 'три из трех!']][r.correct] || fallback
+    case 3:
+      return exact ? ['Узнаю город', 'по длине дня'] : r.correct===1
+        ? ['По солнцу узнаю', 'один город из трех'] : ['По солнцу мне', 'лучше не ходить']
+    case 4:
+      return exact ? ['Я знаю Москву', 'до градуса'] : ['Мой промах', 'в сумме на '+(100-score)+'°']
+    case 5: {
+      if (!Number.isFinite(r.meters)) break
+      const diff = r.meters - 27
+      return diff === 0 ? ['Вижу елку,', 'знаю рост'] :
+        ['Моя елка на '+Math.abs(diff)+' м',diff>0 ? 'выше настоящей' : 'ниже настоящей']
+    }
+    case 6:
+      return exact ? ['У меня полночь', 'по расписанию'] : score>=90 ?
+        ['Я почти попадаю', 'в полночь'] : ['Запутаться', 'в поясах? Запросто!']
+  }
+  return fallback
+}
+
+function storyCaption(p) {
+  const first = [
+    'Спрос на услуги', 'Цену новогоднего стола', 'Бюджеты на украшения',
+    'Долготу дня', 'Рекорды погоды в Москве', 'Высоту кремлевской елки', 'Часовые пояса России',
+  ]
+  const second = [
+    'спрос на услуги.', 'цену новогоднего стола.', 'бюджеты на украшения.',
+    'долготу дня.', 'рекорды московской погоды.', 'высоту кремлевской елки.', 'часовые пояса России.',
+  ]
+  const high = p.scores.indexOf(Math.max(...p.scores)), low = p.scores.indexOf(Math.min(...p.scores))
+  return high===low ? ['Каждый день один и тот же счет.', p.scores[0]+' из 100. Вот это стабильность.'] :
+    [first[high]+' знаю лучше,', 'чем '+second[low]]
+}
+
+const storyTints = ['#7a2030','#124c49','#162e4a','#174759','#28426a','#0d413a','#222944']
+const storyGold = ['#ffd374','#ffe198','#ffca72','#a5efda','#bde8fa','#fdd47b','#ffd77d']
+
+function storyScene(j, score) {
+  const snow = '#fff6e3', dark = '#0a2536', gold = '#ffcb65', mint = '#a4e7d4', red = '#d73e36'
+  const accent = storyGold[j]
+  const rotate = (art,a) => group(art,'transform="rotate('+a+')"')
+  const spark = (x,y,s,color) => pos(x,y,path('M0 -8L1.4 -1.6L6 0L1.4 1.6L0 8L-1.6 1.6L-6 0L-1.6 -1.6Z',color),s)
+  const flake = (x,y,s) => pos(x,y,times(6,i=>rotate(
+    ln('M0 0V-19M-5 -16L0 -11L5 -16M-4 -9L0 -5L4 -9',snow,1.3),60*i)),s)
+  const spruce = (x,y,s) => pos(x,y,times(4,i=>{
+    const w=30-i*5, b=-8-26*i
+    return path('M0 '+(b-51)+'L'+(-w)+' '+b+'L0 '+(b-5)+'L'+w+' '+b+'Z','#367e72') +
+      path('M0 '+(b-51)+'V'+(b-5)+'L'+w+' '+b+'Z','#125052') +
+      path('M0 '+(b-51)+'L'+(-w*.54)+' '+(b-23)+'l8 -3 4 3 5-4 9 2Z',snow)
+  }),s)
+  const lights = (x,y,w,drop) => pos(x,y,
+    ln('M0 0Q'+w/2+' '+drop*2+' '+w+' 0',dark,2) +
+    times(11,k=>{
+      const t=(k+.5)/11
+      return pos(w*t,4*t*(1-t)*drop,
+        ln('M0 0V4',dark,2)+dot(0,5,6,'#ffe69335')+dot(0,5,3,k%3===0?'#ff8b67':gold)+dot(-.5,4.2,1.4,snow))
+    }))
+  const parcel = (x,y,s,color) => pos(x,y,rec(-30,-44,60,44,color)+
+    path('M-30 -44H30V-30L-30 -37Z','#55192759')+rec(-33,-56,66,12,color)+
+    rec(-5,-56,10,56,gold)+rec(-33,-56,66,2,snow)+
+    ln('M0 -56C-45 -63 -15 -92 0 -56C35 -65 10 -89 0 -56',gold,4),s)
+  const tube = (x,y,s) => pos(x,y,rec(-18,10,36,82,'#e59056')+
+    times(3,k=>rec(-12+k*9,19,6,25,dark,3))+rec(-21,9,42,5,snow)+
+    path('M0 -37C-2 -18 -47 -10 -16 9H16C47 -10 3 -18 0 -37Z',red)+
+    path('M0 -37Q-1 -20 -10 -13Q-23 -1 -9 9H-2Q-10 -4 -4 -14ZM0 -37Q4 -16 15 -10Q23 -2 9 9H2Q11 -2 7 -12Z',gold)+
+    ln('M0 -34V-43',gold,1.2)+star(0,-45,5,gold),s)
+  const fireworks = (x,y,s,color) => pos(x,y,times(18,k=>rotate(
+    ln('M0 -10V-'+(k%2?34:45),color,1.5)+dot(0,k%2?-40:-51,1.5,snow),20*k))+star(0,0,6,snow),s)
+  const houses = times(10,k=>{
+    const h=32+(k*41)%47
+    return pos(k*39-10,250-h,rec(0,0,38,h+18,k%2?'#203f52':'#1c344b')+
+      rec(-1,-1,40,2,snow)+times(4,row=>times(4,col=>rec(3+9*col,6+10*row,5,6,
+        (k*7+row+col*5)%4===0 ? gold : '#0c2338'))))
+  })
+  let back = times(50,i=>{
+    const x=(i*89+12)%359, y=(i*i*13+62)%209+8
+    return i%7 ? dot(x,y,i%3===1?1.1:.7,snow) : spark(x,y,.45,accent)
+  })
+  let front=''
+  if(j===0) {
+    back += lights(-2,29,181,30)+lights(179,29,184,30)+spruce(47,255,1.47)+spruce(281,255,1.72)
+    front = parcel(44,245,1.15,'#2f8171')+parcel(100,250,.79,red)+parcel(292,245,1.34,'#c73633')+parcel(342,251,.9,'#276358')
+  } else if(j===1) {
+    const spoon = rec(-3,-102,6,104,'#c38753',3)+path('M0 -91Q-25 -117 0 -138Q25 -117 0 -91','#f1be79')
+    back += lights(-4,10,368,38)+pos(222,224,rotate(spoon,35),1.25)
+    const salad = times(31,i=>pos((i*37)%109-54,-37+4*Math.sin(i)+Math.abs((i*37)%109-54)*.28,
+      rotate(rec(-6,-6,12,12,['#ea692b','#fff7cc','#9fcd64','#ee8f72'][i%4],2),i*37)))
+    front = pos(82,250,salad+path('M-66 -32H66Q55 7 0 7Q-55 7 -66 -32',red)+ln('M-65 -32H65',snow,5)+
+      times(9,i=>dot(i*12-47,-21,2.1,snow)))+
+      pos(287,248,path('M-30 -69L23 -72L30 0H-36Z','#7cb486')+rec(-30,-80,53,11,gold)+
+        times(4,i=>pos(-22+12*i,-57,rotate(rec(-5,-6,11,45,'#387055',5),i%2?4:-5)))+
+        rec(-34,-37,62,20,snow)+spark(-4,-27,1,'#246356'))
+  } else if(j===2) {
+    back += dot(74,76,45,gold)+houses+tube(31,157,1.5)+tube(84,166,1.8)+tube(297,171,1.38)+tube(344,180,1.82)+
+      lights(-5,35,362,49)
+    front = lights(-9,181,136,35)+lights(226,181,146,34)
+  } else if(j===3) {
+    back += path('M-5 50Q47 75 153 38T364 11V54Q283 14 179 82T-5 88Z','#398883')+
+      path('M-4 70Q74 104 176 50T366 40V55Q290 12 183 75T-5 84Z','#70d4b8')+
+      path('M-5 200L67 114L134 180L294 71L362 150V255H-5Z','#51879a')+
+      path('M237 110L294 71L333 116L297 102L283 119L273 99Z',snow)+
+      dot(61,62,32,snow)+dot(72,52,30,'#174759')+spruce(26,255,.88)+spruce(311,255,.76)
+    front = spruce(346,260,1.05)+spruce(59,260,.62)
+  } else if(j===4) {
+    back += flake(62,75,1.53)+flake(296,106,1.8)+flake(237,46,.7)+flake(18,158,.81)+houses
+    const mug = ln('M-27 -45C-63 -56 -57 -11 -28 -15',red,9)+
+      path('M-34 -58H34L29 -10Q27 0 16 0H-18Q-28 0 -29 -10Z',red)+rec(-34,-61,68,6,snow,2)+
+      flake(0,-28,.96)+times(3,i=>pos(-17+16*i,-67,path('M0 0Q-9 -10 -3 -20Q1 -29 -4 -38Q6 -29 1 -19Q-3 -10 0 0','#fffaf2c9')))
+    front = pos(86,250,mug,.96)+spruce(328,258,1.12)
+  } else if(j===5) {
+    back += dot(124,130,94,'#105651')+spruce(305,259,1.62)+spruce(43,255,1.26)
+    const tree = spruce(0,0,1.01)+star(0,-137,14,gold)+
+      times(4,i=>lights(-11-i*4,-89+23*i,22+i*8,6))
+    front = pos(78,254,tree,1.24)+pos(287,267,rotate(rec(-12,-183,24,183,gold)+
+      times(32,k=>rec(-12,-180+k*5.5,k%5===0?13:7,1.15,dark)),12))
+  } else {
+    back += fireworks(72,89,1.35,gold)+fireworks(202,48,.67,mint)+fireworks(307,104,1.08,'#ff8473')+houses
+    front = pos(87,215,dot(0,0,46,'#983839')+dot(0,-2,44,gold)+dot(0,-2,38,snow)+
+      times(12,i=>rotate(rec(-1,-37,2,7,dark),i*30))+ln('M-14 -24L0 0V-29',dark,4)+dot(0,0,4,red))+
+      spark(306,207,2,gold)
+  }
+  const mood=score===100?'happy':score>=65?'look':'wow'
+  const cat=theatre.badge(j,mood).replace(/^<svg[^>]*>|<\/svg>$/g,'')
+  const tilt = [-6,4,-5,7,0,-8,4][j]
+  const pet = pos([175,182,175,179,174,183,192][j],152,
+    rotate(pos(-48,-48,cat),tilt),2.02)
+  const ground = path('M0 224Q90 213 155 236T360 218V281H0Z','#c6dadd')+
+    path('M0 236Q46 222 107 228T360 236V281H0Z',snow)
+  return svg(360,280,back+ground+pet+front)
+}
+
 async function printStory({day, score, url, profile, portrait}) {
   const page = document.createElement('canvas')
   page.width = 1080
   page.height = 1920
   const c = page.getContext('2d',{alpha:false,willReadFrequently:true})
-  const ink = '#0c3033', paper = '#fff7e6', red = '#a32b25'
+  const ink = '#0c3033', paper = '#fff6e3', red = '#a32b25'
   const quiet = '#395958', fir = '#22605a'
   function rect(x,y,w,h,fill) {
     c.fillStyle = fill
@@ -37,107 +180,69 @@ async function printStory({day, score, url, profile, portrait}) {
     c.textAlign = align
     c.fillText(str,x,y)
   }
-  function layer(src) {
+  function svgLayer(markup) {
     return new Promise((ok,fail) => {
       const im = new Image()
       im.onload = () => ok(im)
       im.onerror = fail
-      im.src = src
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup)
     })
   }
-  const svgLayer = markup => layer('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup))
   const logo = document.querySelector('header>svg').cloneNode(true)
   logo.setAttribute('width', '306')
   logo.setAttribute('height', '204')
-  const room = getComputedStyle(document.documentElement).getPropertyValue('--room-lit').trim()
-  const src = room.slice(4,-1).trim().replace(/^['"]|['"]$/g,'')
-  const [brand, hero, rooms] = await Promise.all([
-    svgLayer(logo.outerHTML.replaceAll('#FFF7E5',ink)),
+  const [brand, hero] = await Promise.all([
+    svgLayer(logo.outerHTML),
     svgLayer(profile ? portrait.replace('<svg ', '<svg width="1980" height="1038" ') :
-      theatre.badge(day).replace('<svg ', '<svg width="810" height="810" ')),
-    profile ? null : layer(src),
+      storyScene(day,score).replace('<svg ', '<svg width="1440" height="1120" ')),
     document.fonts.ready,
   ])
+  const tone = profile ? '#133b42' : storyTints[day]
+  const foil = profile ? profile.accent : storyGold[day]
   rect(0,0,page.width,page.height,paper)
-  c.drawImage(brand,76,142,135,90)
-  text('Новый год на глаз',249,205,49,ink,740,472)
-  text(profile ? '25–31 декабря' : (25+day)+' декабря',1004,205,35,red,630,271,'right')
-  rect(76,264,928,3,ink)
-  const title = profile ? profile.lines : eyeHooks[day]
-  const headline = Math.min(...title.map(s=>fit(s,profile?102:91,825,946)))
-  title.forEach((s,i)=>text(s,540,429+(i-.5)*headline*1.03,headline,ink,825,946,'center'))
+  rect(0,0,1080,profile ? 998 : 1310,tone)
+  c.drawImage(brand,76,151,135,90)
+  text('Новый год на глаз',249,214,49,paper,720,472)
+  text(profile ? '25–31 декабря' : (25+day)+' декабря',1004,214,38,foil,650,271,'right')
+  const title = profile ? profile.lines : storyLines(day,score)
+  const headline = Math.min(...title.map(s=>fit(s,128,820,958)))
+  title.forEach((s,i)=>text(s,540,468+(i-.5)*headline,headline,i?foil:paper,820,958,'center'))
 
   if (profile) {
-    c.drawImage(hero,29,546,1022,536)
-    profile.caption.forEach((s,i)=>text(s,540,1134+i*51,43,ink,520,935,'center'))
+    c.drawImage(hero,29,552,1022,536)
+    const caption = storyCaption(profile)
+    const size = Math.min(...caption.map(s=>fit(s,51,555,940)))
+    caption.forEach((s,i)=>text(s,540,1152+i*54,size,ink,555,940,'center'))
     const width = 112, pitch = 136
     rect(76,1388,928,2,ink)
     profile.scores.forEach((n,i)=>{
-      const x=76+pitch*i, top=1388-n*1.2
-      rect(x,top,width,n*1.2,fir)
+      const x=76+pitch*i, top=1388-n*1.04
+      rect(x,top,width,n*1.04,fir)
       text(n,x+width/2,top-12,36,ink,735,width,'center')
       text(i+25,x+width/2,1436,33,quiet,490,width,'center')
     })
   } else {
-    // Layered cut-paper window, using the exact room and cat from this day.
-    function arch(x,y,w,base,fill) {
-      c.beginPath()
-      c.moveTo(x,base)
-      c.lineTo(x,y+w/2)
-      c.arc(x+w/2,y+w/2,w/2,Math.PI,0)
-      c.lineTo(x+w,base)
-      c.closePath()
-      c.fillStyle=fill
-      c.fill()
-    }
-    const cut = (d,fill) => {
-      c.fillStyle=fill
-      c.fill(new Path2D(d))
-    }
-    arch(184,565,712,1301,'#e5d4ad')
-    arch(184,554,712,1292,ink)
-    arch(199,569,682,1292,'#ac5934')
-    arch(205,575,670,1292,'#ebb269')
-    c.save()
-    arch(217,587,646,1292,ink)
-    c.clip()
-    const cell = rooms.width/3
-    const tile = day === 5 ? 7 : day
-    c.drawImage(rooms,(tile%3)*cell+1,Math.floor(tile/3)*cell+1,cell-2,cell-2,217,587,646,705)
-    c.restore()
-    for (let i=0;i<4;i++) {
-      c.save()
-      const s=[.56,.84,.83,.49][i]
-      c.translate([104,193,887,976][i],1292)
-      c.scale(s,s)
-      for (let k=0;k<4;k++) {
-        const w = 119-k*17, y=-8-103*k
-        cut('M0 '+(y-192)+'L-'+w+' '+y+'L0 '+(y-20)+'L'+w+' '+y+'Z',i%2?fir:'#417670')
-        cut('M0 '+(y-192)+'V'+(y-20)+'L'+w+' '+y+'Z',ink)
-        cut('M0 '+(y-192)+'L-'+w*.56+' '+(y-84)+'l28 -17 13 9 13-16 30 3Z',paper)
-      }
-      c.restore()
-    }
-    cut('M47 1288 Q125 1265 240 1274 L681 1274 Q840 1252 1033 1288 V1300 H47 Z','#f6e5c1')
-    rect(124,1300,832,16,ink)
-    rect(177,1316,726,14,'#dcab5b')
-    c.drawImage(hero,558,907,390,390)
+    c.drawImage(hero,0,540,1080,840)
   }
 
   const qr = qrcode(0,'M')
   qr.addData(url)
   qr.make()
   const n=qr.getModuleCount(), cell=Math.floor(306/(n+8)), side=cell*(n+8)
-  const ox=1004-side, oy=1770-side
+  const ox=1004-side, oy=1750-side
   if (profile) {
-    text(score+' из 700',73,1620,96,red,810,580)
-    text('баллов за неделю',79,1682,43,ink,560,580)
+    text(score+' из 700',73,1584,96,red,810,580)
+    text('баллов за неделю',79,1651,43,ink,560,580)
   } else {
-    text('У меня',79,1452,48,ink,550)
-    text(score+' из 100',73,1584,110,red,815,596)
-    text(score===100 ? 'А у тебя получится?' : 'А у тебя сколько?',79,1673,52,ink,610,585)
+    text(score+' из 100',73,1473,112,red,820,602)
+    const hook = eyeHooks[day]
+    const size = Math.min(...hook.map(s=>fit(s,51,605,615)))
+    hook.forEach((s,i)=>text(s,78,1563+55*i,size,ink,605,615))
   }
-  text('t.me/infact_russia',79,1760,36,quiet,500)
+  const base = new URL(url)
+  const short = base.host + base.pathname + (profile ? '' : '#'+(day+25))
+  text(short,79,1732,36,quiet,560,616)
+
   // Deterministic paper grain, kept off the QR modules and quiet zone.
   const scan=c.getImageData(0,0,page.width,page.height)
   let seed=127

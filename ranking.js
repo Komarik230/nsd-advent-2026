@@ -53,6 +53,10 @@ function lift() {
   const g = game
   const check = rankChecks14(g.steps, g.round)
   const n = check.filter(Boolean).length
+  // Show one unresolved condition at a time. If a move undoes a previous
+  // condition, it goes back into the rotation. The full list stays available.
+  const active = [0, 1, 2].map(i => (i + (g.clue14 || 0)) % 3).find(i => !check[i])
+  g.clue14 = active ?? 0
   const logic = rankLabels14[g.round]
     .map((t, i) => `<li class="${check[i] ? 'yes' : ''}"><span role="img" aria-label="${check[i] ? 'Выполнено' : 'Пока нет'}"></span>${t}</li>`)
     .join('')
@@ -60,7 +64,7 @@ function lift() {
   const target = services11.indexOf(g.steps[hint])
   const msg =
     hint < 0
-      ? 'Лидер сверху. Перетащи строку или нажми на нее, а затем на нужное место.'
+      ? 'Перетащи строку или нажми на нее.'
       : `Поставь «${foodsDay[g.steps[hint]]}» на ${target + 1}-е место.`
   const rows = g.steps
     .map(
@@ -77,10 +81,17 @@ function lift() {
     '<div class="rank-question">' +
       quiz[0].q +
       '</div>' +
-      '<div class="rank-count" role="status">Выполнено <b>' + n + ' из 3</b> условий</div>' +
-      '<ul class="clues14">' + logic + '</ul>' +
+      `<div class="rank-guide">
+        <details class="rank-notes">
+          <summary><span class="rank-count" role="status">Выполнено <b>${n} из 3</b></span>
+            <span class="rank-all">Все условия</span>
+          </summary>
+          <ul class="clues14">${logic}</ul>
+        </details>
+        <div class="rank-one" role="status">${active === undefined ? 'Рейтинг собран!' : rankLabels14[g.round][active]}</div>
+      </div>` +
       cue(msg) +
-      '<div class="rank14" role="group" aria-label="Рейтинг услуг по росту спроса">' +
+      '<div class="rank14' + (!g.moves.length && !g.used ? ' rank-demo' : '') + '" role="group" aria-label="Рейтинг услуг по росту спроса, лидер сверху">' +
       rows +
       '</div>' +
       toolBar('', 'hintRank', 'resetRank') +
@@ -122,7 +133,7 @@ function bindRank14(board, msg) {
       )
     })
     note.textContent =
-      index < 0 ? msg : `Куда поставить «${foodsDay[game.steps[index]]}»? Нажми на нужное место.`
+      index < 0 ? msg : 'Теперь нажми на нужное место.'
   }
 
   function place(from, to) {
@@ -132,11 +143,16 @@ function bindRank14(board, msg) {
     const before = moving && cards.map(card => card.getBoundingClientRect())
     game.moves.push([from, to])
     game.steps = reorderedRank(previous, from, to)
+    game.clue14 = (game.clue14 + 1) % 3
     game.tip = -1
     if (!drag?.active) tick()
     lift()
     const updated = box.querySelectorAll('.rank14 .row14')
     updated[to]?.focus({ preventScroll: true })
+    if (previous[from] === 3 && to === 0 && !completion13) {
+      const cat = box.querySelector('.pet11')
+      if (cat) pingPet(cat)
+    }
     if (!moving) return
     updated.forEach((row, i) => {
       const card = row.querySelector('.rank-card')
@@ -159,6 +175,7 @@ function bindRank14(board, msg) {
   }
 
   board.onclick = (e) => {
+    board.classList.remove('rank-demo')
     const i = rowIndex(e)
     if (i < 0 || drag || (suppressClick && e.detail)) return
     if (selected < 0 || selected === i) select(selected === i ? -1 : i)
@@ -182,6 +199,7 @@ function bindRank14(board, msg) {
   board.onpointerdown = (e) => {
     const from = rowIndex(e)
     if (from < 0 || !e.isPrimary || e.button !== 0 || drag) return
+    board.classList.remove('rank-demo')
     suppressClick = false
     const start = rows[from].getBoundingClientRect()
     drag = {

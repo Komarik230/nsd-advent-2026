@@ -697,6 +697,7 @@ function lightByHeight() {
   }
 }
 function parallax() {
+  if (stage.active) return
   lightByHeight()
   const h = sc.clientHeight,
     travel = Math.max(0, sc.scrollHeight - h)
@@ -815,7 +816,7 @@ function outside() {
   if (day === 6) roof += times(20, (i) => led(i * 20 + 8, 98, [Y, '#fd655e', F][i % 3], i))
   if (catFinal() && hiddenChapter() < 0)
     roof +=
-      paperCatAt(148, 88, 74) +
+      paperCatAt(135, 90, 104) +
       anim(
         'glow',
         dot(208, 56, 32, '#ffb82a33') +
@@ -852,6 +853,7 @@ function paperRoom(j, lit = true, kitty = false) {
 }
 
 function drawHouse() {
+  stage.leave()
   const at = hunt < 0 ? day : hunt
   facade()
   document.documentElement.style.setProperty('--trim', '#24334c')
@@ -869,7 +871,7 @@ function drawHouse() {
       ' aria-label="' + (25 + j) + ' декабря. ' +
       (on ? titles[j] : 'Откроется позднее') + '">' +
       paperRoom(j === 5 && on ? 7 : j, on) +
-      (on ? theatre.detail(j) : '') +
+      (on ? theatre.detail(j) : '') + stage.ice(j,on) +
       '<span class="date">' +
       (25 + j) +
       (state.seen[j] && on ? ' ✓' : '') +
@@ -884,7 +886,7 @@ function drawHouse() {
       hideouts[j][0] +
       (kitty ? ', Мандарин со звездой' : '') +
       '">' +
-      paperRoom(j, false, kitty) +
+      paperRoom(j, false, kitty) + stage.ice(j,false) +
       '</button>'
     return (
       '<div class="level ' +
@@ -1008,6 +1010,7 @@ function finalSalute() {
   drawHouse()
   seek('top', true)
   fitFx()
+  stage.start()
   salute()
 }
 function openRoof() {
@@ -1100,6 +1103,8 @@ function showCat(j, justFound = false, reading = false) {
 let settleFloor
 function followScroll() {
   clearTimeout(settleFloor)
+  if (stage.active) return
+  stage.relax()
   if (!modal.hidden || hunt >= 0 || hiddenChapter() >= 0) return
   settleFloor = setTimeout(() => {
     const next = Math.min(day, Math.round(lightFloor))
@@ -1131,6 +1136,7 @@ function followScroll() {
 sc.addEventListener(
   'scroll',
   () => {
+    if(stage.active) return
     parallax()
     followScroll()
     let top = sc.scrollTop < Math.min(60, sc.clientHeight / 4),
@@ -1144,6 +1150,8 @@ const menuButton = $('#menuToggle')
 const houseMenu = $('#houseMenu')
 function setHouseMenu(open) {
   if (open && (!modal.hidden || $('main').hidden)) return
+  if (open) { stage.dismiss(); stage.leave() }
+  else stage.relax()
   houseMenu.hidden = $('#menuShade').hidden = !open
   menuButton.setAttribute('aria-expanded', String(open))
   menuButton.setAttribute('aria-label', open ? 'Закрыть меню' : 'Меню')
@@ -1168,7 +1176,7 @@ $('#go').onclick = () => {
     return
   }
 
-  openDay(focusDay)
+  enterRoom(focusDay)
 }
 $('#cats').onclick = () => {
   let j = hunt
@@ -1190,7 +1198,7 @@ $('#nav').onclick = (e) => {
   if (!n || !modal.hidden) return
   const j = +n.dataset.day
   if (j > day) return selectDate(j)
-  openDay(j)
+  enterRoom(j)
 }
 sc.addEventListener('click', (e) => {
   let b = e.target.closest('button')
@@ -1209,6 +1217,7 @@ sc.addEventListener('click', (e) => {
     return
   }
   if (b.hasAttribute('data-side')) {
+    if (stage.petGuest(b)) return
     let k = +b.dataset.side
     const story = hiddenChapter()
     if (story >= 0) {
@@ -1228,9 +1237,16 @@ sc.addEventListener('click', (e) => {
     toast('Свет зажжется ' + (25 + k) + ' декабря')
     return
   }
-  openDay(k)
-  theatre.zoom(b)
+  enterRoom(k)
 })
+function enterRoom(j) {
+  const button = $('#house [data-level="'+j+'"]')
+  if (!button || j > day || j < 0 || !modal.hidden) return
+  const area=sc.getBoundingClientRect(), rect=button.getBoundingClientRect()
+  if (rect.top<area.top || rect.bottom>area.bottom) seek(j,true)
+  openDay(j)
+  stage.entry(j)
+}
 // Мандарин возвращается во двор после каждой главы
 const fmt = (n) =>
   String(n)
@@ -1254,13 +1270,22 @@ const txt9 = (x, y, t, size = 15, c = I, wt = 700, anchor = 'start') =>
   '</text>'
 const foodsDay = ['Услуги повара', 'Оформление новогодней елки', 'Упаковка подарков', 'Уборка']
 const cameos = [
-  'Звезда? Какая звезда?',
-  'А рыба точно вся для салата?',
-  'Огоньки я люблю. Мигающие ловить проще.',
-  'Я бы в Мурманске выспался.',
-  'У меня под окном батарея. Переезжай.',
-  'На эту елку я бы залез. А слезать как?',
-  'Когда у нас полночь, я обычно уже на столе.',
+  'Звезду я просто подержать взял.',
+  'А рыба точно нужна в салате?',
+  'Вот эту лампочку я уже почти поймал.',
+  'Полярная ночь. Наконец-то нормальный режим сна.',
+  'Мой прогноз? Буду спать на батарее.',
+  'Я залезу.',
+  'Можно уже на стол? А теперь?',
+]
+const asides = [
+  'Коробку от гирлянды оставишь мне?',
+  'Открытый холодильник. Люблю этот звук.',
+  'Еще раз зажги. Я моргнул.',
+  'Разбуди меня весной.',
+  'Усы в инее. Я домой.',
+  'Слезать будем вместе.',
+  'Слышишь? У соседей уже открыли шпроты.',
 ]
 function petArt(trigger = -1, starred = true) {
   return winterCat(trigger, starred)
@@ -1271,6 +1296,7 @@ let petN = 0
 let friendTimer
 friend.onclick = () => {
   if (hunt >= 0 || !modal.hidden) return
+  stage.relax()
   const t = [3, 2, 0, 5, 6, 4, 1][petN % 7]
   petN++
   friend.innerHTML =
@@ -1280,17 +1306,7 @@ friend.onclick = () => {
     friend.innerHTML = petArt()
     if (modal.hidden) renderDock13()
   }, 1850)
-  toast(
-    petN % 3 === 1
-      ? 'Мур-р-р!'
-      : petN % 3 === 2
-        ? cameos[focusDay]
-        : unlocked(focusDay) && !state.cats.includes(focusDay)
-          ? 'Скорее на премьеру!'
-          : state.cats.includes(focusDay)
-            ? 'Моя история уже в альбоме'
-            : 'Загляни в окно с датой',
-  )
+  toast(petN % 2 ? cameos[focusDay] : asides[focusDay],2600)
 }
 function paw11() {
   return (
@@ -1311,15 +1327,19 @@ function paw11() {
 function gameTitle(j) {
   const pet = '<button class="pet11" data-cmd="pet" aria-label="Погладить Мандарина"><span class="miniCat">' + theatre.badge(j) + '</span></button>'
   const headline = j !== 1 ? titles[j] : game.checkout ? 'Сколько стоит стол?' : 'В холодильнике'
-  return '<div class="withPet"><h2>' + headline + '</h2>' + pet + '</div><div id="mew" role="status" hidden></div>'
+  return '<div class="withPet"><h2>' + headline + '</h2>' + pet + '<div id="mew" role="status" hidden></div></div>'
 }
 let petTimer11
+const petCount = Array(7).fill(0)
 function pingPet(btn) {
   petN++
   let msg = $('#mew')
   btn.querySelector('.miniCat').innerHTML = theatre.badge(current, 'pet')
   msg.hidden = false
-  msg.innerHTML = petN % 2 ? cameos[current] : say14(current)
+  const first = petCount[current]++ % 2 === 0
+  msg.textContent = current === 0 && !game.forecasting && game.steps?.[0] === 3 && first
+    ? 'Уборку на первое место? Мы с тобой разные.'
+    : first ? cameos[current] : asides[current]
   clearTimeout(petTimer11)
   petTimer11 = setTimeout(() => {
     msg.hidden = true
@@ -1615,6 +1635,9 @@ const quiz = [
 ]
 const act = (s, t, c = 'primary') => '<button class="' + c + '" data-act="' + t + '">' + s + '</button>'
 function show(content, keepSheetFocus = false) {
+  stage.dismiss()
+  stage.leave()
+  stage.clearEntry()
   box.classList.remove('justPlayed')
   if (!houseMenu.hidden) setHouseMenu(false)
   document.body.classList.add('inside13')
@@ -1677,6 +1700,7 @@ function resumeGame(j) {
   return winterGames[j].render(game)
 }
 function closeBox() {
+  stage.clearEntry()
   storeGame13()
   suspendGame()
   completion13 = false
@@ -2018,9 +2042,9 @@ function fridge(msg = '') {
   let note =
     msg ||
     (p === -1
-      ? 'Сдвигай продукты, пока не освободишь квадрат в красной рамке.'
+      ? 'Сдвигай продукты. Освободи красный квадрат.'
       : available.some(Boolean)
-        ? foods[p] + '. Проведи пальцем или нажми на стрелку.'
+        ? foods[p] + '. Выбери стрелку или смахни.'
         : 'Здесь тесно. Попробуй сдвинуть соседний продукт.')
   panel(
     '<div class="bowl">' +
@@ -2065,6 +2089,14 @@ function fridge(msg = '') {
       toolBar('unSlide', 'coldhint', 'shelfReset', !g.moves.length),
   )
   if (p >= 0 && !msg) theatre.snack(p)
+  if (p === -1 && !g.moves.length && !paused && k === undefined) {
+    const piece = $('#shelf .pc2')
+    const nudge = slide(g.s,2,-1) ? -1 : slide(g.s,2,1) ? 1 : 0
+    if (nudge) {
+      piece.style.setProperty('--nudge',nudge*15+'px')
+      piece.classList.add('nudge')
+    }
+  }
   let s = $('#shelf'),
     down = null
   // Empty cells along the selected product are additional touch targets.
@@ -2475,6 +2507,8 @@ modal.addEventListener('click', (e) => {
   if (e.target === modal && mode !== 'game' && mode !== 'intro') leaveScreen()
 })
 document.addEventListener('keydown', (e) => {
+  if (stage.active && e.key === 'Escape') { e.preventDefault(); stage.back(); return }
+  if (stage.active && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) return
   if (!houseMenu.hidden) {
     if (e.key === 'Escape') setHouseMenu(false)
     if (e.key === 'Tab') {
@@ -2606,6 +2640,7 @@ function peek13(j) {
   return '<span class="peek13" aria-hidden="true">' + svg(150, 150, s) + '</span>'
 }
 function renderDock13() {
+  stage.relax()
   const f = focusDay
   const kitty = hiddenChapter() >= 0
   const top = hunt === 6
@@ -2644,7 +2679,7 @@ function renderDock13() {
   dock13.className = 'catBubble'
   const title = firstVisit13 && !unlocked(f) ? 'Новый год на глаз' : titles[f]
   dock13.innerHTML = '<button type="button" class="windowCaption"><b>'+title+'</b><span>'+hint+'</span></button>'
-  dock13.firstElementChild.onclick = () => openDay(f)
+  dock13.firstElementChild.onclick = () => enterRoom(f)
 }
 
 function postPreview13() {
@@ -2949,7 +2984,7 @@ function paintSnow(t, dt) {
   snow.globalAlpha = 1
 }
 function explode(x, y, color) {
-  let r = Math.min(110, Math.max(58, W * 0.116))
+  let r = stage.active ? Math.min(H*.195,W*.188,146) : Math.min(110, Math.max(58, W * 0.116))
   for (let i = 0; i < 86; i++) {
     let phi = (i / 86) * Math.PI * 2,
       v = (i % 3 === 0 ? 0.58 : 1) * r * (0.86 + Math.random() * 0.24) * 2.2
@@ -2972,13 +3007,25 @@ function salute() {
     [t + 0.45, 0.74, 0.18, '#ffc5b3'],
     [t + 0.85, 0.5, 0.09, '#a8edff'],
   ]
-  nextAuto = t + 2.1
+  if (stage.active) {
+    const start = paused ? t : t + 1.22
+    queue = [
+      [start,.21,.23,'#ffe091'],[start+.32,.83,.21,'#fd9977'],
+      [start+.75,.55,.105,'#abf6f7'],[start+1.12,.13,.42,'#fa9e80'],
+      [start+1.44,.85,.39,'#ffcb71'],[start+1.89,.34,.19,'#ffcf72'],
+      [start+2,.65,.14,'#e1e9ff']
+    ]
+  }
+  nextAuto = queue.at(-1)[0] + 1.5
   if (paused) {
+    if(stage.active) queue = W > H * 1.28 ?
+      [[t,.58,.35,'#ffc05a'],[t,.88,.40,'#ffc1b5']] :
+      [[t,.17,.34,'#ffc05a'],[t,.82,.39,'#ffc1b5'],[t,.18,.59,'#a8edff']]
     skyfx.clearRect(0, 0, W, H)
     for (let [t, x, y, c] of queue) {
       for (let i = 0; i < 24; i++) {
         let a = (i * Math.PI) / 12,
-          r = Math.min(80, W * 0.14)
+          r = Math.min(80, W * 0.122, H*.124)
         skyfx.strokeStyle = c
         skyfx.lineWidth = 1.8
         skyfx.beginPath()
@@ -3004,14 +3051,36 @@ function motion(t) {
     nextAuto = now + 0.9 + Math.random() * 1.5
     queue.push([
       now,
-      0.13 + Math.random() * 0.74,
-      0.1 + Math.random() * 0.13,
+      stage.active ? (Math.random()<.5 ? .15 : .85) : 0.13 + Math.random() * 0.74,
+      stage.active ? .26+Math.random()*.2 : 0.1 + Math.random() * 0.13,
       ['#ffb446', '#fc8081', '#82dafe', '#edc1ff'][Math.floor(Math.random() * 4)],
     ])
   }
   while (queue.length && queue[0][0] <= now) {
     let [t, x, y, c] = queue.shift()
     explode(W * x, y * H, c)
+  }
+  if(stage.active) {
+    skyfx.save()
+    skyfx.globalCompositeOperation='source-over'
+    for(const [launchAt,x,y,color] of queue) {
+      const remaining=launchAt-now
+      if(remaining<0 || remaining>.65) continue
+      const trace = k => {
+        const f=(remaining+k)/.65
+        return [W*x + Math.sin(f*3)*6 + (x-.5)*24*f,H*(y+f*f*.38+f*.08)]
+      }
+      skyfx.strokeStyle=color
+      skyfx.lineWidth=1.6
+      for(let k=0;k<8;k++) {
+        skyfx.globalAlpha=(1-k/8)*.89
+        skyfx.beginPath()
+        skyfx.moveTo(...trace(k*.012))
+        skyfx.lineTo(...trace((k+1)*.012))
+        skyfx.stroke()
+      }
+    }
+    skyfx.restore()
   }
   skyfx.globalCompositeOperation = 'lighter'
   skyfx.lineCap = 'round'
@@ -3024,16 +3093,20 @@ function motion(t) {
     z.x += z.vx * dt
     z.y += z.vy * dt
     skyfx.strokeStyle = z.color
-    skyfx.globalAlpha = Math.max(0.02, 1 - z.age / z.l)
+    skyfx.globalAlpha = Math.max(0.02, 1 - z.age / z.l) * (stage.active ? .8 : 1)
     skyfx.beginPath()
     skyfx.moveTo(z.x, z.y)
-    skyfx.lineTo(z.x - z.vx * 0.063, z.y - z.vy * 0.063)
-    skyfx.lineWidth = 2.2 - z.age * 0.7
+    const trail = stage.active ? .135 : .063
+    skyfx.lineTo(z.x - z.vx * trail, z.y - z.vy * trail)
+    skyfx.lineWidth = (stage.active ? 1.7 : 2.2) - z.age * 0.62
     skyfx.stroke()
     return true
   })
+  skyfx.globalAlpha = 1
+  skyfx.globalCompositeOperation = 'source-over'
 }
 function togglePause() {
+  stage.relax()
   parallax()
   document.body.classList.toggle('pause', paused)
   const label = paused ? 'Включить анимацию' : 'Остановить анимацию'
@@ -3061,6 +3134,14 @@ function fitScreen() {
   clearTimeout(settleFloor)
   clearTimeout(resizer)
   resizer = setTimeout(() => {
+    if(stage.active) {
+      outside()
+      fitFx()
+      stage.frame()
+      salute()
+      adjustingSize=false
+      return
+    }
     outside()
     fitFx()
     seek(catFinal() || hunt === 6 ? 'top' : focusDay, true)
@@ -3156,6 +3237,7 @@ function initAdvent() {
       if (modal.hidden && hunt < 0) seek(catFinal() ? 'top' : focusDay, true)
     })
   }
+  document.addEventListener('visibilitychange',stage.relax)
   launch.connect()
   fitScreen()
   if (!launch.free) {

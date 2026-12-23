@@ -242,7 +242,7 @@ const { cityStart, cityAction, cityReveal } = (() => {
     const rows = towns11
       .map(
         ([name], i) =>
-          `<button type="button" class="city-row" data-cmd="city_${i}" aria-pressed="${picks.includes(i)}">
+          `<button type="button" class="city-row" data-cmd="city_${i}" aria-label="${name}" aria-pressed="${picks.includes(i)}">
         <span class="city-bank" aria-hidden="true">${snowbank(i)}</span>
         <span class="city-art">${skyline(i)}</span>
         <span class="city-details">
@@ -261,7 +261,7 @@ const { cityStart, cityAction, cityReveal } = (() => {
       <div class="city-question">${quiz[2].q}</div>
       <div class="city-hud" role="status" aria-atomic="true"><span></span><b></b></div>
       <div class="city-list">${rows}</div>
-      <button type="button" class="primary" data-cmd="city_check" disabled>Проверить</button>
+      <button type="button" class="city-turn" data-cmd="city_check" hidden disabled>Смотреть рейтинг <span aria-hidden="true">→</span></button>
     </section>`,
       false,
     )
@@ -271,16 +271,18 @@ const { cityStart, cityAction, cityReveal } = (() => {
 
   function sync(prompt = '') {
     const count = game.picks.length
-    const instruction = count === 3 ? 'Нажми на город, чтобы погасить' : 'Зажги три города'
+    const instruction = ['Зажги три города', 'Зажги еще два города', 'Остался один город', 'Погасить огни можно касанием'][count]
     box.querySelector('.city-hud span').textContent = prompt || instruction
     box.querySelector('.city-hud b').textContent = count + ' из 3'
-    box.querySelector('[data-cmd="city_check"]').disabled = count !== 3
+    const link = box.querySelector('[data-cmd="city_check"]')
+    link.hidden = link.disabled = count !== 3
     storeGame13()
   }
 
   function reveal() {
     // Animate the original skyline silhouettes into one proportional chart.
-    const from = paused ? [] : Array.from(box.querySelectorAll('.city-art svg'), el=>el.getBoundingClientRect())
+    const from = paused || matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? [] : Array.from(box.querySelectorAll('.city-art svg'), el=>el.getBoundingClientRect())
     game.correct = game.picks.filter(i => towns11[i][2] <= 3).length
     win()
     if (!from.length) return
@@ -306,7 +308,7 @@ const { cityStart, cityAction, cityReveal } = (() => {
     if (!/^city_[0-4]$/.test(command)) return
     const index = Number(command.slice(-1))
     const picked = game.picks.includes(index)
-    if (!picked && game.picks.length === 3) return sync('Сначала погаси один из огней')
+    if (!picked && game.picks.length === 3) return sync('Сначала погаси один город')
     if (picked) game.picks = game.picks.filter((i) => i !== index)
     else game.picks.push(index)
     box.querySelector('[data-cmd="' + command + '"]').setAttribute('aria-pressed', String(!picked))

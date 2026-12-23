@@ -63,8 +63,15 @@ const midnightGame = (() => {
     g.guess = normalize(g.guess)
     panel(`<div class="midnight-game">
       <div class="midnight-question">В Москве 31 декабря, 23:00. Какой процент жителей России уже встретил Новый год?</div>
-      <div class="midnight-guide">Зажги окна касанием или проведи пальцем по дому. Одно окно — 1% жителей.</div>
+      <div class="midnight-guide">Проведи пальцем по окнам. Одно окно — 1% жителей.</div>
       <div class="midnight-stage">
+        <svg class="midnight-neighbours" viewBox="0 0 400 320" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#203e52" d="M0 85H28V108H55V69H110V320H0ZM400 113H376V126H357V86H311V320H400Z"/>
+          <path fill="#315264" d="M0 131L14 119L34 130V180H62V151H97V320H0ZM400 162H385V132H350V180H331V320H400Z"/>
+          ${Array.from({length:11},(_,i)=>`<path d="M4 ${141+15*i}h6v8H4ZM18 ${141+15*i}h6v8h-6ZM359 ${147+15*i}h6v8h-6ZM373 ${147+15*i}h6v8h-6ZM390 ${171+15*i}h6v8h-6Z" fill="${i%3===0?'#dab376':'#142f45'}"/>`).join('')}
+          <path fill="#9fb4bc" d="M0 306Q34 295 114 311T292 305T400 290V320H0Z"/>
+          <path fill="#f2e8cc" d="M0 304Q38 306 88 314Q221 307 312 316L400 304V320H0Z"/>
+        </svg>
         <div class="midnight-building">
           ${roof}
           <div id="midnightGrid" class="midnight-windows" role="slider" aria-label="Доля жителей, у которых уже наступил Новый год" aria-valuemin="0" aria-valuemax="100" tabindex="0">${panes()}</div>
@@ -75,7 +82,7 @@ const midnightGame = (() => {
           <button type="button" id="midnightMore" aria-label="Зажечь одно окно">+</button>
         </div>
       </div>
-      <button type="button" id="midnightConfirm" class="primary">Проверить ответ</button>
+      <button type="button" id="midnightConfirm" class="primary">Узнать, сколько окон загорится</button>
     </div>`, false)
     const grid = document.getElementById('midnightGrid')
     const less = document.getElementById('midnightLess')
@@ -93,6 +100,7 @@ const midnightGame = (() => {
         cell.classList.toggle('is-lit', k < next)
       }
       g.guess = next
+      grid.classList.toggle('midnight-first', initial && !next)
       output.textContent = next + '%'
       grid.setAttribute('aria-valuenow', next)
       grid.setAttribute('aria-valuetext', next + '%')

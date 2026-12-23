@@ -83,7 +83,7 @@ function paperEntry() {
     wreath + lamp(94) + lamp(306) + canopy + steps)
 }
 
-function paperGarden(VW) {
+function paperGarden(VW, wide = false) {
   const center = VW / 2
   function firFold(x, y, s) {
     const tier = (h, scale) => pos(0, h,
@@ -103,7 +103,13 @@ function paperGarden(VW) {
     (center + 132) + ' 222 ' + VW + ' 223V302H0Z', '#aec5d3')
   let trees = ''
   for (let side of [-1, 1]) {
-    for (let i = Math.ceil((center - 159) / 75); i >= 0; i--) {
+    if (wide) {
+      const count = Math.min(10, Math.max(2,Math.floor((center-150)/130)))
+      for (let k=count;k>=0;k--) {
+        const s=[1.11,1.58,.85,1.37,1.73,.91,1.32][(k+(side===1 ? 2 : 0))%7]
+        trees+=firFold(center + side * (193 + 110*k + k*k*2),289-(k%3)*7,s)
+      }
+    } else for (let i = Math.ceil((center - 159) / 75); i >= 0; i--) {
       trees += firFold(center + side * (183 + i * 75), 280 - 9 * i, (side < 0 ? 1.24 : 1.12) + .21 * (i % 3))
     }
     trees += firFold(center + side * 130, 288, side < 0 ? .61 : .74)

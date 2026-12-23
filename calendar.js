@@ -69,6 +69,7 @@ const launch = (() => {
         tg.BackButton?.onClick(() => {
           if (!houseMenu.hidden) setHouseMenu(false)
           else if (!modal.hidden) leaveScreen()
+          else stage.back()
         })
       document.addEventListener('click', (event) => {
         const link = event.target.closest('a[href]')

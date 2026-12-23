@@ -50,8 +50,10 @@
   line-height: 1.2;
   text-decoration: none;
 }
+#box .duelRow {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#box .duel .duelStory {background:transparent;color:#a32b25;font-weight:650;font-size:15px;text-decoration:underline;text-underline-offset:4px}
 #box .duel .duelInvite {
-  width: 100%;
+  max-width: 100%;
   background:none;
   color:#0c3033;
   border:0;
@@ -66,7 +68,7 @@
   content: '';
   width: 7px;
   height: 7px;
-  margin-left:auto;
+  margin-left:3px;
   margin-right:4px;
   border: solid currentColor;
   border-width: 0 1.7px 1.7px 0;

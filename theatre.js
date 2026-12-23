@@ -43,34 +43,12 @@ const theatre = (() => {
       () => starburst(49,33)+starburst(23,78)+starburst(73,98),
       () => group(path('M32 46L90 21V75Z','#ffe09d48'),'class="projectLight"')
     ]
-    return '<span class="roomAir" aria-hidden="true">'+svg(100,120,lights[j]())+'</span>'
+    return '<span class="roomAir" aria-hidden="true">'+svg(100,120,lights[j]() + stage.action(j))+'</span>'
   }
   // Разные скорости у отдельных слоев над крышей и перед фасадом.
   function smoke(x,y) {
     return pos(x,y,times(5,k => group(path('M-11 0C-22 -8 -9 -22 1 -18C9 -29 26 -18 19 -8Q26 6 4 3Q-7 11 -11 0Z','#f3f1e2'),
       'class="plume" style="animation-delay:-'+(k*1.25+x%5)+'s"')))
-  }
-  function zoom(button) {
-    if(paused || !button.animate || !button.classList.contains('on')) return
-    const a=button.getBoundingClientRect()
-    const pane = document.createElement('span')
-    pane.setAttribute('aria-hidden','true')
-    pane.className='flyRoom'
-    pane.style.cssText='left:'+a.x+'px;top:'+a.y+'px;width:'+a.width+'px;height:'+a.height+'px'
-    pane.appendChild(button.querySelector('.cutScene').cloneNode(true))
-    document.body.appendChild(pane)
-    const dx=innerWidth*.5-(a.x+a.width/2), dy=innerHeight*.5-(a.y+a.height/2)
-    const z=Math.min(8,Math.max(3,Math.min(innerWidth,460)/a.width*1.24))
-    const at = (fraction, scale) => 'translate3d('+dx*fraction+'px,'+dy*fraction+'px,0) scale('+scale+')'
-    const fly=pane.animate([
-      {transform:at(0,1), opacity:1},
-      {transform:at(.88,z*.8), opacity:1,offset:.60},
-      {transform:at(1,z), opacity:0}
-    ],{duration:480,easing:'cubic-bezier(.27,.58,.25,1)'})
-    fly.onfinish=fly.oncancel=()=>pane.remove()
-    const scene=box.querySelector('.game6,.storyReveal')
-    if(scene) scene.animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'scale(1)'}],
-      {duration:255,delay:125,fill:'backwards',easing:'ease-out'})
   }
   function badge(j, mood='look') {
     const hat = [
@@ -105,7 +83,7 @@ const theatre = (() => {
     if(!spot || !text || i<0) return
     spot.innerHTML=badge(1,i===1?'happy':'wow')
     const label=text.textContent
-    text.textContent=['А под крышкой что?','Рыбу можешь отдать мне.','Моя миска тут, внизу.','Сыр уже с дырками. Это не я.','Банка примерзла.'][i]
+    text.textContent=['А под крышкой что?','Рыбу точно оставляем?','Миска внизу, если что.','Дырки в сыре уже были.','Банка примерзла.'][i]
     window.setTimeout(()=>{if(text.isConnected){text.textContent=label;spot.innerHTML=badge(1)}},1500)
   }
   function receipt(r) {
@@ -116,6 +94,6 @@ const theatre = (() => {
         '<div class="checkRow '+cls+'"><span>'+name+'</span><strong>'+fmt(n)+' ₽</strong><div><i style="--begin:'+r.estimate/161+'%;width:'+n/161+'%"></i></div></div>').join('')+
       '</div>'
   }
-  return {smoke,detail,zoom,reward,reaction,badge,snack,receipt}
+  return {smoke,detail,reward,reaction,badge,snack,receipt}
 })()
 

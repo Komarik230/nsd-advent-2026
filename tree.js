@@ -52,9 +52,10 @@ const treeGame = (() => {
     }
     const pair = reveal ? compare(estimate,159,true) + compare(height,259,false) :
       '<g id="treeShape">' + tree + '</g>' +
+      '<g id="treeClimber">' + cat(0,0,.61) + '</g>' +
       '<g id="treeMarker">' + ln('M-80 0H-15M15 0H78','#ffe8a6',1.2) +
       dot(0,0,15,'#975123') + dot(0,0,13.7,'#ffdea4') + star(0,0,11,'#aa2930') +
-      path('M-5 -19L0 -25L5 -19ZM-5 19L0 25L5 19Z','#ffe4aa') + '</g>'
+      '<g class="treeArrows">' + path('M-5 -19L0 -25L5 -19ZM-5 19L0 25L5 19Z','#ffe4aa') + '</g></g>'
     const farHouses = times(20,i => {
       const x = i * 36 + 2, y = 247 + Math.sin(i*37)*20
       return rec(x,y,33,90,'#1c4d56') + path('M'+x+' '+y+'l14 -11 19 11Z','#224e55') +
@@ -75,17 +76,24 @@ const treeGame = (() => {
   }
   function render(g) {
     panel('<p class="treeLead">Какой высоты елка в Кремле?</p>' +
-      '<p class="treeHint">Потяни звезду вверх или вниз. Один этаж дома — три метра.</p>' +
+      '<p class="treeHint">Потяни за звезду. Этаж — три метра.</p>' +
       '<div class="treeBoard"><div id="treeHill" role="slider" tabindex="0" aria-label="Высота елки в метрах" ' +
       'aria-valuemin="3" aria-valuemax="40" aria-orientation="vertical">' + scene() + '</div>' +
       '<div class="treeControl"><button id="treeLess" aria-label="Ниже на метр">−</button>' +
       '<output id="treeMeters"></output><button id="treeMore" aria-label="Выше на метр">+</button></div></div>' +
-      '<button class="primary" id="treeConfirm">Проверить высоту</button>')
+      '<button class="primary" id="treeConfirm">Сравнить с кремлевской елкой</button>')
     const hill = $('#treeHill')
-    function place(h) {
+    function place(h, initial=false) {
       g.meters = Math.max(3, Math.min(40, Math.round(h)))
       const y = 307 - g.meters * 7
-      $('#treeShape').setAttribute('transform','translate(215 '+y+') scale('+treeScale(g.meters).join(' ')+')')
+      const [width, height] = treeScale(g.meters)
+      $('#treeShape').setAttribute('transform','translate(215 '+y+') scale('+width+' '+height+')')
+      // The paws stay on a real branch. On short trees he waits in the snow.
+      const bough = g.meters < 11 ? -1 : g.meters < 18 ? 6 : g.meters < 25 ? 5 : g.meters < 32 ? 4 : 3
+      const x = bough<0 ? 260 : 215 + (14+7*bough)*width
+      const paws = bough<0 ? 307 : y + (59+bough*28)*height
+      $('#treeClimber').setAttribute('transform','translate('+x+' '+paws+')')
+      if (!initial) hill.classList.add('treeMeasured')
       $('#treeMarker').setAttribute('transform','translate(215 '+y+')')
       $('#treeMeters').value = g.meters + ' м'
       hill.setAttribute('aria-valuenow',g.meters)
@@ -111,7 +119,7 @@ const treeGame = (() => {
     $('#treeMore').onclick = () => place(g.meters+1)
     $('#treeLess').onclick = () => place(g.meters-1)
     $('#treeConfirm').onclick = () => win()
-    place(g.meters)
+    place(g.meters,true)
   }
 
   return {

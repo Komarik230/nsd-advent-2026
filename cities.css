@@ -1,5 +1,10 @@
 /* One blue sheet behind the five scenes. A lit lamp marks the player's choice. */
-.cities {container-type:inline-size}
+.cities {
+  container-type:inline-size;
+  --art-width:40%;
+  --gauge:23px;
+  --edge-gap:12px;
+}
 .city-hud {
   display:flex;
   align-items:baseline;
@@ -24,14 +29,14 @@
   --lamp:transparent;
   --mark:transparent;
   display:grid;
-  grid-template-columns:40% minmax(0,1fr) 23px;
+  grid-template-columns:var(--art-width) minmax(0,1fr) var(--gauge);
   align-items:center;
   gap:9px;
   position:relative;
   isolation:isolate;
   width:100%;
   height:clamp(54px,min(22.8cqw,9.5dvh),94px);
-  padding:0 12px 0 0;
+  padding:0 var(--edge-gap) 0 0;
   border:0;
   box-shadow:none;
   text-align:left;
@@ -42,6 +47,18 @@
   line-height:1.13;
   -webkit-tap-highlight-color:transparent;
 }
+/* The five snowy streets wind from one bank to the next. Keep the
+   buildings upright rather than mirroring the clock and its hands. */
+#box .game6 .city-list .city-row[aria-pressed]:nth-child(even) {
+  grid-template-columns:var(--gauge) minmax(0,1fr) var(--art-width);
+  padding:0 0 0 var(--edge-gap);
+  text-align:right;
+}
+#box .city-row:nth-child(even) .city-switch {grid-column:1;grid-row:1}
+#box .city-row:nth-child(even) .city-details {grid-column:2;grid-row:1}
+#box .city-row:nth-child(even) .city-art {grid-column:3;grid-row:1}
+#box .city-row:nth-child(even) .city-bank {inset:auto 0 0;transform:scaleX(-1)}
+#box .cities .city-row:nth-child(even) .city-art svg {left:auto;right:0;width:auto;height:100%;max-width:100%}
 body #modal #box .game6 .city-list .city-row:focus-visible {outline:2px solid #ffcc70;outline-offset:-3px}
 #box .game6 .city-list .city-row[aria-pressed=true] {
   --city-window:#ffde83;
@@ -51,7 +68,7 @@ body #modal #box .game6 .city-list .city-row:focus-visible {outline:2px solid #f
   color:#ffdc81;
   background:#284b57;
 }
-#box .city-bank {position:absolute;inset:auto 0 0 29%;height:17%;z-index:-1}
+#box .city-bank {position:absolute;inset:auto 0 0;height:17%;z-index:-1}
 #box .city-bank svg {display:block;width:100%;height:100%}
 #box .city-art {
   display:block;
@@ -86,16 +103,42 @@ body #modal #box .game6 .city-list .city-row:focus-visible {outline:2px solid #f
 .city-row[aria-pressed=true] .city-bulb {opacity:1}
 #box .city-switch svg {display:block;width:100%;height:auto;color:#c0d0d5}
 #box [aria-pressed=true] .city-switch svg {color:#ffdc81;filter:drop-shadow(0 0 5px #ffcd526b)}
-#box .cities .primary {width:100%;margin-top:14px}
+body #modal #box .game6 .cities .city-turn:not([hidden]) {
+  display:flex;
+  gap:11px;
+  align-items:center;
+  justify-content:flex-end;
+  margin:12px 0 0;
+  min-height:48px;
+  width:100%;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:none;
+  color:#9b271f;
+  font-weight:710;
+  font-size:clamp(18px,5vw,22px);
+  line-height:1.15;
+  box-shadow:none;
+  letter-spacing:-.02em;
+}
+#box .city-turn span {font-size:1.55em;line-height:1}
+#box .city-row .city-string svg {overflow:visible}
 @container(max-width:320px) {
   #box .game6 .city-list .city-row[aria-pressed] {
-    gap:6px;grid-template-columns:37% minmax(0,1fr) 19px;padding-right:9px;
+    --art-width:37%;--gauge:19px;--edge-gap:9px;gap:6px;
   }
   #box .city-label {font-size:clamp(13px,4.75cqw,15px)}
 }
 @media (max-height:660px) {
   .city-hud {margin:7px 0;font-size:14px}
-  #box .cities .primary {margin-top:9px}
+  body #modal #box .game6 .cities .city-turn:not([hidden]) {margin-top:5px}
+}
+@media(min-width:550px) and (max-height:540px) and (orientation:landscape) {
+  #box .game6 .city-list {container-type:inline-size}
+  body #modal #box .game6 .cities .city-turn:not([hidden]) {justify-content:flex-start}
+  body #modal #box .game6 .cities .city-hud {font-size:14px;min-height:2.3em}
+  #box .cities .city-art svg {width:auto;height:100%;max-width:100%}
 }
 @media(hover:hover) {
   #box .city-row:hover .city-label {text-decoration:underline;text-underline-offset:3px}
@@ -141,6 +184,10 @@ body #modal #box .game6 .city-list .city-row:focus-visible {outline:2px solid #f
   #box .city-caption {font-size:13px}
 }
 @media(prefers-reduced-motion:no-preference) {
+  body:not(.pause) #box .city-turn:not([hidden]) span {animation:city-arrow .45s ease-out}
+  body:not(.pause) #box .city-list:not(:has([aria-pressed=true])) .city-row:first-child .city-switch {
+    animation:city-invite .8s .9s 2 alternate;
+  }
   body:not(.pause) .cities .city-bulb {transition:opacity .15s}
   body:not(.pause) .cities [aria-pressed=true] .city-bulb {transition-delay:var(--delay)}
   body:not(.pause) .cities .city-row {transition:background-color .22s}
@@ -151,5 +198,7 @@ body #modal #box .game6 .city-list .city-row:focus-visible {outline:2px solid #f
   }
   body:not(.pause) .justPlayed .city-caption {animation:city-letter .3s var(--rise) both}
 }
+@keyframes city-arrow {from{transform:translateX(-10px)}}
+@keyframes city-invite {to{--lamp:#ffdf91;transform:rotate(10deg);filter:drop-shadow(0 0 4px #ffc55c)}}
 @keyframes city-span {from{transform:scaleX(0)}}
 @keyframes city-letter {from{opacity:0;transform:translateX(-4px)}}

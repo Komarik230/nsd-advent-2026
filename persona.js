@@ -146,7 +146,7 @@ const persona = (() => {
       ? location.origin + location.pathname.replace(/\/(?:index|playtest)\.html$/, '/')
       : 'https://komarik230.github.io/nsd-advent-2026/'
   }
-  const invite = p => 'У меня '+p.total+' из 700 в игре «Новый год на глаз». Мне достался типаж «'+p.title+'». А тебе кто выпадет?'
+  const invite = p => 'Я «'+p.title+'». '+storyCaption(p).join(' ')+' У меня '+p.total+' из 700 в игре «Новый год на глаз». А у тебя?'
 
   async function save() {
     const p = get()
