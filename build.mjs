@@ -15,7 +15,7 @@ let html = read('index.html')
     (_, src) => '<style>' + read(src) + '</style>',
   )
   .replace(
-    /<script[^>]+src="([a-z]+\.js)"[^>]*><\/script>/g,
+    /<script[^>]+src="([a-z]+\.js)(?:\?v=[a-z0-9-]+)?"[^>]*><\/script>/g,
     (_, src) => '<script>' + read(src).replace(/<\/script/gi, '<\\/script') + '</script>',
   )
   .replaceAll('cover.webp', cover)

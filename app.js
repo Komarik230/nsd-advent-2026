@@ -628,14 +628,27 @@ let day = 0,
   lastFocus,
   current = 0,
   toastTimer
+// New upper floors get their own save. Keep the original walkthrough intact.
+const saveKey = launch.key + '-winter'
 try {
-  const v = JSON.parse(localStorage.getItem(launch.key))
-  if (v && v.cats && v.seen && v.guess) state = v
+  const saved = localStorage.getItem(saveKey)
+  const v = JSON.parse(saved ?? localStorage.getItem(launch.key))
+  if (v && v.cats && v.seen && v.guess) {
+    if (!saved) {
+      for (const key of ['seen', 'drafts', 'runs', 'played']) {
+        for (let j = 3; j < 7; j++) if (v[key]) delete v[key][j]
+      }
+      v.cats = v.cats.filter(j => j < 3)
+      v.premiere = false
+      delete v.guess.citrus
+    }
+    state = v
+  }
 } catch {}
 let canSave13 = true
 function remember() {
   try {
-    localStorage.setItem(launch.key, JSON.stringify(state))
+    localStorage.setItem(saveKey, JSON.stringify(state))
     canSave13 = true
   } catch {
     canSave13 = false
@@ -976,7 +989,7 @@ function roofEvent() {
         (25 + f) +
         ' декабря'
   $('#cats').hidden = hunt < 0
-  $('#cats').textContent = 'К карточке о кино'
+  $('#cats').textContent = 'К инфографике'
   $('#premiere').hidden = !(hunt < 0 && f === 6 && state.seen[6] && !state.cats.includes(6) && state.premiere)
   $('#premiere').textContent = 'Премьера про Мандарина'
   $('#friend').hidden = hunt >= 0 || hiddenChapter() >= 0 || catFinal() || !modal.hidden
@@ -1096,7 +1109,7 @@ function showCat(j, justFound = false, reading = false) {
       '</div>' +
       follow +
       row +
-      (!reading && j === 6 ? ctl('Открыть инфографику о кино', 'read', 'mini') : '') +
+      (!reading && j === 6 ? ctl('Открыть инфографику', 'read', 'mini') : '') +
       (!reading && list.length === 7 ? ctl('Прочитать всю историю', 'chapter0', 'mini') : '') +
       (!reading || next !== undefined ? ctl('Открыть альбом', 'album', 'mini') : ''),
   )
@@ -1241,19 +1254,6 @@ const fmt = (n) =>
   String(n)
     .replace('.', ',')
     .replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')
-const linesData = [
-  ['Назрань', 119],
-  ['Грозный', 110],
-  ['Сочи', 88],
-  ['Магадан', 78],
-  ['Якутск', 75],
-  ['Сургут', 59],
-]
-const filmRows = [
-  [2024, 6.1, 15.9],
-  [2025, 6.9, 14.6],
-  [2026, 10.3, 19.3],
-]
 const txt9 = (x, y, t, size = 15, c = I, wt = 700, anchor = 'start') =>
   '<text x="' +
   x +
@@ -1277,8 +1277,8 @@ const cameos = [
   'А если я сам засвечусь в кадре?',
   'Я в чемодане. Билет тоже нужен?',
   'Мяу! Звезда? Сейчас поищу',
-  'Смотри, один покатился! Я за ним!',
-  'Тише, скоро кино!',
+  'Выше, еще выше! Дотянусь до звезды?',
+  'А меня поздравишь первым?',
 ]
 function petArt(trigger = -1, starred = true) {
   return winterCat(trigger, starred)
@@ -1328,29 +1328,21 @@ function paw11() {
 }
 function gameTitle(j) {
   const pet = '<button class="pet11" data-cmd="pet" aria-label="Погладить Мандарина"><span class="miniCat">' + petArt(-1, false) + '</span></button>'
-  return '<div class="withPet">' + (j === 5 ? '' : pet) + '<h2>' + titles[j] + '</h2></div><div id="mew" role="status" hidden></div>'
+  return '<div class="withPet">' + pet + '<h2>' + titles[j] + '</h2></div><div id="mew" role="status" hidden></div>'
 }
 let petTimer11
 function pingPet(btn) {
   const pose = (petN++ + current) % 7
   let msg = $('#mew')
-  if (current !== 5) btn.querySelector('.miniCat').innerHTML = petArt(paused ? -1 : pose, false)
-
-  if (current === 5) {
-    game.petted = true
-    $('#bowl10').innerHTML = fillBowls(game)
-  }
+  btn.querySelector('.miniCat').innerHTML = petArt(paused ? -1 : pose, false)
   msg.hidden = false
-  msg.innerHTML = ((current === 1 && game.dish) || (current === 3 && game.set) || petN % 2 === 0)
+  msg.innerHTML = ((current === 1 && game.dish) || petN % 2 === 0)
     ? '♥  ' + cameos[current] : say14(current)
   clearTimeout(petTimer11)
   petTimer11 = setTimeout(() => {
     msg.hidden = true
     if (mode !== 'game' || msg !== $('#mew')) return
-    if (current === 5) {
-      game.petted = false
-      $('#bowl10').innerHTML = fillBowls(game)
-    } else if (btn.isConnected) btn.querySelector('.miniCat').innerHTML = petArt(-1, false)
+    if (btn.isConnected) btn.querySelector('.miniCat').innerHTML = petArt(-1, false)
   }, 3200)
 }
 function revealExtra(j) {
@@ -1368,353 +1360,7 @@ function revealExtra(j) {
         .map(([s, v]) => '<div class="row10"><span>' + s + '</span><strong>' + fmt(v) + ' ₽</strong></div>')
         .join('') +
       '<small>Часть меню на четверых. Цены на бутерброды указаны за 12 штук каждого вида</small></details>'
-  if (j === 3)
-    html =
-      '<details><summary>А сколько это в день?</summary><b>Около 429 тысяч пассажиров</b><p>План на 17 дней – 7,3 млн пассажиров. В отдельные дни поезда могут быть загружены сильнее</p></details>'
-  if (j === 6)
-    html =
-      '<details><summary>А билетов тоже стало больше?</summary><p>В 2025 году билетов продали меньше, чем в 2024-м, хотя сборы выросли. В 2026 году выросли оба показателя</p></details>'
   return html ? '<div class="explore10">' + html + '</div>' : ''
-}
-// The phones sit on the rim of a circular table. Straight cords cross only inside the rim.
-const plugs = ['#ffd075', '#84d0c1', '#f59987', '#a0c2f6', '#ebbcf8', '#e7e09b', '#90cf85', '#fcaa70']
-function pins10(n) {
-  return Array.from({ length: n }, (_, i) => {
-    let a = (Math.PI * 2 * i) / n - Math.PI / 2
-    return [165 + 127 * Math.cos(a), 150 + 116 * Math.sin(a)]
-  })
-}
-const orders14 = [
-  [2, 0, 3, 4, 5, 1],
-  [2, 0, 4, 5, 3, 1],
-  [2, 0, 1, 4, 3, 5],
-  [2, 1, 0, 3, 5, 4],
-]
-function startCords(reset = false) {
-  let set = reset ? game.set : ((state.runs?.[4]?.set ?? -1) + 1) % orders14.length
-  game = { set, order: orders14[set].slice(), path: [2], count: 0, hint: -1, used: false }
-  phoneBoard()
-}
-function valid14(order, path, v) {
-  if (path.includes(v)) return 'Здесь уже были. Выбери новый город'
-  let prev = path.at(-1),
-    up = path.length % 2
-  if (linesData[v][1] > linesData[prev][1] !== Boolean(up))
-    return (up ? 'Нужен рост больше ' : 'Нужен рост меньше ') + linesData[prev][1] + '%'
-  let x = order.indexOf(prev),
-    y = order.indexOf(v),
-    inside = (j) => j > Math.min(x, y) && j < Math.max(x, y)
-  let crossed = path.slice(1, -1).some((z, i) => inside(order.indexOf(path[i])) !== inside(order.indexOf(z)))
-  return crossed ? 'Провод пересечет другую линию' : ''
-}
-function solve14(order, path) {
-  if (path.length === order.length) return path
-  for (let v of order)
-    if (!valid14(order, path, v)) {
-      let s = solve14(order, [...path, v])
-      if (s) return s
-    }
-  return null
-}
-function phoneBoard(note = '') {
-  let g = game,
-    p = g.path,
-    o = g.order,
-    up = p.length % 2,
-    here = p.at(-1),
-    coords = pins10(6)
-  let spots = o.map((v, j) => [
-    165 + 121 * Math.cos((Math.PI * j) / 3 - Math.PI / 2),
-    151 + 113 * Math.sin((Math.PI * j) / 3 - Math.PI / 2),
-  ])
-  const pt = (v) => spots[o.indexOf(v)].join(' ')
-  let art = dot(165, 151, 94, '#274c62') + times(6, (i) => dot(...spots[i], 28, '#264e68'))
-  art += p
-    .slice(1)
-    .map(
-      (v, i) =>
-        ln('M' + pt(p[i]) + 'L' + pt(v), '#10263e', 8) + ln('M' + pt(p[i]) + 'L' + pt(v), '#ffc767', 4),
-    )
-    .join('')
-  let field =
-    '<div id="switch10" class="net14"><div id="cable10">' +
-    svg(330, 300, art) +
-    '</div>' +
-    o
-      .map((v, i) => {
-        let [x, y] = spots[i],
-          k = p.indexOf(v)
-        return (
-          '<button class="station14 ' +
-          (g.hint === v ? 'suggest14 ' : '') +
-          (k >= 0 ? 'linked14 ' : '') +
-          (v === here ? 'now14' : '') +
-          '" style="left:' +
-          (x * 100) / 330 +
-          '%;top:' +
-          y / 3 +
-          '%" data-cmd="dial' +
-          v +
-          '" aria-label="' +
-          linesData[v][0] +
-          ', рост ' +
-          linesData[v][1] +
-          '%' +
-          (k >= 0 ? ', шаг ' + (k + 1) : '') +
-          '"><span>' +
-          linesData[v][0] +
-          '</span><b>+' +
-          linesData[v][1] +
-          '%</b>' +
-          (k >= 0 ? '<i>' + (k + 1) + '</i>' : '') +
-          '</button>'
-        )
-      })
-      .join('') +
-    '</div>'
-  let stuck = !o.some((v) => !valid14(o, p, v))
-  let target =
-    p.length === 6
-      ? 'Все на связи!'
-      : stuck
-        ? 'Тупик. Отмени ход или возьми подсказку'
-        : linesData[here][0] + ' на линии. Выбери рост ' + (up ? 'выше ' : 'ниже ') + linesData[here][1] + '%'
-  let rule =
-    '<div class="netRule">Соедини все города без повторов и пересечений. По стрелке ↑ выбирай процент выше, по ↓ – ниже</div>'
-  let steps =
-    '<div class="signals14"><b>' +
-    p.length +
-    ' из 6</b>' +
-    times(
-      5,
-      (i) =>
-        '<span class="' +
-        (p.length === i + 1 ? 'next14' : p.length > i + 1 ? 'past14' : '') +
-        '">' +
-        (i % 2 ? '↓' : '↑') +
-        '</span>',
-    ) +
-    '</div>'
-  panel(
-    rule +
-      steps +
-      cue(note || target) +
-      field +
-      toolBar('cordUndo', 'cordHelp', 'cordReset', p.length === 1) +
-      '<div class="fine">Рост голосовой активности в сети Билайна<br>1 января 2026 года к 1 января 2025-го</div>',
-  )
-  if (p.length === 6) finish13(4)
-}
-function movePhone(v) {
-  let g = game,
-    m = valid14(g.order, g.path, v)
-  g.hint = -1
-  if (m) return phoneBoard(m)
-  g.path.push(v)
-  g.count++
-  phoneBoard()
-}
-function cordHelp() {
-  let g = game,
-    p = g.path,
-    sol = solve14(g.order, p)
-  g.used = true
-  if (!sol) {
-    let n = p.length - 1
-    while (n > 1 && !solve14(g.order, p.slice(0, n))) n--
-    return phoneBoard('Тупик. Отмени ' + moves11(p.length - n) + ' и выбери другой город')
-  }
-  g.hint = sol[p.length]
-  phoneBoard('Следующий город – ' + linesData[g.hint][0] + '. Рост ' + linesData[g.hint][1] + '%')
-}
-
-// Display the player's estimate live. Reveal the published forecast only after confirmation.
-const batch10 = 50
-function citrusSlots() {
-  let a = []
-  for (let y = 0; y < 7; y++) {
-    let n = [5, 6, 7, 8, 9, 8, 7][y]
-    let xx = Array.from({ length: n }, (_, k) => k - (n - 1) / 2).sort((a, b) => Math.abs(a) - Math.abs(b))
-    xx.forEach((x, i) => a.push([x * 15.15, 190 - y * 13.65 + Math.sin(i + y) * 0.6]))
-  }
-  return a
-}
-const fruitSlots = citrusSlots()
-function orange10(i) {
-  return (
-    dot(0, 0, 7.85, '#b95421') +
-    dot(-0.35, -0.7, 7.2, ['#ff9520', '#ffad32', '#fb8223'][i % 3]) +
-    dot(-3, -3, 2.45, '#ffca5e') +
-    path('M0 -6 Q-2 -11 5 -9 Q5 -6 0 -6', '#347555')
-  )
-}
-function bowlShape(front) {
-  return front
-    ? path('M-71 110Q-57 195 -36 201H36Q57 195 71 110Z', '#a7e9ed21', '#c1edef', 2) +
-        ln('M-61 124Q-56 157 -42 175', '#ffffffad', 4) +
-        rec(-73, 107, 146, 6, '#d8f3eeaa', 3) +
-        rec(-43, 201, 86, 5, '#bedde6', 3)
-    : path('M-71 110Q-57 195 -36 201H36Q57 195 71 110Z', '#38536a') + ln('M-70 110Q0 92 70 110', '#96c2d3', 2)
-}
-function fillBowls(g) {
-  let side = [[], []]
-  for (let i = 0; i < batch10; i++) {
-    let r = i < g.drawn ? 1 : 0,
-      slot = r ? i : batch10 - 1 - i
-    if (g.flying.some((f) => f.i === i)) continue
-    let [x, y] = fruitSlots[slot]
-    side[r].push('<use href="#orange' + (i % 3) + '" x="' + x + '" y="' + y + '"/>')
-  }
-  let s =
-    '<defs>' +
-    times(3, (i) => '<g id="orange' + i + '">' + orange10(i) + '</g>') +
-    '</defs>' +
-    rec(0, 0, 350, 244, '#143450', 9) +
-    times(34, (i) => dot((i * 61) % 351, (i * 17) % 81, 0.7 + (i % 2), '#fff7e49a')) +
-    pos(0, 1, garland(1, 4), 2.35) +
-    rec(0, 193, 350, 51, '#82534b') +
-    rec(0, 192, 350, 7, '#b77958')
-  let paw = Math.sign(g.tip)
-  s += pos(
-    175,
-    114,
-    paperCatAt(0, 0, 68) +
-      (g.flying.length && paw ? ln('M8 -12 Q23 -15 26 -33', '#1d2136', 6) + dot(26, -34, 4, F) : ''),
-    1,
-    paw < 0 ? -1 : 1,
-  )
-  if (g.petted) s += txt9(200, 56, '♥', 24, '#fa9c8b', 900, 'middle')
-  for (let i = 0; i < 2; i++) {
-    let x = i ? 264 : 86,
-      angle = i === 0 ? Math.max(0, g.tip) * 18 : Math.min(0, g.tip) * 18
-    s += group(
-      bowlShape(false) + side[i].join('') + bowlShape(true),
-      'transform="translate(' + x + ' 0) rotate(' + angle + ' 0 178)"',
-    )
-    s += txt9(x, 231, i ? 'Декабрь' : 'Остальные месяцы', 14, F, 700, 'middle')
-  }
-  for (let f of g.flying) {
-    let p = f.age / 0.47,
-      xx = f.ax + (f.bx - f.ax) * p,
-      yy = f.ay + (f.by - f.ay) * p - 4 * p * (1 - p) * 115
-    s += group(orange10(f.i), 'transform="translate(' + xx + ' ' + yy + ') rotate(' + p * 260 + ')"')
-  }
-  return svg(350, 244, s, 'xMidYMid meet')
-}
-function citrusStart(saved = null) {
-  let g = (game = saved || { amount: 0 })
-  g.petted = false
-  g.drawn = g.amount
-  g.flying = []
-  g.tip = 0
-  panel(
-    '<p class="lead11">В вазах – все мандарины, которые в России съедят за год. Какая доля придется на декабрь?</p>' +
-      cue('Вправо – пересыпать, влево – вернуть') +
-      '<div id="bowl10">' +
-      fillBowls(g) +
-      '</div><div class="weight11"><span>Твоя оценка</span><output for="pour10" id="pct11">' +
-      g.amount * 2 +
-      '%</output></div><div class="fruitSlider"><button class="step" data-cmd="minusFruit" aria-label="Убрать один мандарин">−</button><input type="range" min="0" max="50" step="1" id="pour10" aria-label="Доля мандаринов в декабре" aria-valuetext="' +
-      g.amount * 2 +
-      '%" value="' +
-      g.amount +
-      '"><button class="step" data-cmd="plusFruit" aria-label="Добавить один мандарин">+</button></div>' +
-      actions(ctl('Сравнить с прогнозом', 'confirmFruit')),
-    false,
-  )
-  let area = $('#bowl10'),
-    range = $('#pour10'),
-    drag = null,
-    counter = epoch,
-    last = 0,
-    pourAt = 0
-  g.change = (value) => {
-    g.touched = true
-    let z = $('#zero13')
-    if (z) {
-      z.id = ''
-      z.textContent = 'Вправо – пересыпать в декабрь, влево – вернуть'
-      $('[data-cmd="confirmFruit"]').textContent = 'Сравнить с прогнозом'
-    }
-    g.amount = Math.min(batch10, Math.max(0, Math.round(value)))
-    range.value = g.amount
-    $('#pct11').textContent = g.amount * 2 + '%'
-    range.setAttribute('aria-valuetext', g.amount * 2 + '%')
-    if (paused) {
-      g.drawn = g.amount
-      g.tip = 0
-      g.flying = []
-      area.innerHTML = fillBowls(g)
-      return
-    }
-    if (!running) {
-      last = 0
-      running = requestAnimationFrame(loop)
-    }
-  }
-  range.oninput = (e) => g.change(+range.value)
-  range.onchange = storeGame13
-  range.onpointerup = () => {
-    g.touched = true
-    storeGame13()
-  }
-  area.onpointerdown = (e) => {
-    drag = { x: e.clientX, amount: g.amount }
-    area.setPointerCapture?.(e.pointerId)
-  }
-  area.onpointermove = (e) => {
-    if (!drag) return
-    g.change(drag.amount + (batch10 * (e.clientX - drag.x)) / (area.getBoundingClientRect().width * 0.78))
-  }
-  area.onpointerup = (e) => {
-    let b = area.getBoundingClientRect()
-    if (
-      drag &&
-      Math.abs(drag.x - e.clientX) < 5 &&
-      Math.abs((e.clientX - b.left) / b.width - 0.5) < 0.12 &&
-      (e.clientY - b.top) / b.height < 0.5
-    )
-      pingPet(area)
-    drag = null
-    storeGame13()
-  }
-  area.onpointercancel = () => (drag = null)
-  function loop(ms) {
-    if (counter !== epoch || game !== g) return
-    let d = last ? Math.min(0.05, (ms - last) / 1000) : 0.016
-    last = ms
-    let toward = Math.sign(g.amount - g.drawn)
-    g.tip += (toward - g.tip) * Math.min(1, d * 10)
-    if (toward && ms >= pourAt) {
-      let from = toward > 0 ? 0 : 1,
-        i = from ? g.drawn - 1 : g.drawn
-      let [a, y] = fruitSlots[from ? i : batch10 - 1 - i],
-        [b, z] = fruitSlots[from ? batch10 - 1 - i : i]
-      g.flying = g.flying.filter((f) => f.i !== i)
-      g.flying.push({ age: 0, ax: (from ? 264 : 86) + a, ay: y, bx: (from ? 86 : 264) + b, by: z, i })
-      g.drawn += toward
-      pourAt = ms + Math.max(16, 42 - Math.abs(g.amount - g.drawn) * 2)
-    }
-    for (let f of g.flying) f.age += d
-    g.flying = g.flying.filter((f) => f.age < 0.47)
-    if (!toward && Math.abs(g.tip) < 0.025) g.tip = 0
-    area.innerHTML = fillBowls(g)
-    running = g.drawn !== g.amount || g.flying.length || g.tip ? requestAnimationFrame(loop) : 0
-  }
-}
-
-function filmStrip10(g) {
-  return (
-    '<div class="strip10" aria-label="Пленка">' +
-    times(
-      6,
-      (i) =>
-        '<div>' +
-        (g.pairs.includes(i) ? paperRoom(i) : '<small>' + (i + 1) + '</small>') +
-        '</div>',
-    ) +
-    '</div>'
-  )
 }
 function lastFrame10() {
   let a =
@@ -1732,143 +1378,11 @@ const editionMark =
   '\n<path d="M18.7332 27.8337H20.3066V33.0753H16.6841V30.6054H7.47257V33.0753H3.84098V27.8337H5.17924C5.2499 27.6497 5.31608 27.4393 5.37776 27.2025C5.53632 26.617 5.64307 25.8882 5.69795 25.0161L5.826 22.2444H18.7332V27.8337ZM8.82642 25.3546C8.78983 26.1047 8.6953 26.7725 8.54284 27.358C8.49783 27.5362 8.45218 27.6947 8.40602 27.8337H14.9644V25.0161H8.82642V25.3546Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FFF7E5"/>\n<path d="M24.8255 21.9791C25.9903 21.9791 26.9173 22.3542 27.6064 23.1043C28.2955 23.8483 28.6369 24.8637 28.6309 26.1504V27.0744H22.9533C23.0324 27.482 23.2082 27.8113 23.4808 28.0623C23.8711 28.4099 24.3376 28.5838 24.8804 28.5838C25.2889 28.5838 25.6183 28.4953 25.8683 28.3185C26.1244 28.1416 26.3318 27.9251 26.4904 27.669L28.5485 28.5106C28.2924 29.2912 27.8686 29.8736 27.277 30.2578C26.6916 30.642 25.8866 30.8341 24.8621 30.8341C23.6241 30.8341 22.624 30.4499 21.8617 29.6815C21.0994 28.907 20.7182 27.852 20.7182 26.5164V26.2694C20.7182 24.9643 21.1025 23.9245 21.8708 23.15C22.6392 22.3694 23.6241 21.9791 24.8255 21.9791ZM24.7157 24.1929C24.1852 24.1929 23.7491 24.3697 23.4076 24.7234C23.21 24.9318 23.0706 25.1636 22.9894 25.4186H26.4537C26.4476 24.9795 26.3379 24.8179 26.1062 24.5679C25.8744 24.3178 25.4109 24.1929 24.7157 24.1929Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FFF7E5"/>\n<path d="M43.2146 21.9791C44.8611 21.9791 46.1509 22.3542 47.084 23.1043C48.0231 23.8483 48.4927 24.8637 48.4927 26.1504V27.0561H40.4193C40.5385 27.373 40.7811 27.6261 41.1472 27.8154C41.696 28.0898 42.4431 28.227 43.3884 28.227C43.925 28.227 44.3854 28.1538 44.7696 28.0075C45.1538 27.855 45.4649 27.6537 45.7027 27.4037L48.4012 28.227C48.0414 29.1174 47.459 29.776 46.654 30.2029C45.8491 30.6237 44.7574 30.8341 43.3792 30.8341C41.5619 30.8341 40.1318 30.453 39.089 29.6906C38.0462 28.9222 37.5248 27.8703 37.5248 26.5347V26.2419C37.5248 24.9308 38.0462 23.894 39.089 23.1317C40.1379 22.3633 41.5131 21.9791 43.2146 21.9791ZM43.0225 24.5404C42.2236 24.5404 41.5741 24.6777 41.074 24.9521C40.7827 25.114 40.5773 25.2939 40.4578 25.4918H45.7118C45.7118 25.3133 45.5471 25.0832 45.2178 24.8698C44.8885 24.6502 44.1567 24.5404 43.0225 24.5404Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FFF7E5"/>\n<path d="M36.7285 30.6054H34.0848V25.0436H33.2524L33.1335 26.4889C33.0664 28.0379 32.8316 29.1387 32.4292 29.7913C32.0328 30.4438 31.3711 30.7701 30.4441 30.7701C30.249 30.7701 30.0691 30.761 29.9044 30.7427C29.7398 30.7305 29.6056 30.7061 29.5019 30.6695V27.6598C29.569 27.6781 29.6361 27.6934 29.7032 27.7056C29.7703 27.7117 29.8465 27.7148 29.9318 27.7148C30.2368 27.7148 30.4532 27.608 30.5813 27.3946C30.7155 27.1811 30.7917 26.8305 30.81 26.3426L30.993 22.2444H36.7285V30.6054Z" fill="#FFF7E5"/>\n<path d="M4.65938 15.4174C5.98036 15.4174 7.01072 15.6271 7.75048 16.0464C8.49401 16.4619 8.90166 17.0496 8.97338 17.8096L8.98471 17.9949H7.04283L7.02583 17.8995C6.98054 17.6936 6.76729 17.5494 6.38609 17.4671C6.00489 17.381 5.45573 17.3379 4.73862 17.3379C3.87808 17.3379 3.227 17.4146 2.7854 17.5681C2.3476 17.7179 2.12872 17.9537 2.12871 18.2757V18.3599C2.12872 18.6894 2.34196 18.9309 2.76845 19.0843C3.19872 19.2378 3.84978 19.3146 4.72162 19.3146C5.47648 19.3146 6.0483 19.2734 6.43705 19.191C6.82957 19.1049 7.03713 18.9627 7.05978 18.7642L7.07112 18.6632H8.98471L8.97338 18.8372C8.93186 19.5785 8.53931 20.155 7.79577 20.5668C7.05224 20.9749 6.01242 21.1789 4.67633 21.1789C3.22323 21.1789 2.07963 20.9337 1.24552 20.4433C0.415179 19.9491 9.05941e-07 19.2416 0 18.3206V18.2476C7.03537e-06 17.3678 0.41897 16.6772 1.25685 16.1755C2.09475 15.6701 3.22892 15.4174 4.65938 15.4174Z" fill="#FFF7E5"/>\n<path d="M34.8298 15.4174C36.2489 15.4174 37.385 15.6814 38.2379 16.2092C39.0947 16.7333 39.5231 17.4165 39.5231 18.2588V18.3262C39.5231 19.2023 39.0947 19.8967 38.2379 20.4096C37.3812 20.9225 36.2451 21.1789 34.8298 21.1789C33.4106 21.1789 32.2689 20.9225 31.4046 20.4096C30.544 19.8967 30.1138 19.2023 30.1138 18.3262V18.2588C30.1138 17.4165 30.5459 16.7333 31.4102 16.2092C32.2746 15.6814 33.4144 15.4174 34.8298 15.4174ZM34.8184 17.3772C33.9805 17.3772 33.3389 17.4502 32.8935 17.5962C32.4482 17.7422 32.2255 17.9687 32.2255 18.2757V18.3599C32.2255 18.6632 32.4482 18.8915 32.8935 19.045C33.3389 19.1985 33.9805 19.2752 34.8184 19.2752C35.6639 19.2752 36.3074 19.1985 36.749 19.045C37.1906 18.8915 37.4114 18.6613 37.4114 18.3543V18.2757C37.4114 17.9687 37.1906 17.7422 36.749 17.5962C36.3074 17.4502 35.6639 17.3772 34.8184 17.3772Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FFF7E5"/>\n<path d="M13.9911 15.4174C15.3272 15.4174 16.3028 15.5803 16.918 15.906C17.5332 16.2317 17.8408 16.752 17.8408 17.4671V19.848C17.8408 20.0614 17.8672 20.2636 17.9201 20.4545C17.9767 20.6454 18.056 20.8045 18.1579 20.9318V21.0104H16.0688C15.9858 20.9168 15.9235 20.8064 15.882 20.6791C15.8443 20.5519 15.816 20.3815 15.7971 20.1681C15.5706 20.4264 15.146 20.6436 14.5232 20.8195C13.9042 20.9955 13.1343 21.0835 12.2133 21.0835C11.2962 21.0835 10.5848 20.9318 10.079 20.6286C9.57327 20.3216 9.32036 19.9042 9.32036 19.3764C9.32036 18.8073 9.59025 18.3768 10.13 18.0848C10.6697 17.789 11.4529 17.6449 12.4795 17.6524L15.7405 17.6804V17.2537C15.7404 17.1638 15.597 17.0983 15.3102 17.0571C15.0271 17.0122 14.5176 16.9897 13.7816 16.9897C13.1211 16.9897 12.638 17.0234 12.3323 17.0908C12.0266 17.1544 11.8737 17.2593 11.8737 17.4053L9.99977 17.5737V17.3828C9.99978 16.8175 10.3508 16.3496 11.0528 15.9789C11.7586 15.6046 12.738 15.4174 13.9911 15.4174ZM13.2551 18.9215C12.6172 18.9177 12.1455 18.929 11.8397 18.9552C11.5378 18.9814 11.3868 19.0694 11.3868 19.2191C11.3868 19.3426 11.5246 19.4419 11.8001 19.5167C12.0794 19.5879 12.5266 19.6234 13.1418 19.6234C13.7872 19.6234 14.3817 19.556 14.9252 19.4212C15.3562 19.3144 15.6163 19.1533 15.7055 18.9381L13.2551 18.9215Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FFF7E5"/>\n<path d="M24.1206 18.3431H24.1319L26.3286 15.6476H29.6914V21.0104H27.4552V18.242C27.4552 18.1521 27.4627 18.0567 27.4778 17.9556H27.4495C27.4231 18.0492 27.3891 18.1278 27.3476 18.1915C27.3061 18.2514 27.2551 18.3169 27.1947 18.388L25.2189 21.0104H23.1525L21.1766 18.4104C21.1276 18.358 21.0785 18.2963 21.0294 18.2252C20.9841 18.154 20.9464 18.0642 20.9162 17.9556H20.9049C20.9087 18.0454 20.9125 18.126 20.9162 18.1971C20.92 18.2682 20.9219 18.3487 20.9219 18.4385V21.0104H18.6686V15.6476H21.9409L24.1206 18.3431Z" fill="#FFF7E5"/>\n<path d="M45.4292 18.3431H45.4405L47.6372 15.6476H51V21.0104H48.7638V18.242C48.7638 18.1521 48.7713 18.0567 48.7864 17.9556H48.7581C48.7317 18.0492 48.6977 18.1278 48.6562 18.1915C48.6147 18.2514 48.5637 18.3169 48.5033 18.388L46.5275 21.0104H44.4611L42.4852 18.4104C42.4362 18.358 42.3871 18.2963 42.338 18.2252C42.2927 18.154 42.255 18.0642 42.2248 17.9556H42.2135C42.2173 18.0454 42.221 18.126 42.2248 18.1971C42.2286 18.2682 42.2305 18.3487 42.2305 18.4385V21.0104H39.9772V15.6476H43.2495L45.4292 18.3431Z" fill="#FFF7E5"/>\n<path d="M37.9748 1.93386C39.2907 1.93386 40.2954 2.26728 40.9889 2.93412C41.6913 3.60096 42.0425 4.69012 42.0425 6.20162V11.523C42.0425 12.0476 42.0914 12.55 42.1892 13.0301C42.2959 13.5102 42.4471 13.9103 42.6427 14.2304V14.4304H39.5619C39.4374 14.2348 39.344 13.9948 39.2818 13.7102C39.2284 13.4257 39.1795 13.1412 39.1351 12.8567C38.9395 13.2835 38.5038 13.6836 37.8281 14.057C37.1523 14.4216 36.4588 14.6038 35.7475 14.6038C34.7695 14.6038 34.0226 14.2926 33.507 13.6703C32.9913 13.0479 32.7334 12.1409 32.7334 10.9495C32.7334 9.69586 33.098 8.6956 33.827 7.94875C34.5561 7.193 35.4719 6.81512 36.5744 6.81512H38.9083V6.06825C38.9083 5.57036 38.7928 5.20138 38.5616 4.96131C38.3393 4.72125 38.0326 4.6012 37.6413 4.6012C37.3035 4.6012 36.9879 4.69901 36.6945 4.89461C36.401 5.09021 36.2543 5.41919 36.2543 5.88152V6.34832L33.4269 6.32164V5.78818C33.4269 4.59676 33.8404 3.65871 34.6673 2.97409C35.503 2.28059 36.6055 1.93386 37.9748 1.93386ZM37.7347 9.22907C37.1657 9.22908 36.7078 9.34468 36.361 9.57585C36.0232 9.79813 35.8542 10.1716 35.8542 10.6961C35.8542 11.1318 35.9698 11.4563 36.201 11.6697C36.4321 11.8742 36.7078 11.9765 37.0278 11.9765C37.4457 11.9765 37.8636 11.8165 38.2815 11.4964C38.6994 11.1674 38.9083 10.7406 38.9083 10.216V9.22907H37.7347Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FFF7E5"/>\n<path d="M14.2037 4.56117H27.3672V0H31.8084V14.4304H27.3672V9.37578H14.2037V14.4304H9.76258V0H14.2037V4.56117Z" fill="#FFF7E5"/>\n'
 const sheetCache = {}
 function sheetAlt(j) {
-  return [
-    'По плану РЖД с 25 декабря 2026 года по 10 января 2027 года дальние поезда перевезут 7,3 млн пассажиров. Еще назначено 1 073 дополнительных рейса.',
-    'Рост голосовой активности в сети Билайна 1 января 2026 года к 1 января 2025 года. ' +
-      linesData.map(([name, v]) => name + ' +' + v + '%').join(', '),
-    'Потребление мандаринов в России в 2026 году по прогнозу Россельхозбанка. Из 1,1 млн тонн за весь год на декабрь придется около 400 тыс. тонн, или 36%.',
-    'Россия, с 1 по 11 января. ' +
-      filmRows
-        .map(([yr, v, b]) => yr + ' год · ' + fmt(v) + ' млрд рублей сборов, ' + fmt(b) + ' млн билетов')
-        .join('. '),
-  ][j - 3]
+  return winterGames[j].card.join('. ')
 }
 function sheetData(j) {
-  if (!sheetCache[j]) sheetCache[j] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sheetSvg(j))
+  if (!sheetCache[j]) sheetCache[j] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(winterSheet(j))
   return sheetCache[j]
-}
-function sheetSvg(j) {
-  const main = ['#133c70', '#ac302d', '#086253', '#133c70'][j - 3],
-    navy = '#173963',
-    red = '#b9342e',
-    fog = '#e1e9f1',
-    white = '#fffaf0'
-  const tx = (x, y, a, size = 14, c = navy, b = 700, anchor = 'start') => txt9(x, y, a, size, c, b, anchor)
-  const head = (t) => tx(33, 100, t, 27, main)
-  const sub = (t) => tx(34, 125, t, 14, navy, 500)
-  const foot = (t, u) =>
-    ln('M34 454H398', fog, 1.5) + tx(34, 475, t, 12, '#374e6b', 500) + tx(34, 496, u, 12, '#374e6b', 600)
-  let a =
-    rec(0, 0, 432, 540, main) +
-    rec(16, 58, 400, 462, '#fffcf6') +
-    tx(17, 25, 'НОВОГОДНИЙ АДВЕНТ', 12, white, 800) +
-    tx(17, 43, j + 25 + ' декабря 2026    /    Эскиз', 12, white, 500) +
-    pos(367, 12, editionMark, 0.95)
-  if (j === 3) {
-    a += head('На праздники поездом') + sub('С 25 декабря 2026 года по 10 января 2027 года')
-    a +=
-      tx(32, 202, '7,3 млн', 70, red) +
-      tx(35, 230, 'пассажиров планируют перевезти', 18) +
-      tx(35, 253, 'в поездах дальнего следования', 18)
-    a +=
-      path(
-        'M34 305L63 283L72 289L122 268L183 303L217 294L272 271L326 305L366 279L398 294V343H34Z',
-        '#dcebf5',
-      ) + rec(34, 334, 364, 3, main)
-    for (let k = 0; k < 17; k++) {
-      let x = 35 + k * 21.35
-      a +=
-        rec(x, 307, 20, 23, k < 7 ? navy : '#446c92', 2) +
-        rec(x + 2, 311, 7, 7, '#ffe29a', 1) +
-        rec(x + 11, 311, 7, 7, white, 1) +
-        rec(x, 323, 20, 4, '#c94336') +
-        dot(x + 4, 331, 2.6, I) +
-        dot(x + 16, 331, 2.6, I)
-    }
-    a +=
-      tx(35, 360, '7 дней декабря', 13) +
-      tx(397, 360, '10 дней января', 13, navy, 700, 'end') +
-      tx(34, 405, '≈ 912 500', 28, red) +
-      tx(219, 405, '1 073', 28, red) +
-      tx(35, 425, 'групп по 8 человек*', 14) +
-      tx(220, 425, 'дополнительных рейса', 14)
-    a += foot('*Сравнение с игрой. Один вагон на схеме – один день', 'Источник – РЖД, 16 декабря 2026 года')
-  }
-  if (j === 4) {
-    a +=
-      head('На связи в Новый год') +
-      sub('Рост голосовой активности в сети Билайна') +
-      tx(34, 146, '1 января 2026 года к 1 января 2025 года', 14, navy, 500)
-    linesData.forEach(([name, val], k) => {
-      let y = 182 + k * 42
-      a +=
-        tx(34, y, name, 16) +
-        rec(134, y - 13, 190, 15, fog, 2) +
-        rec(134, y - 13, (190 * val) / 119, 15, k ? navy : red, 2) +
-        tx(398, y, '+' + val + '%', 18, k ? navy : red, 800, 'end')
-    })
-    a +=
-      rec(32, 410, 368, 31, '#f7e5da', 4) +
-      tx(216, 431, 'В Назрани и Грозном – рост более чем вдвое', 14, red, 700, 'middle')
-    a += foot('Выборка из шести городов. Показано изменение за год', 'Источник – Билайн, 23 января 2026 года')
-  }
-  if (j === 5) {
-    a += head('Мандариновый декабрь') + sub('Россия · прогноз потребления на 2026 год')
-    a +=
-      tx(32, 200, '≈ 36%', 66, main) +
-      tx(236, 161, 'годового', 17) +
-      tx(236, 182, 'потребления', 17) +
-      tx(236, 203, 'в декабре', 17)
-    for (let k = 0; k < 50; k++) {
-      let x = 51 + (k % 10) * 36.5,
-        y = 229 + Math.floor(k / 10) * 26,
-        ripe = k < 18
-      a += pos(
-        x,
-        y,
-        path('M0 -9Q-1 -15 -9 -13Q-6 -7 0 -9', ripe ? main : '#84a69e') +
-          dot(0, 0, 10, ripe ? '#ef721e' : '#ccdedb') +
-          dot(-4, -4, 3, ripe ? '#ffaa43' : '#deebea'),
-      )
-    }
-    a += tx(215, 368, 'Примерно 18 из 50 мандаринов', 16, navy, 700, 'middle')
-    a +=
-      tx(34, 407, '400 тыс. т', 27, '#b64715') +
-      tx(229, 407, '1,1 млн т', 27, main) +
-      tx(35, 428, 'в декабре', 15) +
-      tx(230, 428, 'за весь 2026 год', 15)
-    a += foot(
-      'Доля рассчитана по округленным оценкам потребления',
-      'Источник – Россельхозбанк, 17 декабря 2026 года',
-    )
-  }
-  if (j === 6) {
-    a += head('Каникулы в кино') + sub('Кинотеатры России · с 1 по 11 января каждого года')
-    a +=
-      rec(34, 146, 364, 72, main, 4) +
-      times(19, (k) => rec(41 + k * 18.9, 151, 9, 5, white, 1) + rec(41 + k * 18.9, 208, 9, 5, white, 1)) +
-      tx(45, 194, '10,3 млрд ₽', 34, white) +
-      tx(268, 179, 'сборы в январе', 13, white) +
-      tx(268, 197, 'за 11 дней 2026 г.', 13, white)
-    for (let k = 0; k < 2; k++) {
-      let y = 247 + 105 * k
-      a += tx(34, y, k ? 'Проданные билеты, млн' : 'Кассовые сборы, млрд ₽', 15)
-      filmRows.forEach((r, i) => {
-        let v = r[k + 1],
-          z = y + 22 + i * 22,
-          s = (240 * v) / filmRows[2][k + 1]
-        a +=
-          tx(34, z, r[0], 14) +
-          rec(87, z - 11, 240, 12, fog, 1) +
-          rec(87, z - 11, s, 12, i === 2 ? red : navy, 1) +
-          tx(397, z, fmt(v), 16, i === 2 ? red : navy, 800, 'end')
-      })
-    }
-    a += foot('В 2026 году сборы на 3,4 млрд ₽ выше, чем в 2025-м', 'Источник – ЕАИС / АВК')
-  }
-  return (
-    '<svg width="1080" height="1350" viewBox="0 0 432 540" xmlns="http://www.w3.org/2000/svg">' + a + '</svg>'
-  )
 }
 // Player choices are stored separately from editorial values.
 const dishes11 = [
@@ -1919,10 +1433,7 @@ const days11 = [
   'Спрос на услуги',
   'Новогодний стол',
   'Городские огни',
-  'Поезд домой',
-  'Звонки друзьям',
-  'Мандарины',
-  'Премьера',
+  'Полярная ночь', 'Мороз в Москве', 'Главная елка', 'Огни в окнах',
 ]
 function takeRun(j, g) {
   switch (j) {
@@ -1932,26 +1443,19 @@ function takeRun(j, g) {
       return { n: g.moves.length, min: g.min, dish: g.dish, help: !!g.used, price: g.price }
     case 2:
       return { picks: g.picks.slice(), correct: g.correct }
-    case 3:
-      return { n: g.moves.length, set: g.set, help: !!g.used }
-    case 4:
-      return { n: g.count, route: g.path.slice(), set: g.set, help: g.used }
-    case 5:
-      return { q: g.amount * 2 }
-    case 6:
-      return { n: g.turns, help: !!g.used }
+    default:
+      return winterGames[j].result(g)
   }
 }
 function win(ms = 0) {
   if (mode !== 'game') return
   let j = current,
     r = takeRun(j, game)
-  eyeScoring(j, r, game.prediction)
+  if (j < 3) eyeScoring(j, r, game.prediction)
   launch.reward()
   ;(state.runs ??= {})[j] = r
 
   if (j === 1) state.guess.price = game.price
-  if (j === 5) state.guess.citrus = game.amount
   done()
   remember()
   if (ms > 0) {
@@ -1966,9 +1470,8 @@ function win(ms = 0) {
   }
 }
 function score11(j) {
-  const r =
-    state.runs?.[j] ||
-    (j === 5 && Number.isInteger(state.guess.citrus) ? { q: state.guess.citrus * 2 } : null)
+  const r = state.runs?.[j]
+  if (j >= 3 && r) return { metric:r.metric, line:r.line }
   if (!r) return { metric: 'Карточка в альбоме', line: 'Сыграй еще раз для личного результата' }
   let n = r.n,
     metric = moves11(n || 0),
@@ -1984,35 +1487,9 @@ function score11(j) {
   } else if (j === 2) {
     metric = 'Угадано городов — ' + r.correct + ' из 3'
     line = 'Гирлянда на фасаде зажглась. Лидер по сумме объявленных закупок — Санкт-Петербург'
-  } else if (j === 3) {
-    extra = '8 пассажиров'
-    line = (n <= (r.set ? 2 : 5) ? 'Успели даже на чай! ' : '') + 'По плану РЖД – около 912 500 таких групп'
-  } else if (j === 4) {
-    extra = '6 городов'
-    line = (n === 5 ? 'С первого раза! ' : '') + 'В двух из шести городов рост превысил 100%'
-  } else if (j === 5) {
-    const diff = r.q - 36
-    metric = 'Твоя версия <b>' + r.q + '%</b>'
-    extra = 'Прогноз <b>≈ 36%</b>'
-    line = diff
-      ? 'В вазе на ' +
-        units11(Math.abs(diff) / 2, 'мандарин', 'мандарина', 'мандаринов') +
-        (diff > 0 ? ' больше' : ' меньше') +
-        ', чем по прогнозу'
-      : 'В точку! 18 мандаринов из 50'
-  } else {
-    extra = '6 пар'
-    line =
-      n === 6 ? 'Все шесть сцен с первого дубля!' : 'Лишних дублей – ' + (n - 6) + '. Можно давать премьеру!'
   }
-  const matched = j === 4 ? '6 городов' : j === 3 || j === 6 ? extra : ''
-  const daily = matched
-    ? '<span>' + matched + ' за ' + metric + '</span>'
-    : '<span>' + metric + '</span>' + (extra ? '<span>' + extra + '</span>' : '')
-  if (j === 5) metric = r.q + '% · прогноз ≈ 36%'
-  else if (j === 1) metric += ' · ' + extra
-  else if (extra) metric += ' · ' + extra
-  return { metric, line, daily }
+  if (extra) metric += ' · ' + extra
+  return { metric, line }
 }
 function dayResults11() {
   return Array.from({ length: day + 1 }, (_, j) => j)
@@ -2030,7 +1507,7 @@ function summary() {
         '<section class="entry11"><small>' +
         (s.j + 25) +
         ' ДЕК · ' +
-        days11[s.j].toUpperCase() + (s.j >= 3 ? ' · ЭСКИЗ' : '') +
+        days11[s.j].toUpperCase() +
         '</small><b>' +
         (Number.isInteger(state.runs?.[s.j]?.accuracy) ? state.runs[s.j].accuracy + ' из 100 · ' : '') + s.metric +
         '</b><p>' +
@@ -2093,7 +1570,7 @@ function paintSummary11(c) {
     let r = rows[i]
     c.fillStyle = '#365268'
     c.fillRect(83, pos, 913, 2)
-    put(25 + r.j + '  ' + days11[r.j] + (r.j >= 3 ? ' · Эскиз' : ''), 84, pos + 43, 31, gold, 428)
+    put(25 + r.j + '  ' + days11[r.j], 84, pos + 43, 31, gold, 428)
     c.textAlign = 'right'
     put(r.metric, 997, pos + 43, 31, cream, 468)
     c.textAlign = 'left'
@@ -2181,22 +1658,12 @@ function show(content) {
 }
 const suspended = { ...(state.drafts || {}) }
 for (const g of Object.values(suspended)) {
-  if (g.deck) {
-    g.show = g.busy = false
-    if (g.open.length === 2) g.open = []
-  }
   g.block = 0
   g.suppress = 0
 }
 function suspendGame() {
   if (mode !== 'game' || unlocked(current)) return
-  let g = game
-  if (current === 6) {
-    g.show = g.busy = false
-    if (g.open.length === 2) g.open = []
-  }
-
-  suspended[current] = g
+  suspended[current] = game
 }
 function resumeGame(j) {
   game = suspended[j]
@@ -2207,11 +1674,7 @@ function resumeGame(j) {
   if (j === 0) return lift()
   if (j === 1) return game.checkout ? priceQuestion() : fridge()
   if (j === 2) return cityStart(true)
-  if (j === 3) return train()
-  if (j === 4) return phoneBoard()
-
-  if (j === 5) return citrusStart(game)
-  if (j === 6) return memory('Продолжай искать пары. Совпавшие карточки уже открыты')
+  return winterGames[j].render(game)
 }
 function closeBox() {
   storeGame13()
@@ -2258,10 +1721,10 @@ function mark(j) {
 const hints = [
   'Завтра на втором этаже будем искать место для оливье',
   'Завтра зажжем огни в пяти городах',
-  'Завтра соседи с четвертого этажа отправятся в путь',
-  'Завтра на пятом этаже придется распутывать телефонные провода',
-  'Завтра заглянем на шестой этаж. Кто там крадется к вазе?',
-  'Завтра на седьмом этаже премьера фильма о Мандарине',
+  'Завтра поедем на Север за солнцем',
+  'Завтра сравним два московских декабря',
+  'Завтра поставим елку рядом с домом',
+  'Завтра встретим Новый год в одиннадцати часовых зонах',
   'С Новым годом!',
 ]
 const ctl = (s, t, c = 'primary') => '<button class="' + c + '" data-cmd="' + t + '">' + s + '</button>',
@@ -2304,10 +1767,7 @@ const titles = [
   'Собери рейтинг',
   'В холодильнике',
   'Зажги город',
-  'Кто с кем едет?',
-  'Звонок из Сочи',
-  'Мандарины',
-  'Кино во дворе',
+  ...winterGames.slice(3).map(item => item.title),
 ]
 const unlocked = (j) => !!state.seen[j]
 function progress7(a) {
@@ -2393,13 +1853,9 @@ function begin(again = false) {
   if (current === 0) return startRank14()
   if (current === 1) return fridgeStart(again)
   if (current === 2) return cityStart()
-  if (current === 3) {
-    game.set = again ? nextTrain : 0
-    return trainStart()
-  }
-  if (current === 4) return startCords()
-  if (current === 5) return citrusStart()
-  if (current === 6) return movieStart()
+  const level = winterGames[current]
+  game = level.create()
+  return level.render(game)
 }
 
 const sizes = [
@@ -2656,187 +2112,6 @@ function coldHint() {
   g.tip = k
   fridge(foods[i] + '. Нажми желтую стрелку ' + ['влево', 'вправо', 'вверх', 'вниз'][k])
 }
-let nextTrain = 0
-
-const people = ['Бабушка', 'Костя', 'Мама', 'Папа', 'Ира', 'Олег', 'Вера', 'Саша']
-
-const rules = [
-  [
-    'Костя прямо над бабушкой',
-    'Вера и бабушка внизу в одном купе',
-    'Мама и папа в одном купе',
-    'Ира и Олег в разных купе',
-    'Саша прямо над Олегом',
-  ],
-  [
-    'Костя, мама и папа едут вместе',
-    'Бабушка и Вера внизу',
-    'Бабушка и Вера в разных купе',
-    'Саша и Ира в одном купе',
-  ],
-  [
-    'Бабушка и Олег едут вместе внизу',
-    'Костя едет наверху',
-    'Костя в одном купе с бабушкой',
-    'Мама, папа и Вера в одном купе',
-  ],
-]
-function railChecks(s, n) {
-  let k = (i) => s.indexOf(i),
-    eq = (i, j) => k(i) < 4 === k(j) < 4,
-    low = (i) => k(i) % 4 >= 2
-  if (n === 0)
-    return [
-      !low(1) && k(0) === k(1) + 2,
-      low(0) && low(6) && eq(0, 6),
-      eq(2, 3),
-      !eq(4, 5),
-      !low(7) && k(5) === k(7) + 2,
-    ]
-  if (n === 1) return [eq(1, 2) && eq(1, 3), low(0) && low(6), !eq(0, 6), eq(4, 7)]
-  return [eq(0, 5) && low(0) && low(5), !low(1), eq(0, 1), eq(2, 3) && eq(3, 6)]
-}
-function trainStart() {
-  let g = game
-  g.seats = [
-    [0, 1, 2, 6, 3, 5, 7, 4],
-    [6, 2, 7, 3, 0, 1, 4, 5],
-    [0, 3, 2, 1, 6, 5, 4, 7],
-  ][g.set].slice()
-  g.used = false
-  g.sel = -1
-  g.moves = []
-  g.tip = -1
-  nextTrain = (g.set + 1) % 3
-  train()
-}
-function train() {
-  let g = game,
-    a = g.set,
-    s = g.seats,
-    check = railChecks(s, a),
-    done = check.filter(Boolean).length
-  if (done === check.length && !g.complete) {
-    g.complete = true
-    record()['train' + a] = true
-    train()
-    return finish13(3)
-  }
-  let wants =
-    '<div class="wants">' +
-    rules[a]
-      .map(
-        (r, i) =>
-          '<div class="' +
-          (check[i] ? 'yes' : '') +
-          '"><b>' +
-          (check[i] ? '✓' : '○') +
-          '</b> ' +
-          r +
-          '</div>',
-      )
-      .join('') +
-    '</div>'
-  let msg =
-    g.sel < 0
-      ? 'Поменяй двух пассажиров местами, нажав на них'
-      : g.tip < 0
-        ? people[s[g.sel]] + ' · с кем поменять местами?'
-        : 'Выбран первый пассажир (' +
-          people[s[g.sel]] +
-          '). Нажми на выделенное место (' +
-          people[s[g.tip]] +
-          ')'
-  panel(
-    cap('Просьбы ' + done + ' из ' + check.length, 'Ходов ' + g.moves.length) +
-      wants +
-      cue(msg) +
-      '<div class="seats">' +
-      times(
-        2,
-        (k) =>
-          '<section><b>Купе ' +
-          (k + 1) +
-          '</b>' +
-          times(4, (i) => {
-            let pos = k * 4 + i
-            return (
-              '<button data-cmd="seat' +
-              pos +
-              '" aria-pressed="' +
-              (pos === g.sel) +
-              '" class="' +
-              (g.sel === pos ? 'chosen ' : g.tip === pos ? 'suggest' : '') +
-              '">' +
-              tinyFace13(s[pos]) +
-              '<small>' +
-              (i < 2 ? 'верх' : 'низ') +
-              '</small>' +
-              people[s[pos]] +
-              '</button>'
-            )
-          }) +
-          '</section>',
-      ) +
-      '</div>' +
-      toolBar('unSeat', 'railhelp', 'trainReset', !g.moves.length) +
-      '<div class="fine">Выполни все просьбы, чтобы поезд отправился</div>',
-  )
-}
-function seat(i) {
-  let g = game
-  g.tip = -1
-  if (g.sel < 0) g.sel = i
-  else if (g.sel === i) g.sel = -1
-  else {
-    let s = g.seats
-    g.moves.push(s.slice())
-    ;[s[g.sel], s[i]] = [s[i], s[g.sel]]
-    g.sel = -1
-  }
-  train()
-}
-const targets14 = []
-function railHelp() {
-  const g = game
-  g.used = true
-  if (!targets14[g.set]) {
-    const list = []
-    const perm = (a, i) => {
-      if (i === 8) {
-        if (railChecks(a, g.set).every(Boolean)) list.push(a.slice())
-        return
-      }
-      for (let j = i; j < 8; j++) {
-        ;[a[i], a[j]] = [a[j], a[i]]
-        perm(a, i + 1)
-        ;[a[i], a[j]] = [a[j], a[i]]
-      }
-    }
-    perm([0, 1, 2, 3, 4, 5, 6, 7], 0)
-    targets14[g.set] = list
-  }
-  let best = 9,
-    pair = null
-  for (let goal of targets14[g.set]) {
-    let count = 0,
-      temp = g.seats.slice(),
-      first = null
-    for (let i = 0; i < 7; i++)
-      if (temp[i] !== goal[i]) {
-        const j = temp.indexOf(goal[i])
-        first ??= [i, j]
-        count++
-        ;[temp[i], temp[j]] = [temp[j], temp[i]]
-      }
-    if (count < best) {
-      best = count
-      pair = first
-    }
-  }
-  if (pair) [g.sel, g.tip] = pair
-  return train()
-}
 function later(f, t) {
   let n = epoch
   setTimeout(() => {
@@ -2844,92 +2119,6 @@ function later(f, t) {
   }, t)
 }
 
-function movieStart() {
-  let deck = [0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5]
-  for (let i = 11; i > 0; i--) {
-    let j = Math.floor(Math.random() * (i + 1))
-    ;[deck[i], deck[j]] = [deck[j], deck[i]]
-  }
-  game = { deck, open: [], pairs: [], turns: 0, busy: false, show: false }
-  memory('Найди шесть пар одинаковых кадров.')
-}
-
-function memory(msg) {
-  let g = game
-  let cards = g.deck
-    .map((n, i) => {
-      let paired = g.pairs.includes(n),
-        up = paired || g.open.includes(i) || g.show
-      let name = up
-        ? ['Елка', 'Оливье', 'Телевизор', 'Чемодан', 'Телефон', 'Мандарины'][n]
-        : 'Кадр ' + (i + 1)
-      return (
-        '<button class="' +
-        (up ? 'front ' : '') +
-        (paired ? 'paired' : '') +
-        '" data-cmd="flip' +
-        i +
-        '" aria-label="' +
-        name +
-        '" ' +
-        (g.busy || up ? 'disabled' : '') +
-        '>' +
-        (up
-          ? paperRoom(n)
-          : '<span>' + svg(44, 44, star(22, 22, 18, Y) + star(22, 22, 8, R)) + '</span>') +
-        (paired ? '<b>✓</b>' : '') +
-        '</button>'
-      )
-    })
-    .join('')
-  panel(
-    filmStrip10(g) +
-      cue(msg) +
-      '<div class="memory">' +
-      cards +
-      '</div><div class="control">' +
-      (g.busy ? '' : ctl('Подсмотреть на 3 сек', 'peek', 'tip')) +
-      '<b>Ходов – ' +
-      g.turns +
-      '</b></div>',
-  )
-}
-function flip(i) {
-  let g = game
-  if (g.busy || g.pairs.includes(g.deck[i]) || g.open.includes(i)) return
-  g.open.push(i)
-  if (g.open.length === 1) return memory('Найди точно такую же карточку')
-  g.turns++
-  let [a, b] = g.open
-  if (g.deck[a] === g.deck[b]) {
-    g.pairs.push(g.deck[a])
-    g.open = []
-    if (g.pairs.length === 6) {
-      g.busy = true
-      memory('Все шесть кадров в пленке!')
-      return finish13(6)
-    }
-    return memory('В пленке еще одна сцена! Найди следующую пару')
-  }
-  g.busy = true
-  memory('Кадры разные. Запомни, где они лежат')
-  later(() => {
-    g.busy = false
-    g.open = []
-    memory('Попробуй другую пару')
-  }, 1050)
-}
-function peek() {
-  let g = game
-  if (g.busy) return
-  g.used = true
-  g.busy = g.show = true
-  memory('Запоминай, где лежат одинаковые кадры')
-  later(() => {
-    g.show = g.busy = false
-    memory('Продолжай искать одинаковые кадры')
-  }, 3000)
-}
 function filmShow(n = 0) {
   stopAll()
   if (current !== 6 || !unlocked(6)) return
@@ -2991,41 +2180,6 @@ function post(j) {
 function article12(j) {
   return post(j)
 }
-const draft = [
-  [
-    'На праздники поездом',
-    '7,3 млн',
-    'пассажиров планируют перевезти РЖД в поездах дальнего следования с 25 декабря 2026 года по 10 января 2027 года',
-    'РЖД / ТАСС / РЖД-Партнер',
-    'https://www.rzd-partner.ru/news/rzhd-planiruyut-perevezti-7-3-mln-passazhirov-v-dalnem-sledovanii-v-novogodnie-prazdniki/',
-    'План перевозок на 0,8% выше, чем за тот же период год назад',
-  ],
-  [
-    'Новогодняя связь',
-    '+119%',
-    'рост голосовой активности в Назрани',
-    'Билайн',
-    'https://beelinenow.ru/articles/pozvoni-mne-pozvoni-itogi-v-novyy-god-2026/',
-    'Показано изменение голосовой активности, опубликованное оператором для шести городов. Количество звонков по городам в исследовании не раскрыто',
-  ],
-  [
-    'Мандариновый декабрь',
-    '≈ 36%',
-    'годового потребления мандаринов в России может прийтись на декабрь 2026 года',
-    'Россельхозбанк / ПРАЙМ',
-    'https://1prime.ru/20261217/potreblenie-876090549.html',
-    'Расчет по прогнозу Россельхозбанка – около 400 тыс. тонн из 1,1 млн тонн за год',
-  ],
-  [
-    'Каникулы в кино',
-    '10,3 млрд ₽',
-    'собрали российские кинотеатры за 1–11 января 2026 года',
-    'ЕАИС / Ассоциация владельцев кинотеатров',
-    'https://cinemaplex.ru/wp-content/uploads/2026/12/brifing-avk.pdf#page=12',
-    'Для всех лет взяты одинаковые даты – с 1 по 11 января включительно. Суммы округлены до десятых долей миллиарда',
-  ],
-]
-
 function facts() {
   if (!unlocked(current)) return
   stopAll()
@@ -3038,18 +2192,15 @@ function facts() {
     has = state.cats.includes(j)
   if (j === 1) shelfIndex = state.runs?.[1]?.dish ?? 0
 
-  if (j === 3) nextTrain = ((state.runs?.[3]?.set || 0) + 1) % 3
   let primary = j === 6 ? actions(ctl('К салюту', 'home')) : ''
   let save =
     j < 3
       ? '<a download="NSD-' + (25 + j) + '.png" href="' + cards[j] + '">Сохранить PNG ↓</a>'
-      : ctl('Сохранить эскиз ↓', 'cardpng', 'alt')
+      : ctl('Сохранить PNG ↓', 'cardpng', 'alt')
   let bonus =
     j === 1
       ? ctl(dishes11[(shelfIndex + 1) % 3].button, 'again', 'mini')
-      : j === 3
-        ? ctl('Другой вагон', 'again', 'mini')
-        : ''
+      : ''
   let foot =
     j === 6
       ? ctl('Мои итоги', 'summary', 'mini')
@@ -3063,19 +2214,8 @@ function facts() {
       '<details class="dataFull"><summary>Вся инфографика</summary>' +
       article12(j) + actions(save) + revealExtra(j) + '</details>' +
       '<details class="otherActions"><summary>Ещё</summary><div class="extras11 asks13">' +
-      ([0, 5].includes(j) ? ctl('Загадать другу ↓', 'friendcard13', 'mini') : '') +
-      (bonus ||
-        ctl(
-          j === 4
-            ? 'Другой маршрут'
-            : j === 5
-              ? 'Пересыпать еще раз'
-              : j === 0
-                ? 'Попробовать еще раз'
-                : 'Еще одна партия',
-          'replay',
-          'mini',
-        )) +
+      (j === 0 ? ctl('Загадать другу ↓', 'friendcard13', 'mini') : '') +
+      (bonus || ctl(j === 0 ? 'Попробовать еще раз' : 'Еще одна партия', 'replay', 'mini')) +
       (j === 6 ? ctl(has ? 'Смотреть фильм' : 'Смотреть премьеру', 'movie0', 'mini') : '') +
       '</div>' +
       foot +
@@ -3178,7 +2318,7 @@ function savePic(personal) {
 }
 function saveCanvas(cv, personal, which = current) {
   let a = document.createElement('a')
-  a.download = personal ? 'NSD-My-December.png' : 'Draft-' + (25 + which) + '.png'
+  a.download = personal ? 'NSD-My-December.png' : 'NSD-' + (25 + which) + '.png'
   a.href = cv.toDataURL('image/png')
   a.click()
 }
@@ -3206,31 +2346,6 @@ box.addEventListener('click', (e) => {
   }
   if (a === 'resetRank') return startRank14(true)
 
-  if (a.startsWith('dial') && performance.now() >= (g.block || 0)) return movePhone(n)
-  if (a === 'cordHelp') return cordHelp()
-  if (a === 'cordUndo' && g.path.length > 1) {
-    g.path.pop()
-    g.hint = -1
-    return phoneBoard()
-  }
-  if (a === 'cordReset') return startCords(true)
-  if (a === 'minusFruit' || a === 'plusFruit') {
-    g.change(g.amount + (a === 'minusFruit' ? -1 : 1))
-    storeGame13()
-    return
-  }
-  if (a === 'confirmFruit' && mode === 'game' && current === 5) {
-    if (!g.touched && !g.amount) {
-      if (!$('#zero13')) {
-        let q = $('.game6 .cue')
-        q.id = 'zero13'
-        q.textContent = 'Ваза пуста. Оставить декабрю 0%?'
-        t.textContent = 'Оставить 0% и сравнить'
-      } else return win()
-      return
-    }
-    return win()
-  }
   if (a === 'postcard13') return sendCard13()
   if (a === 'friendcard13') return friendCard13()
 
@@ -3252,22 +2367,11 @@ box.addEventListener('click', (e) => {
       shelfIndex = (state.runs[1].dish + 2) % 3
       return begin(true)
     }
-    if (current === 3 && state.runs?.[3]) {
-      nextTrain = state.runs[3].set
-      return begin(true)
-    }
     return openDay(current, true)
   }
   if (a === 'start' || a === 'again') return begin(a === 'again')
   if (a === 'goNow') return openDay(focusDay)
   if (a.startsWith('next')) return openDay(n)
-  if (a === 'railhelp') return railHelp()
-  if (a === 'trainReset') return trainStart()
-  if (a === 'unSeat' && g.moves.length) {
-    g.seats = g.moves.pop()
-    g.sel = g.tip = -1
-    return train()
-  }
 
   if (a === 'howhome') return helpHome()
   if (a === 'demoPost' && launch.preview) return postPreview13()
@@ -3301,9 +2405,6 @@ box.addEventListener('click', (e) => {
     return fridgeStart(true)
   }
 
-  if (a.startsWith('seat')) return seat(n)
-
-  if (a.startsWith('flip')) return flip(n)
   if (a.startsWith('freeze')) {
     game.filmPaused = !game.filmPaused
     return filmShow(n)
@@ -3312,7 +2413,6 @@ box.addEventListener('click', (e) => {
     if (!n) game.filmPaused = false
     return filmShow(n)
   }
-  if (a === 'peek') return peek()
   if (launch.preview && a === 'fresh')
     return display(
       '<h2>Сбросить демо?</h2><p>На этом устройстве удалятся карточки, истории и рекорды демо. Мандарин выберет новые тайники</p>' +
@@ -3324,7 +2424,7 @@ box.addEventListener('click', (e) => {
     state = { seen: {}, cats: [], guess: {}, rec: {}, played: {} }
     petN = 0
     friend.innerHTML = petArt()
-    nextTrain = shelfIndex = 0
+    shelfIndex = 0
     for (let k in suspended) delete suspended[k]
     chooseSpots(oldPath)
     remember()
@@ -3386,27 +2486,24 @@ const dock13 = $('#dock'),
     'Лена сдает выпуск',
     'У Зои на кухне',
     'Костя снимает огни',
-    'Успеть на поезд',
-    'Лена ищет звезду',
-    'Костя вернулся',
-    'Премьера во дворе',
+    'На Север за солнцем',
+    'Мороз и оттепель',
+    'Елка в этажах',
+    'Огни в окнах',
   ]
 const play13 = [
   'Восстановить рейтинг',
   'Открыть холодильник',
   'Зажечь огни',
-  'Рассадить пассажиров',
-  'Соединить города',
-  'Разложить мандарины',
-  'Собрать фильм',
+  'Узнать города', 'Настроить термометр', 'Измерить елку', 'Зажечь окна',
 ]
 const tease13 = [
   'Завтра на кухне у Зои спасаем оливье',
   'Завтра зажжем гирлянду с Костей',
-  'Завтра Зоя и Костя едут к родным',
+  'Завтра Зоя и Костя едут на Север',
   'На чемодане блестит лента. Звезда уехала?',
   'Звезда дома! Завтра Костя привезет мандарины',
-  'Завтра во дворе покажут фильм',
+  'Завтра зажжем сто окон',
   '',
 ]
 const clues13 = [
@@ -3434,35 +2531,19 @@ const posts13 = [
     'Костя снимает огни для фильма о соседях. Выбери три города и посмотри, как гирлянды превратятся в рейтинг закупок.',
     'Зажечь огни',
   ],
-  [
-    'Восемь пассажиров, два купе',
-    'Зоя и ее внук Костя едут к родным. У пассажиров пять просьб. Можно ли выполнить их все?',
-    'Рассадить пассажиров',
-  ],
-  [
-    'Звонок из Сочи',
-    'Лена ищет звезду и обзванивает родных. Соедини шесть городов без пересечений. Путь подскажут данные Билайна о росте голосовой активности.',
-    'Соединить города',
-  ],
-  [
-    'В одной вазе – целый год',
-    'Костя вернулся с мандаринами. Представь, что в вазе все мандарины, которые россияне съедят за год. Сколько оставишь декабрю?',
-    'Разложить мандарины',
-  ],
-  [
-    'Куда кот унес звезду?',
-    'Лена собрала все записи соседей. Осталось смонтировать фильм и посмотреть его во дворе. Можно присоединиться сегодня.',
-    'Собрать фильм',
-  ],
+  ['Где не встанет солнце?', 'Зоя и Костя едут на Север. Сопоставь три города с лентами светового дня.', 'Узнать города'],
+  ['Насколько разным бывает 31 декабря?', 'За окном термометр. Отметь московские рекорды тепла и холода.', 'Отметить температуру'],
+  ['Поместится ли елка во дворе?', 'Потяни звезду до нужной высоты. Сравним с елкой на Соборной площади.', 'Вырастить елку'],
+  ['В Москве еще 23:00', 'Сколько жителей России уже встретили Новый год? Зажги окна дома.', 'Зажечь окна'],
 ]
 const neighbors14 = [
   ['Лена', 'Мандарин прошелся по клавиатуре и перемешал весь рейтинг услуг!'],
   ['Зоя', 'Куда бы мне убрать оливье, пока кот не заметил?'],
   ['Костя', 'Для фильма нужны огни трех городов. Поможешь выбрать?'],
-  ['Зоя', 'Едем к родным. Внук просится на полку надо мной'],
-  ['Лена', 'Вдруг звезда уехала с Зоей? Надо обзвонить родных'],
-  ['Костя', 'Я дома! Привез мандарины на весь двор'],
-  ['Лена', 'Все соседи прислали записи. Поможешь собрать фильм?'],
+  ['Зоя', 'Везу Костю на Север. Если солнце не взойдет, будет темно весь день?'],
+  ['Лена', 'Бабушка говорит, что раньше в Москве 31 декабря было куда холоднее. Проверим?'],
+  ['Костя', 'Елку привезли, а звезду куда-то унесли. Мандарин, это твоя работа?'],
+  ['Лена', 'В Москве до полуночи час. А в нашей семье уже вовсю поздравляют друг друга!'],
 ]
 function scene14(n) {
   const [name] = neighbors14[n]
@@ -3541,16 +2622,7 @@ function postPreview13() {
   current = focusDay
   let j = focusDay,
     [h, b, a] = posts13[j],
-    art =
-      j === 0
-        ? storyArt(0, true)
-        : j === 3
-          ? storyArt(3)
-          : j === 5
-            ? '<div class="postBowl">' + fillBowls({ drawn: 0, flying: [], tip: 0 }) + '</div>'
-            : j === 6
-              ? lastFrame10()
-              : storyArt(j)
+    art = j === 6 ? lastFrame10() : storyArt(j, j === 0)
   display(
     '<div class="post13"><div class="postHead"><span>СЕМЬ ЭТАЖЕЙ<br>' +
       (j + 25) +
@@ -3578,7 +2650,7 @@ function storeGame13() {
   if (mode !== 'game' || completion13) return
   let p = (state.drafts ??= {})
   if (!unlocked(current)) {
-    p[current] = current === 5 ? { amount: game.amount, touched: game.touched } : game
+    p[current] = game
     remember()
   }
 }
@@ -3601,10 +2673,6 @@ function finish13(j) {
     'Лена отправила выпуск!',
     'Все поместилось!',
     'Гирлянда зажглась!',
-    'Все на местах. Поехали!',
-    'Лена дозвонилась до родных!',
-    '',
-    'Фильм собран!',
   ]
   const gamebox = box.querySelector('.game6')
   if (!paused && gamebox) {
@@ -3758,8 +2826,8 @@ function sendCard13() {
 function friendCard13() {
   let j = current,
     r = state.runs?.[j]
-  if (!r || ![0, 5].includes(j)) return
-  let art = j ? fillBowls({ drawn: r.q / 2, tip: 0, flying: [] }) : storyArt(0, true)
+  if (!r || j !== 0) return
+  const art = storyArt(0, true)
   let el = document.createElement('div')
   el.innerHTML = art
   let im = new Image(),
@@ -3779,20 +2847,13 @@ function friendCard13() {
     }
     say('НА САМОМ ДЕЛЕ', 93, 46, '#fff7e6', 38)
     say(25 + j + ' ДЕКАБРЯ', 93, 40, '#fff7e6', 744, 300)
-    let h = j ? 654 : 410
-    c.drawImage(im, 70, 180, 940, h)
-    if (j) {
-      say('На декабрь оставляю ' + r.q + '%', 941, 57)
-      say('А сколько мандаринов из годового', 1034, 46)
-      say('запаса переложишь ты?', 1093, 46)
-    } else {
-      say('На какую услугу в ноябре', 708, 56)
-      say('сильнее всего вырос спрос?', 779, 56)
-      say('Повар, оформление елки, уборка', 890, 47)
-      say('или упаковка подарков?', 951, 47)
-      say('Мой результат – ' + moves11(r.n), 1065, 49, '#9c3029')
-      say('Ноябрь 2026 года к ноябрю 2025-го', 1131, 34)
-    }
+    c.drawImage(im, 70, 180, 940, 410)
+    say('На какую услугу в ноябре', 708, 56)
+    say('сильнее всего вырос спрос?', 779, 56)
+    say('Повар, оформление елки, уборка', 890, 47)
+    say('или упаковка подарков?', 951, 47)
+    say('Мой результат – ' + moves11(r.n), 1065, 49, '#9c3029')
+    say('Ноябрь 2026 года к ноябрю 2025-го', 1131, 34)
     say('Игра дня   /   t.me/infact_russia', 1252, 46, '#a52c2a')
     let a = document.createElement('a')
     a.href = cv.toDataURL()
@@ -3801,7 +2862,7 @@ function friendCard13() {
   }
   let e = el.querySelector('svg')
   e.setAttribute('width', '940')
-  e.setAttribute('height', j ? '654' : '410')
+  e.setAttribute('height', '410')
   im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(e.outerHTML)
 }
 box.addEventListener('keydown', (e) => {

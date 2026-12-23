@@ -7287,6 +7287,345 @@ body #box:has(.storyReveal) .line {position:absolute;top:10px;right:9px;margin:0
   #box .eyeCity {grid-template-columns:46% 1fr 37px}
 }
 </style>
+<style>#box .sunTask {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.24;
+  color: #28494a;
+}
+.sunBoard {
+  --night: #47656f;
+  --twilight: #9cddc7;
+  --day: #ffcd79;
+  --paper: #fff7e2;
+  background: #093639;
+  color: var(--paper);
+  overflow: hidden;
+  border-radius: 6px;
+  padding: 0 15px 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  line-height: 1.18;
+  container-type: inline-size;
+}
+#box .sunBoard .sunScenery {
+  display: block;
+  width: calc(100% + 30px);
+  height: clamp(52px, 9.5vh, 85px);
+  margin: 0 -15px;
+}
+.sunKey, .sunKey span, .sunName, .sunFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sunKey {
+  justify-content: center;
+  gap: clamp(13px, 5vw, 26px);
+  margin: 5px 0 14px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.sunKey span {gap: 6px}
+.sunKey i {display: block; width: 10px; height: 10px; background: var(--night)}
+.sunKey span:nth-child(2) i, .sunBand .sunTwilight {background: var(--twilight)}
+.sunKey span:last-child i, .sunBand .sunDay {background: var(--day)}
+.sunRow + .sunRow {margin-top: 15px}
+.sunScale {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) 0;
+  color: #d3e2d9;
+  font-size: 12px;
+  font-weight: 460;
+  margin-bottom: 4px;
+}
+.sunScale span {width: max-content; transform: translateX(-50%)}
+.sunScale span:first-child {transform: none}
+.sunScale span:last-child {transform: translateX(-100%)}
+.sunBand {position: relative; height: 18px; background: var(--night)}
+.sunBand i {position: absolute; inset-block: 0; display: block}
+.sunBand::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(25% - .5px), #09363955 calc(25% - .5px) calc(25% + .5px));
+  pointer-events: none;
+}
+.sunOptions {
+  display: grid;
+  grid-template-columns: .84fr 1fr 1.2fr;
+  gap: 5px;
+  margin-top: 7px;
+}
+#box .game6 .sunChoice {
+  display: block;
+  color: var(--paper);
+  background: #195156;
+  border: none;
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 540;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 1px;
+  line-height: 1.14;
+}
+#box .game6 .sunChoice[aria-pressed=true] {
+  color: #093639;
+  background: var(--day);
+  font-weight: 720;
+  box-shadow: inset 0 -3px 0 #d9a158;
+}
+#box .game6 .sunChoice:focus-visible {outline: 2px solid white; outline-offset: 1px}
+#box .sunFooter {
+  gap: 5px;
+  font-size: 13px;
+  color: #465e5d;
+  padding: 8px 0 10px;
+  line-height: 1.15;
+}
+.sunFooter b {white-space: nowrap; color: #093639}
+#box .sunCheck {width: 100%}
+#box .sunCheck:disabled {background: #e7dece; color: #64584a; opacity: 1}
+#box .sunName {font-size: 17px; margin-bottom: 7px; color: var(--paper)}
+#box .sunName strong {font-weight: 700; color: inherit; font-size: inherit}
+#box .sunName b {font-weight: 580; font-size: 15px; color: var(--day)}
+.sunResult .sunRow + .sunRow {margin-top: 19px}
+.sunResult .sunBand {height: 14px}
+#box .eyePlot:has(> .sunResult) {padding: 0; overflow: hidden}
+.sunReadout, .sunPicked, .sunFootnote {font-size: 14px; line-height: 1.22}
+.sunReadout {margin-top: 6px}
+.sunPicked {margin-top: 2px; color: var(--day)}
+.sunRight {color: var(--twilight)}
+.sunFootnote {color: #c3d9d3; margin-top: 15px; font-size: 12px}
+@container (max-width: 320px) {
+  #box .game6 .sunChoice {font-size: 13px}
+  .sunKey {font-size: 13px; gap: 14px}
+  #box .sunName {font-size: 16px}
+  #box .sunName b {font-size: 14px}
+}
+@container (max-width: 260px) {
+  #box .game6 .sunChoice {font-size: 12px; letter-spacing: -.025em}
+  .sunOptions {gap: 3px}
+  .sunKey {gap: 10px; font-size: 12px}
+  .sunKey span {gap: 4px}
+}
+@media (max-width: 355px), (max-height: 680px) {
+  #box .sunTask {font-size: 14px; margin-bottom: 8px}
+  #box .sunBoard {padding: 0 10px 10px}
+  #box .sunBoard .sunScenery {width: calc(100% + 20px); margin: 0 -10px; height: 51px}
+  .sunKey {margin: 2px 0 9px}
+  .sunRow + .sunRow {margin-top: 9px}
+  .sunBand {height: 14px}
+  .sunOptions {margin-top: 5px}
+  #box .sunFooter {font-size: 12px}
+}
+@media (max-height: 600px) {
+  #box .game6 .sunScenery {height: 42px}
+  .sunKey {margin-bottom: 6px}
+  .sunScale {font-size: 11px; margin-bottom: 3px}
+  #box .sunFooter {padding: 5px 0}
+}
+</style>
+<style>.frost-game {text-align:left}
+.frost-ask {font-size:clamp(17px,2.4dvh,21px);line-height:1.13;font-weight:780;letter-spacing:-.02em}
+.frost-instruction {font-size:15px;line-height:1.18;margin:7px 0 12px}
+.frost-stage,.frost-results {
+  position:relative;background:radial-gradient(ellipse at 30% 65%,#185458,#093639 80%);
+  border-radius:12px;color:#fff4db;isolation:isolate;overflow:hidden;
+  font-variant-numeric:tabular-nums;box-shadow:inset 2px 3px 8px #05131e66
+}
+.frost-stage {display:grid;grid-template-columns:48% 52%;min-height:clamp(320px,47dvh,418px)}
+.frost-high {--ice:#ffcd79}
+.frost-low {--ice:#92efdc}
+.frost-flake {position:absolute;width:37%;right:-18%;top:32%;opacity:.13;z-index:-1;transform:rotate(15deg)}
+.frost-pad {touch-action:none;user-select:none;cursor:ns-resize;position:relative}
+.frost-gauge {position:absolute;inset:30px 0 51px 0}
+.frost-ticks {position:absolute;inset:0 57% 0 0}
+.frost-ticks i {
+  position:absolute;right:0;font:normal 590 15px/1 'RS NEWS Sans Variable',sans-serif;
+  transform:translateY(50%);display:flex;align-items:center;gap:6px
+}
+.frost-ticks i:after {content:"";width:11px;height:2px;background:#dfeedd}
+.frost-ticks i:empty:after {width:6px;opacity:.5}
+.frost-glass {
+  position:absolute;left:66%;top:0;width:24px;height:100%;margin-left:-12px;background:#05282f;
+  box-shadow:inset 5px 0 1px #fff3,inset -4px 0 3px #fff2,0 -7px 0 0 #305760,0 -7px 0 2px #b4e1d8,0 0 0 2px #b4e1d8,5px 2px 8px #03192199;
+  border-radius:12px 12px 0 0;
+}
+.frost-liquid {
+  position:absolute;inset:0 3px 0;border-radius:10px;
+  background:linear-gradient(to top,#51d5bd 0,#51d5bd var(--low),#ff8660 var(--low),#ffbd68 var(--high),transparent var(--high));
+}
+.frost-glass:after {content:"";position:absolute;left:5px;width:3px;top:-2px;bottom:0;background:#ffffff8c;border-radius:4px}
+.frost-bulb {
+  position:absolute;bottom:-36px;left:66%;margin-left:-22px;width:44px;height:44px;
+  border-radius:50%;border:2px solid #cbebe5;
+  background:radial-gradient(circle at 30% 23%,#fbffec 0 6%,#72edd8 11%,#31bba8 50%,#127c76 76%);
+  box-shadow:inset 0 0 0 3px #0a393e,4px 5px 7px #03192185;
+}
+.frost-handle {
+  position:absolute;left:66%;width:58px;height:44px;margin:0 0 -22px -20px;touch-action:none;
+  display:flex;align-items:center;justify-content:center;outline-offset:1px;
+}
+.frost-handle:before {
+  content:"";width:100%;height:28px;background:var(--ice);
+  clip-path:polygon(0 50%,18% 0,100% 0,100% 100%,18% 100%);
+  box-shadow:inset 0 2px 0 #fff7,inset 0 -3px 0 #18233138;
+}
+.frost-handle:after {content:"";width:19px;height:4px;border-block:2px solid #0b353c;position:absolute;right:9px}
+.frost-handle.frost-low {margin-left:-38px;transform:rotate(180deg)}
+.frost-handle.frost-moving,.frost-handle:focus-visible {z-index:2;filter:drop-shadow(0 0 7px var(--ice))}
+.frost-handle:focus-visible {outline:2px solid #fff4db}
+.frost-controls {display:grid;grid-template-rows:1fr 1fr;align-items:center;margin-right:10%;padding-block:5px}
+.frost-choice {display:grid;justify-items:center;align-content:center;gap:1px;line-height:1.05;font-size:16px}
+.frost-choice b {color:var(--ice);font-weight:690}
+.frost-choice output {font-size:clamp(35px,5.5dvh,48px);font-weight:820;letter-spacing:-.03em;color:var(--ice);margin:4px 0 7px}
+.frost-choice>div {display:flex;gap:8px}
+#box .frost-choice button {
+  width:47px;height:44px;display:grid;place-items:center;line-height:1;font-size:27px;font-weight:660;
+  color:#0a3436;background:var(--ice);border-radius:8px;box-shadow:inset 0 2px #fff5,0 3px #05282f;
+}
+#box #frostCheck {width:100%;margin-top:11px;min-height:46px}
+.frost-results {padding:16px 18px;font-size:16px;text-align:left}
+.frost-reading+.frost-reading {margin-top:15px;padding-top:12px;border-top:1px solid #fffae533}
+.frost-reading>div:first-child,.frost-axis {display:flex;align-items:center;justify-content:space-between}
+.frost-reading strong {font-size:25px;color:var(--ice);line-height:1}
+.frost-line {position:relative;height:5px;background:#ffffff42;margin:21px 5px 8px}
+.frost-line i {position:absolute;top:0;height:100%;background:var(--ice)}
+.frost-line span,.frost-line em {position:absolute;top:50%;transform:translate(-50%,-50%)}
+.frost-line span {width:15px;height:15px;background:var(--ice);border-radius:50%}
+.frost-line em {top:-8px;width:0;height:0;border-top:9px solid #fff2d6;border-inline:6px solid transparent}
+.frost-axis {position:relative;font-size:13px;color:#d4ede6}
+.frost-axis span:nth-child(2) {position:absolute;left:71.43%;transform:translateX(-50%)}
+.frost-guess {font-size:15px;margin-top:5px}
+.frost-guess:before {content:"▼";font-size:12px;margin-right:6px}
+@media(max-height:700px),(max-width:355px) {
+  .frost-stage {min-height:287px}
+  .frost-ask {font-size:16px}
+  .frost-instruction {font-size:14px;margin:5px 0 8px}
+  .frost-ticks i {font-size:13px;gap:4px}
+  .frost-ticks i:after {width:8px}
+  .frost-choice {font-size:14px}
+  .frost-choice output {font-size:33px;margin:2px 0 5px}
+  .frost-controls {margin-right:5%}
+  #box #frostCheck {margin-top:8px}
+}
+</style>
+<style>#box .game6 .treeLead {font-size:clamp(16px,4.6vw,19px);font-weight:680;line-height:1.17;color:#093639;margin:3px 0 7px}
+#box .game6 .treeHint {font-size:15px;line-height:1.22;color:#364f50;margin:0 0 12px}
+#box .treeBoard {border-radius:11px;overflow:hidden;background:#0b353c;margin-bottom:12px}
+#treeHill {cursor:ns-resize;touch-action:none;width:min(100%,44dvh);margin:auto;aspect-ratio:320/335}
+#treeHill svg {display:block;width:100%;height:100%;pointer-events:none}
+#treeHill:focus-visible {outline:3px solid #ffc96e;outline-offset:-3px}
+#box .treeControl {display:flex;align-items:center;justify-content:space-between;padding:8px 13px}
+#box .treeControl button {background:#214c4f;color:#fff4da;border:1px solid #feedd660;height:44px;width:44px;font-size:23px;border-radius:50%;box-shadow:none;padding:0}
+#treeMeters {color:#ffd27b;font-weight:780;font-size:29px;font-variant-numeric:tabular-nums}
+#box #treeConfirm {width:100%;min-height:48px}
+@media (max-height:680px) {#treeHill {width:min(100%,37dvh)}}
+
+</style>
+<style>/* The window grid remains aligned with the pointer at every aspect ratio. */
+#box .midnight-game {color:#093639;text-align:left}
+#box .midnight-question {font-size:clamp(16px,4.6vw,19px);font-weight:650;line-height:1.19;text-wrap:pretty}
+#box .midnight-guide {font-size:14px;line-height:1.2;color:#385453;margin:7px 0 11px;text-wrap:pretty}
+#box .midnight-stage {
+  position:relative;isolation:isolate;overflow:hidden;border-radius:12px;padding:8px 0;
+  background:radial-gradient(ellipse at 50% 70%,#1d6463,#093639 76%);
+  box-shadow:inset 0 2px 6px #041e2a99,0 1px 0 #fff;
+}
+.midnight-stage:before {
+  content:"";position:absolute;inset:0 0 54px;pointer-events:none;z-index:-1;
+  background:radial-gradient(circle,#fff7d9 0 1px,transparent 1.6px) 2px 2px / 47px 49px,
+    radial-gradient(circle,#b8e3d8 0 1px,transparent 1.6px) 9px 23px / 34px 73px;
+  opacity:.73;
+}
+.midnight-building {
+  position:relative;margin:0 auto;width:min(93%,39vh,328px);
+  filter:drop-shadow(3px 4px 2px #011b23aa);
+}
+#box .midnight-roof {width:100%;height:auto;display:block;margin-bottom:-2px;position:relative;z-index:1}
+#midnightGrid {
+  display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);
+  margin:auto;width:93%;aspect-ratio:1.02;touch-action:none;user-select:none;cursor:crosshair;
+  background:repeating-linear-gradient(#873536 0%,#9f4136 9%,#672237 9%,#672237 10%);
+  box-shadow:0 0 0 3px #893333,0 3px 0 3px #f4d0a6,3px 4px 0 3px #512335;
+}
+#midnightGrid:focus-visible {outline:3px solid #a2e8cf;outline-offset:3px}
+#midnightGrid span {position:relative;display:block}
+#midnightGrid i {
+  position:absolute;inset:8% 17% 21%;border-radius:52% 52% 0 0 / 41% 41% 0 0;
+  background:#102f3a;box-shadow:inset 2px 2px 2px #151822b3,0 1.5px 0 #e79767;
+}
+#midnightGrid i:after {
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(to right,transparent 46%,#491e28b8 46% 54%,transparent 54%),
+    linear-gradient(transparent 35%,#491e28b8 35% 42%,transparent 42%);
+}
+#midnightGrid .is-lit i {
+  background:linear-gradient(#ffab4b,#ffe695 55%,#fff5c3);
+  box-shadow:0 0 9px 1px #ffb13c88,0 1.5px 0 #ffda84,inset 1px 1px 2px #b33a1166;
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.pause) #midnightGrid .is-lit i {animation:midnight-light .26s ease-out var(--midnight-delay) backwards}
+}
+@keyframes midnight-light {
+  from {opacity:.25;transform:scale(.88)}
+  48% {opacity:1;transform:scale(1.09);box-shadow:0 0 14px 3px #ffd85ba6}
+}
+#box .midnight-step {
+  display:flex;align-items:center;justify-content:center;gap:14px;
+  color:#ffcd79;margin-top:15px;
+}
+body #box .midnight-step button {
+  display:grid;place-items:center;flex:none;min-height:44px;width:44px;height:44px;
+  font:inherit;font-weight:600;line-height:1;font-size:23px;border:1px solid #9de0c84d;
+  background:#184e4e;color:#fff4d8;border-radius:50%;box-shadow:none;padding:0;
+}
+body #box .midnight-step button:disabled {opacity:.42}
+#box #midnightValue {
+  font-size:clamp(27px,8vw,33px);font-weight:780;letter-spacing:-.03em;
+  color:#ffcd79;min-width:3.1em;text-align:center;font-variant-numeric:tabular-nums;
+}
+body #box #midnightConfirm {width:100%;margin:12px 0 0;min-height:46px;font-size:17px}
+#box .midnight-chart {font-variant-numeric:tabular-nums;text-align:left}
+#box .midnight-pick {display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}
+#box .midnight-pick span:first-child {color:#ffcd79}
+#box .midnight-pick span:last-child {color:#a2e8cf}
+#box .midnight-pick b {font-weight:760;font-size:1.15em;color:inherit;white-space:nowrap}
+#box .midnight-legend,#box .midnight-leap {font-size:14px;line-height:1.23;color:#fff4d8;margin:13px 0 9px}
+#box .midnight-row {
+  display:grid;grid-template-columns:3.1em 1fr 4em;align-items:center;column-gap:5px;
+  color:#e4eee6;font-size:clamp(13px,3.55vw,15px);line-height:1.55;
+}
+#box .midnight-row b {font-weight:570;text-align:right;color:inherit}
+.midnight-row > div {height:9px;position:relative;background:#ffffff16}
+.midnight-row i {display:block;height:100%;background:#79b4ac}
+#box .midnight-row.chosen-time {font-weight:760;color:#a2e8cf;margin:3px 0}
+#box .midnight-row.chosen-time b {font-weight:760}
+.midnight-row.chosen-time i {background:#a2e8cf}
+.midnight-row em {position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;background:#ffcd79;box-shadow:0 0 0 1px #093639}
+#box .midnight-leap {margin-bottom:0}
+#box .midnight-method {font-size:14px;line-height:1.32;text-align:left;margin:12px 0}
+#box .midnight-method p {font:inherit;text-align:left;margin:10px 0}
+#box .midnight-method table {width:100%;font-size:13px;font-variant-numeric:tabular-nums;margin:10px 0}
+#box .midnight-method :is(th,td):last-child {text-align:right}
+#box .midnight-method a {display:block;text-decoration:underline;padding:7px 0}
+@media(max-height:700px) {
+  #box .midnight-stage {padding:5px 0}
+  #box .midnight-guide {margin:5px 0 7px;font-size:13px}
+  #box .midnight-step {margin-top:12px}
+  .midnight-building {width:min(95%,38vh,300px)}
+  #midnightGrid {aspect-ratio:1.09}
+  body #box #midnightConfirm {margin-top:8px}
+}
+</style>
+<style>#box .winterCredits details[open] {flex-basis:100%}
+#box .winterCredits details a {display:block;text-align:left;color:#205451;padding:6px 0;font-size:14px;text-decoration:underline;text-underline-offset:2px}
+#box .winterCredits {gap:0 12px}
+#box .winterCredits summary {text-align:left}
+
+</style>
 
 </head>
 <body>
@@ -10623,10 +10962,10 @@ const eyeHooks = [
   ['Елка или уборка?', 'Где спрос вырос сильнее?'],
   ['Хватит ли 10 000 ₽', 'на стол для четверых?'],
   ['Какие три города', 'зажгут Новый год?'],
-  ['Сколько пассажиров', 'поедут на праздники?'],
-  ['Где в Новый год стали', 'говорить вдвое больше?'],
-  ['Сколько мандаринов', 'съедят в декабре?'],
-  ['Сколько за каникулы', 'оставили в кино?'],
+  ['Узнаешь город', 'по световому дню?'],
+  ['Какой мороз бывал', 'в Москве 31 декабря?'],
+  ['Сколько этажей', 'в кремлевской елке?'],
+  ['В Москве 23:00. Кто уже', 'встретил Новый год?'],
 ]
 async function eyePoster(j, score, url) {
   const size = 1080
@@ -10678,7 +11017,7 @@ async function eyePoster(j, score, url) {
   rect(0,0,size,24,brown)
   c.drawImage(brand,80,145,141,94)
   text('НОВЫЙ ГОД НА ГЛАЗ',272,185,37,gold,770)
-  text((25+j) + ' декабря' + (j>=3?' · Эскиз':''),272,231,34,cream,490)
+  text((25+j) + ' декабря',272,231,34,cream,490)
   sparkle(948,194,61)
   sparkle(882,142,24)
   eyeHooks[j].forEach((line,i) => text(line,76,377+90*i,87,cream,810,927))
@@ -10705,7 +11044,8 @@ async function eyePoster(j, score, url) {
   arch(223,590,634,649)
   c.clip()
   const cell = rooms.width/3
-  c.drawImage(rooms,(j%3)*cell+1,Math.floor(j/3)*cell+1,cell-2,cell-2,223,590,634,649)
+  const tile = j === 5 ? 7 : j
+  c.drawImage(rooms,(tile%3)*cell+1,Math.floor(tile/3)*cell+1,cell-2,cell-2,223,590,634,649)
   c.restore()
   sparkle(106,730,38)
   sparkle(160,678,15)
@@ -10759,8 +11099,7 @@ const {duelIntro, duelCompare, duelActions} = (() => {
     const filled = Math.floor(score / 10)
     const strip = '🟩'.repeat(filled) + '⬜'.repeat(10 - filled)
     const question = score === 100 ? 'Сможешь повторить?' : 'Попадешь точнее?'
-    const draft = j >= 3 ? ' · эскиз' : ''
-    const text = `${eyeHooks[j].join(' ')}\nНовый год на глаз · ${25 + j} декабря${draft}\n${strip}\nУ меня ${score} из 100. ${question}`
+    const text = `${eyeHooks[j].join(' ')}\nНовый год на глаз · ${25 + j} декабря\n${strip}\nУ меня ${score} из 100. ${question}`
     return {text, url: url.href}
   }
 
@@ -10848,42 +11187,704 @@ const {duelIntro, duelCompare, duelActions} = (() => {
   return {duelIntro, duelCompare, duelActions}
 })();
 </script>
+<script>// 28 декабря 2026 года. Границы интервалов указаны в местных минутах от 00:00.
+// Длительность дня округлена отдельно, по колонке Daylength у Time and Date.
+const sunGame = (() => {
+  const cities = [
+    {name: 'Мурманск', dawn: 622, dusk: 916, length: '0 ч', slug: 'murmansk'},
+    {name: 'Архангельск', dawn: 538, rise: 619, set: 859, dusk: 940, length: '4 ч', slug: 'arkhangelsk'},
+    {name: 'Москва', dawn: 492, rise: 539, set: 962, dusk: 1009, length: '7 ч 03 мин', slug: 'moscow'},
+  ]
+  const clock = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')
+  const period = (a, b) => clock(a) + '–' + clock(b)
+  const interval = c => c.rise == null
+    ? 'Сумерки ' + period(c.dawn, c.dusk)
+    : 'Восход ' + clock(c.rise) + ' · Закат ' + clock(c.set)
+  const ready = g => g.answers.length === 3 && new Set(g.answers).size === 3 &&
+    g.answers.every(i => Number.isInteger(i) && i >= 0 && i < 3)
+
+  function create() {
+    const order = [0, 1, 2]
+    for (let i = 2; i > 0; i--) {
+      const k = Math.floor(Math.random() * (i + 1))
+      ;[order[i], order[k]] = [order[k], order[i]]
+    }
+    return {order, answers: [-1, -1, -1]}
+  }
+
+  // Несколько планов, вырезанных из цветной бумаги.
+  function landscape() {
+    const pine = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
+      <path d="M0 -49L-11 -26H-7L-15 -13H-10L-20 1H20L10 -13H15L7 -26H11Z" fill="#115354"/>
+      <path d="M0 -49V1H20L10 -13H15L7 -26H11Z" fill="#062a34"/>
+      <path d="M0 -49L-8 -32L0 -35L7 -34ZM-7 -26L-13 -17L-4 -21L2 -20Z" fill="#d2edda"/>
+    </g>`
+    return `<svg class="sunScenery" aria-hidden="true" viewBox="0 0 360 76" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sunHorizon" x2="0" y2="1">
+          <stop stop-color="#104551"/><stop offset=".46" stop-color="#539183"/>
+          <stop offset=".84" stop-color="#ffbb71"/><stop offset="1" stop-color="#ffdd9b"/>
+        </linearGradient>
+        <radialGradient id="sunCorona">
+          <stop stop-color="#fff3ac" stop-opacity=".8"/><stop offset="1" stop-color="#ffcc79" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <path fill="url(#sunHorizon)" d="M0 0H360V76H0Z"/>
+      <circle cx="206" cy="45" r="52" fill="url(#sunCorona)"/>
+      <circle cx="206" cy="45" r="25" fill="#be744f" opacity=".36"/>
+      <circle cx="204" cy="43" r="25" fill="#ffcd79"/>
+      <path d="M179 43A25 25 0 0 1 229 43Q207 40 179 43" fill="#ffe2a1"/>
+      <path d="M97 13l1.5 4L103 18l-4.5 1L97 23l-1.5-4L91 18l4.5-1ZM285 6l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="#fff3ce"/>
+      <path d="M0 31L45 18L91 40L132 21L180 48L222 43L284 23L315 35L360 21V76H0Z" fill="#558484"/>
+      <path d="M76 46L132 21L174 44L141 34L129 36L121 30ZM252 34L284 23L303 31L282 27Z" fill="#b9dac8"/>
+      <path d="M0 44Q31 26 110 44T280 39Q329 28 360 42V77H0Z" fill="#1e5b61"/>
+      <path d="M0 58Q48 42 129 51L213 48L289 54L360 38V76H0Z" fill="#a2cbbf"/>
+      <path d="M94 51L228 48L264 53L189 52L206 55L126 58Z" fill="#f3edc4"/>
+      ${pine(11, 62, 1.24)}${pine(48, 65, .88)}${pine(314, 54, .82)}
+      <g transform="translate(264 25)">
+        <path d="M0 32V16L14 3L43 13V32Z" fill="#953e35"/>
+        <path d="M14 4L43 12V32H14Z" fill="#79353a"/>
+        <path d="M26 3V-3H32V6" fill="#692c2f"/>
+        <path d="M-5 18L13 1L37 1L50 17L25 17L13 7L-1 20Z" fill="#0f3943"/>
+        <path d="M-5 15L12 0H37L50 14L25 13L12 4L-4 18Z" fill="#fff3d4"/>
+        <path d="M5 18H11V25H5ZM21 19H27V26H21ZM31 19H37V26H31Z" fill="#ffce76"/>
+      </g>
+      <path d="M0 58Q75 43 159 62Q244 47 360 58V76H0Z" fill="#f5f2d8"/>
+      <path d="M0 55Q59 50 185 70Q238 58 360 63V76H0Z" fill="#699f99"/>
+      ${pine(65, 72, 1.16)}${pine(93, 73, .62)}${pine(341, 72, 1.32)}
+      <path d="M0 58Q51 56 135 71Q203 77 264 67Q320 58 360 61V76H0Z" fill="#093639"/>
+    </svg>`
+  }
+
+  function legend() {
+    return `<div class="sunKey"><span><i></i>Ночь</span><span><i></i>Сумерки</span><span><i></i>День</span></div>`
+  }
+
+  function strip(c) {
+    const segment = (a, b, cls) => `<i class="${cls}" style="left:${a / 14.4}%;width:${(b - a) / 14.4}%"></i>`
+    const label = c.rise == null ? interval(c)
+      : 'Сумерки ' + period(c.dawn, c.rise) + ', день ' + period(c.rise, c.set) + ', сумерки ' + period(c.set, c.dusk)
+    return `<div class="sunHours" role="img" aria-label="${label}">
+      <div class="sunScale" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+      <div class="sunBand">${segment(c.dawn, c.dusk, 'sunTwilight')}${c.rise == null ? '' : segment(c.rise, c.set, 'sunDay')}</div>
+    </div>`
+  }
+
+  function render(g) {
+    const rows = g.order.map((id, row) => `<div class="sunRow" role="group" aria-label="Лента ${row + 1}">
+      ${strip(cities[id])}
+      <div class="sunOptions">${[2, 0, 1].map(i => `<button type="button" class="sunChoice" data-row="${row}" data-city="${i}">${cities[i].name}</button>`).join('')}</div>
+    </div>`).join('')
+    panel(`<div class="sunTask">Угадай города по длине дня. Нажми на город в другой строке, чтобы поменять ответы местами.</div>
+      <div class="sunBoard">${landscape()}${legend()}${rows}</div>
+      <div class="sunFooter"><span>28 декабря 2026 года · местное время</span><b role="status" aria-live="polite"></b></div>
+      <button type="button" class="primary sunCheck" disabled>Проверить</button>`)
+    const board = document.querySelector('.game6 .sunBoard')
+    const choices = board.querySelectorAll('.sunChoice')
+    const submit = document.querySelector('.game6 .sunCheck')
+    const counter = document.querySelector('.game6 .sunFooter b')
+    function sync() {
+      choices.forEach(button => {
+        const {row, city} = button.dataset
+        button.setAttribute('aria-pressed', String(g.answers[+row] === +city))
+      })
+      const n = g.answers.filter(i => i !== -1).length
+      counter.textContent = n + ' из 3'
+      submit.disabled = !ready(g)
+    }
+    board.onclick = event => {
+      const button = event.target.closest('.sunChoice')
+      if (!button) return
+      const row = Number(button.dataset.row), city = Number(button.dataset.city)
+      const old = g.answers.indexOf(city)
+      if (old !== -1 && old !== row) g.answers[old] = g.answers[row]
+      g.answers[row] = old === row ? -1 : city
+      sync()
+      storeGame13()
+    }
+    submit.onclick = () => {
+      if (ready(g)) win()
+    }
+    sync()
+  }
+
+  function result(g) {
+    const correct = g.order.filter((id, row) => id === g.answers[row]).length
+    return {
+      correct, order: g.order.slice(), answers: g.answers.slice(),
+      accuracy: Math.round(correct * 100 / 3),
+      metric: 'Угадано городов — ' + correct + ' из 3',
+      line: 'В Мурманске солнце не взойдет, но почти пять часов продлятся сумерки.',
+    }
+  }
+
+  function chart(r) {
+    const rows = r.order.map((id, row) => {
+      const city = cities[id], pick = r.answers[row], right = id === pick
+      return `<div class="sunRow">
+        <div class="sunName"><strong>${city.name}</strong><b>День · ${city.length}</b></div>
+        ${strip(city)}
+        <div class="sunReadout">${interval(city)}</div>
+        <div class="sunPicked${right ? ' sunRight' : ''}">${right ? '✓ Верно' : 'Твой выбор — ' + cities[pick].name}</div>
+      </div>`
+    }).join('')
+    return `<div class="sunBoard sunResult">${landscape()}${legend()}${rows}
+      <div class="sunFootnote">28 декабря 2026 года · местное время<br>На лентах показаны гражданские сумерки. Длина дня округлена до минуты.</div></div>`
+  }
+
+  return {
+    title: 'Где не встанет солнце?', create, render, result, chart, cities,
+    headline: 'Почти пять часов сумерек посреди полярной ночи',
+    explanation: 'В Мурманске солнце не взойдет. С 10:22 до 15:16 продлятся гражданские сумерки. Это на 54 минуты дольше, чем длится день в Архангельске.',
+    scoring: 'За каждый верно выбранный город дается треть от 100 баллов. Итог округляется до целого.',
+    sources: [
+      ...cities.map(c => ['Time and Date · ' + c.name, 'https://www.timeanddate.com/sun/russia/' + c.slug + '?month=12&year=2026']),
+      ['Военно-морская обсерватория США · сумерки', 'https://aa.usno.navy.mil/faq/RST_defs'],
+    ],
+    card: ['4 ч 54 мин', 'столько длятся гражданские сумерки в Мурманске 28 декабря 2026 года',
+      'Солнце не взойдет, но с 10:22 до 15:16 будут сумерки',
+      'Это на 54 минуты дольше всего светового дня в Архангельске', 'Time and Date · 28 декабря 2026'],
+  }
+})();
+</script>
+<script>'use strict'
+
+// 29 декабря. Суточные экстремумы в московском ряду наблюдений с 1879 года.
+const frostGame = (() => {
+  const actual = {high: 5.1, low: -37.9}
+  const labels = {high: 'Максимум', low: 'Минимум'}
+  const years = {high: 1925, low: 1978}
+  const keys = ['high', 'low']
+  const temp = n => (n > 0 ? '+' : n < 0 ? '−' : '') + String(Math.abs(n)).replace('.', ',') + '°'
+  const position = n => (n + 50) * 100 / 70 + '%'
+  const flake = `<svg aria-hidden="true" class="frost-flake" viewBox="-42 -42 84 84">
+    ${Array.from({length:6}, (_, i) => `<g transform="rotate(${i * 60})">
+      <path d="M0 -41L3 -32L2 -23L11 -29L10 -23L3 -16L3 -10L13 -15L11 -10L0 0L-11 -10L-13 -15L-3 -10L-3 -16L-10 -23L-11 -29L-2 -23L-3 -32Z" fill="#9adbd0"/>
+      <path d="M0 -41L3 -32L2 -23L11 -29L10 -23L3 -16L3 -10L13 -15L11 -10L0 0Z" fill="#fff5da"/>
+    </g>`).join('')}</svg>`
+
+  function render(g) {
+    const ticks = Array.from({length:15}, (_, i) => {
+      const n = -50 + i * 5
+      return `<i style="bottom:${position(n)}">${i % 2 ? '' : temp(n)}</i>`
+    }).join('')
+    const controls = keys.map(k => `
+      <div class="frost-choice frost-${k}">
+        <span>${years[k]} год</span>
+        <b>${labels[k]}</b>
+        <output>${temp(g[k])}</output>
+        <div>${[-1, 1].map(delta => `<button type="button" aria-label="${labels[k]}, ${delta < 0 ? 'уменьшить' : 'увеличить'} на градус" data-frost-step="${k}:${delta}">${delta < 0 ? '−' : '+'}</button>`).join('')}</div>
+      </div>`).join('')
+    panel(`<section class="frost-game">
+      <div class="frost-ask">Какими были рекорды тепла и холода 31 декабря в Москве?</div>
+      <div class="frost-instruction">Передвинь обе отметки или нажимай на&nbsp;−&nbsp;и&nbsp;+. Округляй до целых градусов.</div>
+      <div class="frost-stage">
+        ${flake}
+        <div class="frost-pad">
+          <div class="frost-gauge">
+            <div class="frost-ticks">${ticks}</div>
+            <div class="frost-glass"><div class="frost-liquid"></div></div>
+            <div class="frost-bulb"></div>
+            <div class="frost-handle frost-high" id="frostHigh" role="slider" tabindex="0" aria-label="Максимум 31 декабря 1925 года" aria-orientation="vertical"></div>
+            <div class="frost-handle frost-low" id="frostLow" role="slider" tabindex="0" aria-label="Минимум 31 декабря 1978 года" aria-orientation="vertical"></div>
+          </div>
+        </div>
+        <div class="frost-controls">${controls}</div>
+      </div>
+      <button type="button" class="primary" id="frostCheck">Проверить</button>
+    </section>`)
+    const root = document.querySelector('.frost-game')
+    const pad = root.querySelector('.frost-pad')
+    const gauge = pad.querySelector('.frost-gauge')
+    const bounds = k => k === 'high' ? [g.low + 1, 20] : [-50, g.high - 1]
+    const handles = {}
+    const buttons = root.querySelectorAll('[data-frost-step]')
+    function update() {
+      for (const k of keys) {
+        const [min, max] = bounds(k)
+        const el = handles[k]
+        el.setAttribute('aria-valuemin', min)
+        el.setAttribute('aria-valuemax', max)
+        el.setAttribute('aria-valuenow', g[k])
+        el.setAttribute('aria-valuetext', temp(g[k]) + 'C')
+        el.style.bottom = position(g[k])
+        root.querySelector('.frost-' + k + ' output').textContent = temp(g[k])
+        gauge.style.setProperty('--' + k, position(g[k]))
+      }
+      buttons.forEach(b => {
+        const [k, delta] = b.dataset.frostStep.split(':')
+        const [min, max] = bounds(k)
+        b.disabled = delta === '1' ? g[k] >= max : g[k] <= min
+      })
+    }
+    function change(k, value) {
+      const [min, max] = bounds(k)
+      const next = Math.max(min, Math.min(max, Math.round(value)))
+      if (next === g[k]) return
+      g[k] = next
+      update()
+      storeGame13()
+    }
+    for (const k of keys) {
+      const el = handles[k] = gauge.querySelector('.frost-' + k)
+      el.onkeydown = e => {
+        const [min, max] = bounds(k)
+        const dir = {ArrowUp:1, ArrowDown:-1, ArrowLeft:-1, ArrowRight:1, PageUp:5, PageDown:-5}
+        if (dir[e.key] === undefined && e.key !== 'Home' && e.key !== 'End') return
+        e.preventDefault()
+        change(k, e.key === 'Home' ? min : e.key === 'End' ? max : g[k] + dir[e.key])
+      }
+    }
+    buttons.forEach(b => b.onclick = () => {
+      const [k, delta] = b.dataset.frostStep.split(':')
+      change(k, g[k] + Number(delta))
+    })
+    let drag
+    const degrees = e => {
+      const rect = gauge.getBoundingClientRect()
+      return (rect.bottom - e.clientY) * 70 / rect.height - 50
+    }
+    pad.onpointerdown = e => {
+      if (drag || !e.isPrimary || e.button !== 0) return
+      const value = degrees(e)
+      const direct = e.target.closest('.frost-handle')
+      const k = direct ? (direct === handles.high ? 'high' : 'low') :
+        (value >= (g.high + g.low) / 2 ? 'high' : 'low')
+      drag = {k, id:e.pointerId, offset:direct ? g[k] - value : 0}
+      pad.setPointerCapture(e.pointerId)
+      handles[k].classList.add('frost-moving')
+      if (!direct) change(k, value)
+    }
+    pad.onpointermove = e => {
+      if (drag?.id === e.pointerId) change(drag.k, degrees(e) + drag.offset)
+    }
+    pad.onpointerup = pad.onpointercancel = pad.onlostpointercapture = e => {
+      if (drag?.id !== e.pointerId) return
+      if (e.type === 'pointerup') change(drag.k, degrees(e) + drag.offset)
+      handles[drag.k].classList.remove('frost-moving')
+      drag = null
+    }
+    update()
+    root.querySelector('#frostCheck').onclick = () => win()
+  }
+
+  function result(g) {
+    const error = keys.reduce((sum, k) => sum + Math.abs(g[k] - Math.round(actual[k])), 0)
+    return {
+      high:g.high, low:g.low, accuracy:Math.max(0, 100 - error),
+      metric:error ? 'Сумма ошибок — ' + error + '°' : 'Оба рекорда угаданы!',
+      line:'Между рекордами 31 декабря — 43 °C',
+    }
+  }
+
+  function chart(r) {
+    return `<div class="frost-results">
+      ${keys.map(k => `<div class="frost-reading frost-${k}">
+        <div><b>${years[k]} год</b><strong>${temp(actual[k])}C</strong></div>
+        <div class="frost-line">
+          <i style="left:${position(Math.min(actual[k],r[k]))};width:${Math.abs(actual[k]-r[k])*100/70}%"></i>
+          <span style="left:${position(actual[k])}"></span>
+          <em style="left:${position(r[k])}"></em>
+        </div>
+        <div class="frost-axis"><span>−50°</span><span>0°</span><span>+20°</span></div>
+        <div class="frost-guess">Твоя отметка ${temp(r[k])}C</div>
+      </div>`).join('')}
+    </div>`
+  }
+
+  return {
+    title:'Градус праздника',
+    create:() => ({high:0,low:-20}), render, result, chart,
+    headline:'Между рекордами тепла и холода — 43 °C',
+    explanation:'31 декабря 1925 года в Москве была оттепель. А 53 года спустя в тот же день температура опустилась почти до −38 °C. Оба рекорда — за время наблюдений с 1879 года.',
+    scoring:'Сравниваем с округленными рекордами +5 и −38 °C. За каждый градус ошибки на любой отметке вычитаем 1 балл из 100. Минимум — 0.',
+    sources:[['Центральное УГМС','https://cugms.ru/istoricheskaya-spravka-o-pogode-v-moskve-na-novyj-god/']],
+    card:['43 °C','Разница между рекордами тепла и холода 31 декабря в Москве',
+      '31 декабря 1925 года воздух прогрелся до +5,1 °C',
+      '31 декабря 1978 года температура опустилась до −37,9 °C','Центральное УГМС'],
+  }
+})()
+</script>
+<script>'use strict'
+
+// На одной шкале дом высотой 12 × 3 м и ель от основания до верхушки.
+const treeGame = (() => {
+  const height = 27
+  const scene = () => {
+    const windows = times(12, floor => {
+      const y = 55 + 21 * floor
+      return rec(20,y-2,91,2,'#682832') + rec(20,y,91,1,'#da8566') +
+        times(4, i => {
+          const x = 25 + i * 22, lit = (floor * 37 + i * 7) % 13 < 7
+          return rec(x-1,y+3,14,15,'#632332',1) + rec(x,y+4,12,12,lit?'#ffc458':'#173141') +
+            rec(x+1,y+5,9,4,lit?'#ffe9a8':'#274457') +
+            rec(x+5,y+4,1.3,12,'#722532') + rec(x-2,y+16,16,2,'#fff2dc',.6)
+        })
+    })
+    let branches = ''
+    for (let n=6;n>=0;n--) {
+      const w = 19 + 7*n, y = 53 + n*28
+      const layer = path('M0 -46L'+(-w)+' 16L-13 12L-17 18L0 14L18 19L16 11L'+w+' 16Z', '#0a3634') +
+        path('M0 -48L'+(-w)+' 12L-13 8L-17 14L0 10L18 15L16 7L'+w+' 12Z', n%2?'#237262':'#1c634f') +
+        path('M0 -48L0 10L18 15L16 7L'+w+' 12Z','#144e46') +
+        path('M0 -48L'+(-w)+' 12L-13 8Z','#44967f') +
+        ln('M'+(-w*.8)+' 2Q0 21 '+w*.8+' 2','#f6be69',1.45) +
+        times(3+(n%3), i => {
+          const t = 2*i/(2+n%3)-1
+          return dot(w*.75*t,12-t*t*9,2.7,['#e9624f','#ffdea0','#ffb438'][i%3])
+        })
+      branches += pos(0,y,layer)
+    }
+    const marks = times(7, n => {
+      const y = 307 - n*42
+      return ln('M118 '+y+'h8','#ffe9b8',1) +
+        '<text x="135" y="'+(y+4)+'" fill="#ffefca" font-size="12" font-weight="570">'+n*6+'</text>'
+    })
+    return svg(320,335,
+      rec(0,0,320,335,'#0b353c') +
+      times(42,k => dot(k*87%317,k*61%262, .6 + (k%4)*.26,'#d7e3dd99')) +
+      dot(279,37,18,'#f9d992') + dot(287,31,16,'#0b353c') +
+      path('M0 245L28 227L78 246L144 214L173 226L192 203L267 221L320 194V335H0Z','#1b4952') +
+      rec(19,55,94,252,'#92313c') + rec(14,55,6,252,'#632233') + windows +
+      rec(31,40,14,15,'#99333c') + rec(29,38,18,4,'#ffeaca') +
+      rec(12,50,102,5,'#152c37') + path('M11 52Q26 42 46 47Q63 43 88 47Q107 44 115 52Z','#fff2dd') +
+      marks + path('M0 310Q69 302 123 310Q230 297 320 308V335H0Z','#ccdee2') +
+      '<g id="treeShape">' + rec(-7,208,14,44,'#985342') + branches + '</g>' +
+      '<g id="treeMarker">' + ln('M-65 0H-15M15 0H62','#ffe8a6',1.2) +
+      dot(0,0,15,'#975123') + dot(0,0,13.7,'#ffdea4') + star(0,0,11,'#aa2930') +
+      path('M-5 -19L0 -25L5 -19ZM-5 19L0 25L5 19Z','#ffe4aa') + '</g>' +
+      path('M0 321Q93 306 153 319T320 316V335H0Z','#fff3e0'))
+  }
+  function render(g) {
+    panel('<p class="treeLead">Какой высоты главная елка в Кремле в декабре 2026 года?</p>' +
+      '<p class="treeHint">Потяни звезду. Для масштаба один этаж дома равен 3 метрам.</p>' +
+      '<div class="treeBoard"><div id="treeHill" role="slider" tabindex="0" aria-label="Высота елки в метрах" ' +
+      'aria-valuemin="3" aria-valuemax="40" aria-orientation="vertical">' + scene() + '</div>' +
+      '<div class="treeControl"><button id="treeLess" aria-label="Ниже на метр">−</button>' +
+      '<output id="treeMeters"></output><button id="treeMore" aria-label="Выше на метр">+</button></div></div>' +
+      '<button class="primary" id="treeConfirm">Проверить высоту</button>')
+    const hill = $('#treeHill')
+    function place(h) {
+      g.meters = Math.max(3, Math.min(40, Math.round(h)))
+      const y = 307 - g.meters * 7, scale = g.meters * 7 / 252
+      $('#treeShape').setAttribute('transform','translate(231 '+y+') scale('+Math.min(1.08, .28 + scale*.88)+' '+scale+')')
+      $('#treeMarker').setAttribute('transform','translate(231 '+y+')')
+      $('#treeMeters').value = g.meters + ' м'
+      hill.setAttribute('aria-valuenow',g.meters)
+      hill.setAttribute('aria-valuetext',g.meters+' м')
+      $('#treeLess').disabled = g.meters <= 3
+      $('#treeMore').disabled = g.meters >= 40
+      storeGame13()
+    }
+    const drag = e => {
+      const r = hill.getBoundingClientRect()
+      place((307 - 335 * (e.clientY-r.top) / r.height) / 7)
+    }
+    hill.onpointerdown = e => {
+      if (!e.isPrimary || e.button !== 0) return
+      hill.setPointerCapture(e.pointerId)
+      drag(e)
+    }
+    hill.onpointermove = e => { if(hill.hasPointerCapture(e.pointerId)) drag(e) }
+    hill.onkeydown = e => {
+      const step = {ArrowUp:1,ArrowRight:1,ArrowLeft:-1,ArrowDown:-1,PageUp:3,PageDown:-3,Home:-40,End:40}[e.key]
+      if(step) {e.preventDefault();place(g.meters+step)}
+    }
+    $('#treeMore').onclick = () => place(g.meters+1)
+    $('#treeLess').onclick = () => place(g.meters-1)
+    $('#treeConfirm').onclick = () => win()
+    place(g.meters)
+  }
+
+  return {
+    title:'Елка в этажах',
+    create: () => ({meters:18}),
+    render,
+    result(g) {
+      const delta = Math.abs(g.meters-height)
+      return {meters:g.meters, accuracy:Math.max(0,100-4*delta),
+        metric:'Твоя высота — '+g.meters+' м', line:'Ель из-под Клина высотой 27 м. Дереву 95 лет.'}
+    },
+    chart(r) {
+      const delta = Math.abs(r.meters-height)
+      return [[r.meters,'Твоя оценка','myGuess'],[height,'Ель на Соборной площади','realValue']]
+        .map(([h,name,tone]) => '<div class="eyeRow '+tone+'"><div><span>'+name+'</span><b>'+h+' м</b></div>'+
+          '<div class="eyeTrack"><i style="width:'+100*h/40+'%"></i></div></div>').join('')+
+        '<div class="eyeVerdict">'+ (delta ? 'Разница — '+delta+' м' : 'Метр в метр!')+'</div>'
+    },
+    headline:'Елка высотой с девятиэтажку',
+    explanation:'На Соборную площадь Кремля привезли 95-летнюю ель из-под Клина. Ее высота — 27 м. Получается девять этажей, если считать по три метра на этаж.',
+    scoring:'За каждый метр разницы вычитаем 4 балла из 100. Минимум — 0.',
+    sources:[['Управление делами Президента РФ','https://udprf.ru/content/glavnuyu-novogodnyuyu-yolku-strany-spilili-v-gorodskom-okruge-klin']],
+    card:['27 м','высота главной новогодней ели России в декабре 2026 года',
+      'Это девять этажей по три метра. Возраст дерева — 95 лет.',
+      'Ель из-под Клина выбрали для Соборной площади Кремля.',
+      'Управление делами Президента РФ'],
+  }
+})()
+
+</script>
+<script>'use strict'
+
+// Each successive local midnight, from UTC+12 through UTC+2, in Moscow time.
+const midnightGame = (() => {
+  const counts = [335978, 616570, 3241983, 2694608, 3293431, 12364796,
+    1805806, 20625645, 9021167, 91087040, 1032904]
+  const total = counts.reduce((sum, n) => sum + n, 0)
+  let running = 0
+  const timeline = counts.map((count, i) => {
+    running += count
+    return {
+      time: String((15 + i) % 24).padStart(2, '0') + ':00',
+      count, share: running * 100 / total,
+    }
+  })
+  const answer = Math.round(timeline[8].share)
+  const normalize = n => Number.isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : 0
+  const pct = n => Number(n.toFixed(2)).toString().replace('.', ',') + '%'
+  const sources = [
+    ['Росстат · население на 01.01.2025', 'https://rosstat.gov.ru/folder/12781'],
+    ['Таблица по регионам · Мир карт', 'https://www.xn--80apggvco.xn--p1ai/chislennost-naseleniya-rossii-po-regionam-2025'],
+    ['Саха(Якутия)стат · таблица 4.3', 'https://14.rosstat.gov.ru/storage/mediabank/%D0%95%D0%B6%D0%B5%D0%B3%D0%BE%D0%B4%D0%BD%D0%B8%D0%BA%202025.pdf#page=53'],
+    ['Часовые зоны · ст. 5 закона № 107-ФЗ', 'https://www.consultant.ru/document/cons_doc_LAW_114656/b2707989c276b5a188e63bc41e7bcbcc18723de8/'],
+  ]
+  const methodology = `<details class="midnight-method"><summary>Как считали</summary>
+    <p>Оценка Росстата на 1 января 2025 года по 85 регионам. В ней нет данных по ДНР, ЛНР, Запорожской и Херсонской областям. Считаем по месту постоянного жительства.</p>
+    <p>Распределили жителей по 11 часовым зонам. Автономные округа учли отдельно, вычтя их из итогов по Архангельской и Тюменской областям. В Якутии сложили данные по муниципалитетам. В зоне UTC+9 живут 957 724 человека, UTC+10 — 24 408, UTC+11 — 24 429.</p>
+    <p>К 23:00 в Москве полночь уже наступила в девяти зонах. На них приходится 53 999 984 из 146 119 928 жителей. Это 36,96%, или 37 окон из 100.</p>
+    <table><thead><tr><th>Время в Москве</th><th>Жителей в зоне</th></tr></thead>
+    <tbody>${timeline.map(({time,count}) => `<tr><td>${time}</td><td>${count.toLocaleString('ru-RU')}</td></tr>`).join('')}</tbody></table>
+    ${sources.map(([name, url]) => `<a href="${url}" rel="noopener noreferrer" target="_blank">${name} ↗</a>`).join('')}
+  </details>`
+
+  // The roof is decorative. All 100 panes beneath it are equal-size hit areas.
+  const roof = `<svg class="midnight-roof" viewBox="0 0 300 48" aria-hidden="true">
+    <path d="M25 42V14H43V38M251 40V18H267V40" fill="#72323b"/>
+    <path d="M21 13Q21 8 26 9L46 10V16H21ZM248 18Q248 14 255 15L270 14V20H248Z" fill="#fff5da"/>
+    <path d="M5 43L25 24H107L150 4L194 24H275L295 43Z" fill="#b34536"/>
+    <path d="M6 40L23 22H104L150 1L196 22H278L295 40L272 28H195L150 9L107 28H27Z" fill="#fff5da"/>
+    <path d="M8 41H292V47H8Z" fill="#712532"/>
+    <path d="M3 42Q3 38 14 39H286Q298 38 297 43V45H3Z" fill="#ffe5c0"/>
+    <circle cx="150" cy="27" r="13" fill="#591d2c"/>
+    <circle cx="150" cy="27" r="10.5" fill="#ffda91"/>
+    <path d="M150 19V27L147 22" fill="none" stroke="#481b2c" stroke-width="2.1" stroke-linecap="round"/>
+    <path d="M23 27Q75 53 130 23M170 23Q223 53 277 27" stroke="#341f27" stroke-width="2" fill="none"/>
+    ${[0,1].map(side => `<g transform="${side ? 'translate(300 0) scale(-1 1)' : ''}">${[32,36,39,39,37,33].map((y,i) => `<circle cx="${33+i*17}" cy="${y}" r="2.8" fill="${['#f5c354','#9ce6c7','#fff8d5'][i%3]}"/>`).join('')}</g>`).join('')}
+  </svg>`
+
+  function render(g) {
+    g.guess = normalize(g.guess)
+    const panes = Array.from({length: 100}, (_, i) =>
+      `<span aria-hidden="true" data-window="${i+1}" style="grid-row:${10-Math.floor(i/10)};grid-column:${1+i%10}"><i></i></span>`)
+    panel(`<div class="midnight-game">
+      <div class="midnight-question">В Москве 23:00 31 декабря. У какой доли жителей России уже наступил Новый год?</div>
+      <div class="midnight-guide">Коснись окна или проведи пальцем по дому. Одно окно — 1%.</div>
+      <div class="midnight-stage">
+        <div class="midnight-building">
+          ${roof}
+          <div id="midnightGrid" role="slider" aria-label="Доля жителей, у которых уже наступил Новый год" aria-valuemin="0" aria-valuemax="100" tabindex="0">${panes.join('')}</div>
+        </div>
+        <div class="midnight-step">
+          <button type="button" id="midnightLess" aria-label="Погасить одно окно">−</button>
+          <output id="midnightValue" aria-live="polite"></output>
+          <button type="button" id="midnightMore" aria-label="Зажечь одно окно">+</button>
+        </div>
+      </div>
+      <button type="button" id="midnightConfirm" class="primary">Проверить ответ</button>
+    </div>`, false)
+    const grid = document.getElementById('midnightGrid')
+    const less = document.getElementById('midnightLess')
+    const more = document.getElementById('midnightMore')
+    const output = document.getElementById('midnightValue')
+    const confirm = document.getElementById('midnightConfirm')
+    const cells = Array.from(grid.children)
+    function set(n, initial = false) {
+      const next = normalize(n)
+      if (!initial && next === g.guess) return
+      const prev = initial ? 0 : g.guess
+      for (let k = Math.min(prev, next); k < Math.max(prev, next); k++) {
+        const cell = cells[k]
+        cell.style.setProperty('--midnight-delay', initial ? '0ms' : Math.min(175, Math.abs(k - prev)*5) + 'ms')
+        cell.classList.toggle('is-lit', k < next)
+      }
+      g.guess = next
+      output.textContent = next + '%'
+      grid.setAttribute('aria-valuenow', next)
+      grid.setAttribute('aria-valuetext', next + '%')
+      less.disabled = next === 0
+      more.disabled = next === 100
+      if (!initial) storeGame13()
+    }
+    let pointer = null
+    function select(event) {
+      const b = grid.getBoundingClientRect()
+      const col = Math.min(9, Math.max(0, Math.floor(10 * (event.clientX - b.left) / b.width)))
+      const row = Math.min(9, Math.max(0, Math.floor(10 * (event.clientY - b.top) / b.height)))
+      set((9 - row) * 10 + col + 1)
+    }
+    grid.onpointerdown = e => {
+      if (!e.isPrimary || e.button !== 0) return
+      pointer = e.pointerId
+      grid.setPointerCapture(pointer)
+      select(e)
+    }
+    grid.onpointermove = e => { if (pointer === e.pointerId) select(e) }
+    grid.onlostpointercapture = grid.onpointercancel = grid.onpointerup = e => {
+      if (pointer === e.pointerId) pointer = null
+    }
+    grid.onkeydown = e => {
+      const moves = {ArrowRight: 1, ArrowLeft: -1, ArrowUp: 10, ArrowDown: -10, Home: -100, End: 100}
+      if (!Object.hasOwn(moves, e.key)) return
+      e.preventDefault()
+      set(g.guess + moves[e.key])
+    }
+    less.onclick = () => set(g.guess - 1)
+    more.onclick = () => set(g.guess + 1)
+    confirm.onclick = () => { confirm.disabled = true; win() }
+    set(g.guess, true)
+  }
+
+  function result(g) {
+    const guess = normalize(g.guess)
+    return {
+      guess, estimate: guess, answer,
+      accuracy: Math.max(0, Math.round(100 * (1 - Math.abs(guess - answer) / answer))),
+      metric: `${guess}% · ответ ${answer}%`,
+      line: 'К 23:00 по Москве Новый год наступил для 54 млн жителей.',
+    }
+  }
+
+  function chart(r) {
+    const guess = normalize(r.guess ?? r.estimate)
+    return `<div class="midnight-chart">
+      <div class="midnight-pick"><span>Твой ответ <b>${guess}%</b></span><span>В 23:00 <b>≈ 37%</b></span></div>
+      <div class="midnight-legend">Время в Москве и доля жителей, у которых уже наступил Новый год</div>
+      ${timeline.map(({time,share}, i) =>
+        `<div class="midnight-row ${i === 8 ? 'chosen-time' : ''}" data-share="${share}">
+          <span>${time}</span>
+          <div aria-hidden="true"><i style="width:${share}%"></i>${i===8 ? `<em style="left:${guess}%"></em>` : ''}</div>
+          <b>${pct(share)}</b>
+        </div>`).join('')}
+      <div class="midnight-leap">В полночь прибавляется сразу 91,1 млн человек. Столько жителей в московской часовой зоне.</div>
+    </div>`
+  }
+
+  return {
+    title: 'Огни в окнах',
+    create: () => ({guess: 0}), render, result, chart, sources, methodology, timeline,
+    headline: 'В Москве еще 23:00, а у 37% жителей России уже Новый год',
+    explanation: 'В девяти часовых зонах уже наступило 1 января. Последней встретит Новый год Калининградская область — в 01:00 по Москве.',
+    scoring: 'За 37 окон — 100 баллов. Ошибку в окнах делим на 37, вычитаем из единицы и умножаем на 100. Результат округляем, минимум — 0 баллов.',
+    card: ['≈ 37%', 'жителей России встретят Новый год до полуночи по Москве',
+      'В 23:00 по Москве 1 января уже наступит в девяти часовых зонах.',
+      'К 00:00 доля вырастет до 99,3%, к 01:00 — до 100%.',
+      'Росстат, 01.01.2025 · 107-ФЗ, ст. 5'],
+  }
+})()
+</script>
+<script>'use strict'
+
+const winterGames = [null, null, null, sunGame, frostGame, treeGame, midnightGame]
+
+function winterResult(j, r) {
+  const item = winterGames[j]
+  const links = item.sources.map(([label, url]) =>
+    '<a href="' + url.replaceAll('&','&amp;') + '" target="_blank" rel="noopener noreferrer">' + label + ' ↗</a>').join('')
+  const sources = item.methodology ? '' : item.sources.length === 1 ? links :
+    '<details><summary>Источники</summary>' + links + '</details>'
+  return '<section class="storyReveal">' + eyeKicker(j, r.accuracy + ' из 100') +
+    '<h2>' + item.headline + '</h2><div class="eyePlot">' + item.chart(r) + '</div>' +
+    '<p class="eyeDeck">' + item.explanation + '</p>' + (item.methodology || '') +
+    '<div class="eyeCredits winterCredits">' + sources +
+    '<details><summary>Как начисляем баллы</summary><p>' + item.scoring + '</p></details></div></section>'
+}
+
+// Each independent graphic is also exported at 1080 × 1350.
+function winterSheet(j) {
+  const [big, , , , credit] = winterGames[j].card
+  const dark = '#0a3639', pale = '#fff5db', gold = '#ffcb73', blue = '#92b8eb', mint = '#a9e3ce'
+  const tx = (x,y,t,s=16,c=pale,w=700,a='start') => txt9(x,y,t,s,c,w,a)
+  const right = (y,t,c=pale) => tx(402,y,t,16,c,700,'end')
+  const title = (a,b) => tx(28,169,a,21) + tx(28,194,b,21)
+  const note = (a,b) => tx(29,441,a,16,pale,500) + tx(29,463,b,16,pale,500)
+  let art = rec(0,0,432,540,dark) + pos(350,22,editionMark,1.05) +
+    tx(29,38,'НОВЫЙ ГОД НА ГЛАЗ',14,mint,800) + tx(29,58,j+25+' декабря 2026',14,pale,500) +
+    tx(26,136,big,j===3?60:68,gold,800) + ln('M29 487h373','#48716d',1) + tx(29,513,credit,14,mint)
+  if (j === 3) {
+    art += title('длятся гражданские сумерки','в Мурманске 28 декабря') +
+      rec(30,218,12,12,'#315759') + tx(49,229,'Ночь',14) +
+      rec(114,218,12,12,blue) + tx(133,229,'Сумерки',14) + rec(232,218,12,12,gold) + tx(251,229,'Световой день',14)
+    const bar = (a,b,y,c) => rec(30+a*372/1440,y,(b-a)*372/1440,13,c)
+    sunGame.cities.forEach(({name,dawn,dusk,rise,set,length},i) => {
+      const y = 262 + i*50
+      art += tx(29,y,name) + right(y,length) + bar(0,1440,y+8,'#315759') + bar(dawn,dusk,y+8,blue)
+      if (rise != null) art += bar(rise,set,y+8,gold)
+    })
+    art += times(5,i => tx(30+93*i,401,String(i*6).padStart(2,'0')+':00',12,mint,500,i===0?'start':i===4?'end':'middle')) +
+      note('Солнце не взойдет. Сумерки с 10:22 до 15:16','на 54 мин дольше, чем день в Архангельске.')
+  } else if (j === 4) {
+    art += title('между рекордами тепла','и холода 31 декабря в Москве')
+    const x = t => 37 + (t+40)*7.16
+    art += rec(x(-40),300,358,16,'#416366') + rec(x(-37.9),300,x(0)-x(-37.9),16,blue) +
+      rec(x(0),300,x(5.1)-x(0),16,gold)
+    for (let t=-40;t<=10;t+=10) {
+      art += ln('M'+x(t)+' 320v9',mint,1.5) + tx(x(t),348,(t>0?'+':'')+String(t).replace('-','−'),14,mint,600,'middle')
+    }
+    for (const [t,col,year,val] of [[-37.9,blue,'1978','−37,9 °C'],[5.1,gold,'1925','+5,1 °C']]) {
+      const side = t<0?'start':'end'
+      art += tx(x(t),247,year+' год',16,pale,600,side) + tx(x(t),278,val,25,col,800,side) +
+        dot(x(t),308,12,dark) + dot(x(t),308,8,col)
+    }
+    art += note('Между рекордами прошло 53 года.','Наблюдения в Москве ведут с 1879 года.')
+  } else if (j === 5) {
+    art += title('высота главной новогодней ели','на Соборной площади Кремля')
+    art += rec(56,240,126,162,'#963a39') + times(9,i =>
+      rec(56,240+18*i,126,2,'#de885f') + times(5,k => {
+        const x = 64 + k*24, y = 244+i*18
+        return rec(x,y,13,12,(k*9+i*7)%11>4?gold:'#18313a') + rec(x+6,y,1,12,'#682536')
+      })) + rec(52,237,134,4,pale) + rec(299,366,14,36,'#c27d54')
+    for(let i=4;i>=0;i--) {
+      const y = 240+26*i, w = 28+i*11
+      art += path('M306 '+y+'l'+(-w)+' 44h'+(2*w)+'Z','#489b7b') +
+        path('M306 '+y+'v44h'+w+'Z','#226959') +
+        times(5,n=>dot(306+(n-2)*w*.36,y+39-Math.abs(n-2)*3,2.7,n%2?gold:pale))
+    }
+    art += star(306,238,12,gold) + ln('M24 402H406M211 240v162M206 240h10M206 402h10',mint,1.6) +
+      rec(189,307,45,26,dark) + tx(211,326,'27 м',17,gold,800,'middle') +
+      note('Это девять этажей по три метра. Для площади','выбрали 95-летнюю ель из-под Клина.')
+  } else {
+    art += title('жителей России встретят','Новый год раньше, чем в Москве') +
+      tx(29,237,'Время в Москве',14,mint) + tx(402,237,'Доля населения',14,mint,700,'end')
+    midnightGame.timeline.slice(8).forEach(({time,share},i) => {
+      const y = 270+i*50, col = i===0 ? gold : mint
+      art += tx(29,y,time) + right(y,fmt(+share.toFixed(1))+'%',col) +
+        rec(30,y+8,372,13,'#315759') + rec(30,y+8,3.72*share,13,col)
+    })
+    art += note('Доли считаем нарастающим итогом по месту','постоянного жительства в 85 регионах.')
+  }
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 432 540">'+art+'</svg>'
+}
+
+</script>
 <script>'use strict'
 
 // Charts use the same units for the player's guess and the editorial figure.
-// These four tasks bridge a solved puzzle and the data behind the scene.
+// The first puzzle is followed by a forecast. The remaining games score directly.
 const eyeQuestions = {
   0: {
     title: 'Во сколько раз вырос спрос на оформление елок?',
     deck: 'Елки на первом месте. Сравни ноябрь 2026 года с ноябрем 2025-го.',
     start: 3, min: 1, max: 10, step: 0.1, unit: 'раз',
   },
-  3: {
-    title: 'А сколько пассажиров поедут на праздники?',
-    deck: 'В твоем вагоне восемь человек. Сколько миллионов человек РЖД планируют перевезти с 25 декабря 2026 года по 10 января 2027-го в поездах дальнего следования?',
-    start: 5, min: 0, max: 15, step: 0.1, unit: 'млн',
-  },
-  4: {
-    title: 'Сколько городов перешагнули отметку +100%?',
-    deck: 'Вспомни свой маршрут. Где голосовая активность в сети Билайна выросла больше чем вдвое? Сравниваем 1 января 2026 и 2025 годов.',
-    start: 3, min: 0, max: 6, step: 1, unit: 'из 6',
-  },
-  6: {
-    title: 'Сколько собрали кинотеатры за каникулы?',
-    deck: 'Дострой график кассовых сборов в России. Сравниваем одни и те же 11 дней, с 1 по 11 января каждого года.',
-    start: 6.9, min: 0, max: 16, step: 0.1, unit: 'млрд ₽',
-  },
 }
 
 function eyeTarget(j) {
-  return [6.4, 11600, 3, 7.3, linesData.filter(row => row[1] > 100).length, 36, filmRows[2][1]][j]
+  return [6.4, 11600, 3][j]
 }
 
 function eyeScoring(j, r, guess) {
-  // 26, 27 and 30 December are already directly playable data questions.
   if (j === 1) guess = [1600, 6100, 11600, 16100][r.price]
   if (j === 2) guess = r.correct
-  if (j === 5) guess = r.q
   if (!Number.isFinite(guess)) return r
   const answer = eyeTarget(j)
   const error = Math.abs(answer - guess)
@@ -10896,37 +11897,25 @@ function eyeLabel(j, value) {
   if (j === 0) return '×' + fmt(value)
   if (j === 1) return fmt(value) + ' ₽'
   if (j === 2) return value + ' из 3'
-  if (j === 5) return value + '%'
-  return fmt(value) + ' ' + eyeQuestions[j].unit
 }
 
 function eyeBars(j, guess, show) {
   const answer = eyeTarget(j)
   let rows = []
   if (j === 0) rows.push(['Ноябрь 2025', 1])
-  if (j === 6) rows = filmRows.slice(0, 2).map(([year, sum]) => [String(year), sum])
-  if (j === 3 && !show) rows = [['1 млн пассажиров', 1]]
-  const limit = eyeQuestions[j]?.max ?? (j === 5 ? 100 : 16100)
-  const currentLabel = j === 6 || j === 0 ? 'Твоя оценка' : 'Твоя оценка'
+  const limit = eyeQuestions[j]?.max ?? 16100
+  const currentLabel = 'Твоя оценка'
   rows.push([currentLabel, guess, 'myGuess'])
-  if (show) rows.push([['Ноябрь 2026', 'Расчет РИА Новости', '', 'План РЖД', '', 'Прогноз', '2026'][j], answer, 'realValue'])
+  if (show) rows.push([['Ноябрь 2026', 'Расчет РИА Новости'][j], answer, 'realValue'])
   return rows.map(([name, value, cls = 'pastValue']) => {
-    const units = j === 5 ? 50 : j === 3 ? 15 : 0
     return '<div class="eyeRow ' + cls + '"><div><span>' + name + '</span><b>' +
-      (j === 5 && cls === 'realValue' ? '≈ ' : '') + eyeLabel(j, value) + '</b></div>' +
+      eyeLabel(j, value) + '</b></div>' +
       '<div class="eyeTrack" aria-hidden="true"><i style="width:' + 100 * value / limit + '%"></i>' +
-      (units ? '<s style="--units:' + units + '"></s>' : '') + '</div></div>'
+      '</div></div>'
   }).join('')
 }
 
-function eyeSignals(count, answer = false) {
-  return '<div class="eyeSignals" aria-hidden="true">' + times(6, i =>
-    '<div class="' + (i < count ? (answer ? 'realSignal' : 'mySignal') : '') + '">' +
-      '<i></i><i></i><i></i><i></i><i></i><i></i></div>') + '</div>'
-}
-
 function eyeStage(j, value) {
-  if (j === 4) return eyeSignals(value)
   return eyeBars(j, value, false)
 }
 
@@ -10992,7 +11981,7 @@ function startForecast() {
 }
 
 function eyeKicker(j, title) {
-  return '<div class="eyeKicker">' + (25 + j) + ' декабря · ' + title + (j > 2 ? ' · Эскиз' : '') + '</div>'
+  return '<div class="eyeKicker">' + (25 + j) + ' декабря · ' + title + '</div>'
 }
 
 function eyeCities(r) {
@@ -11009,32 +11998,22 @@ function eyeCities(r) {
 function eyeOutcome(j, r) {
   const a = eyeTarget(j), v = r.estimate
   if (j === 2) return 'Угадано городов — ' + v + ' из 3'
-  if (v === a) return j === 5 ? 'Точно по прогнозу!' : 'Точно в цель!'
+  if (v === a) return 'Точно в цель!'
   const delta = Number(Math.abs(a - v).toFixed(1))
-  const diff = (v > a ? 'Выше' : 'Ниже') + ' на '
   if (j === 0) return v > a ? 'Рост ниже твоей оценки' : 'Рост превзошел твою оценку'
   if (j === 1) return (v > a ? 'В запасе ' : 'Не хватило бы ') + fmt(delta) + ' ₽'
-  if (j === 3) return diff + fmt(Math.round(delta * 1000000)) + ' пассажиров'
-  if (j === 4) return (v > a ? 'Лишних городов — ' : 'Не хватило городов — ') + delta
-  return diff + fmt(delta) + (j === 5 ? ' п. п.' : ' млрд ₽')
 }
 
 function eyeExplain(j, r) {
+  if (j >= 3) return winterResult(j, r)
   const story = [
     ['Спрос на оформление елок вырос в 6,4 раза', 'Упаковка подарков на втором месте. Спрос на нее вырос в 4,9 раза. Сравниваем ноябрь 2026 года с ноябрем 2025-го.'],
     ['11 600 ₽ на стол для четверых', 'Это 2 900 ₽ на человека, если делить поровну. РИА Новости оценило стоимость продуктов по статистике за октябрь.'],
     ['Петербург обошел Москву и Красноярск вместе', '1 047 млн ₽ против 712 млн ₽. Это начальные суммы объявленных закупок на 1 декабря 2026 года. Фактические расходы могут отличаться.'],
-    ['Восемь мест заняты. А в планах РЖД 7,3 млн пассажиров', 'Это около 429 тысяч в день, если разделить план поровну на 17 дней с 25 декабря 2026 года по 10 января 2027-го.'],
-    ['Только два города из шести', 'В Назрани голосовая активность выросла на 119%, в Грозном — на 110%. Билайн сравнил 1 января 2026 и 2025 годов.'],
-    ['На декабрь приходится примерно 18 мандаринов из 50', 'Россельхозбанк прогнозирует на декабрь 2026 года около 400 тыс. тонн из 1,1 млн тонн за год. Это примерно 36%.'],
-    ['За 11 дней в кино потратили 10,3 млрд ₽', 'С 1 по 11 января 2026 года кинотеатры России собрали на 3,4 млрд ₽ больше, чем за те же дни 2025-го.'],
   ][j]
-  const [name, url] = j < 3 ? [quiz[j].source, quiz[j].url] : draft[j - 3].slice(3,5)
+  const {source:name, url} = quiz[j]
   const score = Number.isInteger(r?.accuracy)
-  const chart = !score ? '' : j === 2 ? eyeCities(r) : j === 4 ?
-    '<div class="eyePair"><span>Твоя оценка · ' + eyeLabel(j, r.estimate) + '</span>' +
-    eyeSignals(r.estimate) + '<span>По данным Билайна · 2 из 6</span>' + eyeSignals(2, true) + '</div>' :
-    eyeBars(j, r.estimate, true)
+  const chart = !score ? "" : j === 2 ? eyeCities(r) : eyeBars(j, r.estimate, true)
   const displayScore = score ? r.accuracy + ' из 100' : 'В альбоме'
   const note = j === 2 ? 'За каждый верно выбранный город даем треть от 100 баллов. Итог округляем.' :
     'Берем разницу между оценкой и ответом по модулю. Делим на ответ, умножаем на 100 и вычитаем из 100. Минимум — 0 баллов. Результат округляем.'
@@ -11686,14 +12665,27 @@ let day = 0,
   lastFocus,
   current = 0,
   toastTimer
+// New upper floors get their own save. Keep the original walkthrough intact.
+const saveKey = launch.key + '-winter'
 try {
-  const v = JSON.parse(localStorage.getItem(launch.key))
-  if (v && v.cats && v.seen && v.guess) state = v
+  const saved = localStorage.getItem(saveKey)
+  const v = JSON.parse(saved ?? localStorage.getItem(launch.key))
+  if (v && v.cats && v.seen && v.guess) {
+    if (!saved) {
+      for (const key of ['seen', 'drafts', 'runs', 'played']) {
+        for (let j = 3; j < 7; j++) if (v[key]) delete v[key][j]
+      }
+      v.cats = v.cats.filter(j => j < 3)
+      v.premiere = false
+      delete v.guess.citrus
+    }
+    state = v
+  }
 } catch {}
 let canSave13 = true
 function remember() {
   try {
-    localStorage.setItem(launch.key, JSON.stringify(state))
+    localStorage.setItem(saveKey, JSON.stringify(state))
     canSave13 = true
   } catch {
     canSave13 = false
@@ -12034,7 +13026,7 @@ function roofEvent() {
         (25 + f) +
         ' декабря'
   $('#cats').hidden = hunt < 0
-  $('#cats').textContent = 'К карточке о кино'
+  $('#cats').textContent = 'К инфографике'
   $('#premiere').hidden = !(hunt < 0 && f === 6 && state.seen[6] && !state.cats.includes(6) && state.premiere)
   $('#premiere').textContent = 'Премьера про Мандарина'
   $('#friend').hidden = hunt >= 0 || hiddenChapter() >= 0 || catFinal() || !modal.hidden
@@ -12154,7 +13146,7 @@ function showCat(j, justFound = false, reading = false) {
       '</div>' +
       follow +
       row +
-      (!reading && j === 6 ? ctl('Открыть инфографику о кино', 'read', 'mini') : '') +
+      (!reading && j === 6 ? ctl('Открыть инфографику', 'read', 'mini') : '') +
       (!reading && list.length === 7 ? ctl('Прочитать всю историю', 'chapter0', 'mini') : '') +
       (!reading || next !== undefined ? ctl('Открыть альбом', 'album', 'mini') : ''),
   )
@@ -12299,19 +13291,6 @@ const fmt = (n) =>
   String(n)
     .replace('.', ',')
     .replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')
-const linesData = [
-  ['Назрань', 119],
-  ['Грозный', 110],
-  ['Сочи', 88],
-  ['Магадан', 78],
-  ['Якутск', 75],
-  ['Сургут', 59],
-]
-const filmRows = [
-  [2024, 6.1, 15.9],
-  [2025, 6.9, 14.6],
-  [2026, 10.3, 19.3],
-]
 const txt9 = (x, y, t, size = 15, c = I, wt = 700, anchor = 'start') =>
   '<text x="' +
   x +
@@ -12335,8 +13314,8 @@ const cameos = [
   'А если я сам засвечусь в кадре?',
   'Я в чемодане. Билет тоже нужен?',
   'Мяу! Звезда? Сейчас поищу',
-  'Смотри, один покатился! Я за ним!',
-  'Тише, скоро кино!',
+  'Выше, еще выше! Дотянусь до звезды?',
+  'А меня поздравишь первым?',
 ]
 function petArt(trigger = -1, starred = true) {
   return winterCat(trigger, starred)
@@ -12386,29 +13365,21 @@ function paw11() {
 }
 function gameTitle(j) {
   const pet = '<button class="pet11" data-cmd="pet" aria-label="Погладить Мандарина"><span class="miniCat">' + petArt(-1, false) + '</span></button>'
-  return '<div class="withPet">' + (j === 5 ? '' : pet) + '<h2>' + titles[j] + '</h2></div><div id="mew" role="status" hidden></div>'
+  return '<div class="withPet">' + pet + '<h2>' + titles[j] + '</h2></div><div id="mew" role="status" hidden></div>'
 }
 let petTimer11
 function pingPet(btn) {
   const pose = (petN++ + current) % 7
   let msg = $('#mew')
-  if (current !== 5) btn.querySelector('.miniCat').innerHTML = petArt(paused ? -1 : pose, false)
-
-  if (current === 5) {
-    game.petted = true
-    $('#bowl10').innerHTML = fillBowls(game)
-  }
+  btn.querySelector('.miniCat').innerHTML = petArt(paused ? -1 : pose, false)
   msg.hidden = false
-  msg.innerHTML = ((current === 1 && game.dish) || (current === 3 && game.set) || petN % 2 === 0)
+  msg.innerHTML = ((current === 1 && game.dish) || petN % 2 === 0)
     ? '♥  ' + cameos[current] : say14(current)
   clearTimeout(petTimer11)
   petTimer11 = setTimeout(() => {
     msg.hidden = true
     if (mode !== 'game' || msg !== $('#mew')) return
-    if (current === 5) {
-      game.petted = false
-      $('#bowl10').innerHTML = fillBowls(game)
-    } else if (btn.isConnected) btn.querySelector('.miniCat').innerHTML = petArt(-1, false)
+    if (btn.isConnected) btn.querySelector('.miniCat').innerHTML = petArt(-1, false)
   }, 3200)
 }
 function revealExtra(j) {
@@ -12426,353 +13397,7 @@ function revealExtra(j) {
         .map(([s, v]) => '<div class="row10"><span>' + s + '</span><strong>' + fmt(v) + ' ₽</strong></div>')
         .join('') +
       '<small>Часть меню на четверых. Цены на бутерброды указаны за 12 штук каждого вида</small></details>'
-  if (j === 3)
-    html =
-      '<details><summary>А сколько это в день?</summary><b>Около 429 тысяч пассажиров</b><p>План на 17 дней – 7,3 млн пассажиров. В отдельные дни поезда могут быть загружены сильнее</p></details>'
-  if (j === 6)
-    html =
-      '<details><summary>А билетов тоже стало больше?</summary><p>В 2025 году билетов продали меньше, чем в 2024-м, хотя сборы выросли. В 2026 году выросли оба показателя</p></details>'
   return html ? '<div class="explore10">' + html + '</div>' : ''
-}
-// The phones sit on the rim of a circular table. Straight cords cross only inside the rim.
-const plugs = ['#ffd075', '#84d0c1', '#f59987', '#a0c2f6', '#ebbcf8', '#e7e09b', '#90cf85', '#fcaa70']
-function pins10(n) {
-  return Array.from({ length: n }, (_, i) => {
-    let a = (Math.PI * 2 * i) / n - Math.PI / 2
-    return [165 + 127 * Math.cos(a), 150 + 116 * Math.sin(a)]
-  })
-}
-const orders14 = [
-  [2, 0, 3, 4, 5, 1],
-  [2, 0, 4, 5, 3, 1],
-  [2, 0, 1, 4, 3, 5],
-  [2, 1, 0, 3, 5, 4],
-]
-function startCords(reset = false) {
-  let set = reset ? game.set : ((state.runs?.[4]?.set ?? -1) + 1) % orders14.length
-  game = { set, order: orders14[set].slice(), path: [2], count: 0, hint: -1, used: false }
-  phoneBoard()
-}
-function valid14(order, path, v) {
-  if (path.includes(v)) return 'Здесь уже были. Выбери новый город'
-  let prev = path.at(-1),
-    up = path.length % 2
-  if (linesData[v][1] > linesData[prev][1] !== Boolean(up))
-    return (up ? 'Нужен рост больше ' : 'Нужен рост меньше ') + linesData[prev][1] + '%'
-  let x = order.indexOf(prev),
-    y = order.indexOf(v),
-    inside = (j) => j > Math.min(x, y) && j < Math.max(x, y)
-  let crossed = path.slice(1, -1).some((z, i) => inside(order.indexOf(path[i])) !== inside(order.indexOf(z)))
-  return crossed ? 'Провод пересечет другую линию' : ''
-}
-function solve14(order, path) {
-  if (path.length === order.length) return path
-  for (let v of order)
-    if (!valid14(order, path, v)) {
-      let s = solve14(order, [...path, v])
-      if (s) return s
-    }
-  return null
-}
-function phoneBoard(note = '') {
-  let g = game,
-    p = g.path,
-    o = g.order,
-    up = p.length % 2,
-    here = p.at(-1),
-    coords = pins10(6)
-  let spots = o.map((v, j) => [
-    165 + 121 * Math.cos((Math.PI * j) / 3 - Math.PI / 2),
-    151 + 113 * Math.sin((Math.PI * j) / 3 - Math.PI / 2),
-  ])
-  const pt = (v) => spots[o.indexOf(v)].join(' ')
-  let art = dot(165, 151, 94, '#274c62') + times(6, (i) => dot(...spots[i], 28, '#264e68'))
-  art += p
-    .slice(1)
-    .map(
-      (v, i) =>
-        ln('M' + pt(p[i]) + 'L' + pt(v), '#10263e', 8) + ln('M' + pt(p[i]) + 'L' + pt(v), '#ffc767', 4),
-    )
-    .join('')
-  let field =
-    '<div id="switch10" class="net14"><div id="cable10">' +
-    svg(330, 300, art) +
-    '</div>' +
-    o
-      .map((v, i) => {
-        let [x, y] = spots[i],
-          k = p.indexOf(v)
-        return (
-          '<button class="station14 ' +
-          (g.hint === v ? 'suggest14 ' : '') +
-          (k >= 0 ? 'linked14 ' : '') +
-          (v === here ? 'now14' : '') +
-          '" style="left:' +
-          (x * 100) / 330 +
-          '%;top:' +
-          y / 3 +
-          '%" data-cmd="dial' +
-          v +
-          '" aria-label="' +
-          linesData[v][0] +
-          ', рост ' +
-          linesData[v][1] +
-          '%' +
-          (k >= 0 ? ', шаг ' + (k + 1) : '') +
-          '"><span>' +
-          linesData[v][0] +
-          '</span><b>+' +
-          linesData[v][1] +
-          '%</b>' +
-          (k >= 0 ? '<i>' + (k + 1) + '</i>' : '') +
-          '</button>'
-        )
-      })
-      .join('') +
-    '</div>'
-  let stuck = !o.some((v) => !valid14(o, p, v))
-  let target =
-    p.length === 6
-      ? 'Все на связи!'
-      : stuck
-        ? 'Тупик. Отмени ход или возьми подсказку'
-        : linesData[here][0] + ' на линии. Выбери рост ' + (up ? 'выше ' : 'ниже ') + linesData[here][1] + '%'
-  let rule =
-    '<div class="netRule">Соедини все города без повторов и пересечений. По стрелке ↑ выбирай процент выше, по ↓ – ниже</div>'
-  let steps =
-    '<div class="signals14"><b>' +
-    p.length +
-    ' из 6</b>' +
-    times(
-      5,
-      (i) =>
-        '<span class="' +
-        (p.length === i + 1 ? 'next14' : p.length > i + 1 ? 'past14' : '') +
-        '">' +
-        (i % 2 ? '↓' : '↑') +
-        '</span>',
-    ) +
-    '</div>'
-  panel(
-    rule +
-      steps +
-      cue(note || target) +
-      field +
-      toolBar('cordUndo', 'cordHelp', 'cordReset', p.length === 1) +
-      '<div class="fine">Рост голосовой активности в сети Билайна<br>1 января 2026 года к 1 января 2025-го</div>',
-  )
-  if (p.length === 6) finish13(4)
-}
-function movePhone(v) {
-  let g = game,
-    m = valid14(g.order, g.path, v)
-  g.hint = -1
-  if (m) return phoneBoard(m)
-  g.path.push(v)
-  g.count++
-  phoneBoard()
-}
-function cordHelp() {
-  let g = game,
-    p = g.path,
-    sol = solve14(g.order, p)
-  g.used = true
-  if (!sol) {
-    let n = p.length - 1
-    while (n > 1 && !solve14(g.order, p.slice(0, n))) n--
-    return phoneBoard('Тупик. Отмени ' + moves11(p.length - n) + ' и выбери другой город')
-  }
-  g.hint = sol[p.length]
-  phoneBoard('Следующий город – ' + linesData[g.hint][0] + '. Рост ' + linesData[g.hint][1] + '%')
-}
-
-// Display the player's estimate live. Reveal the published forecast only after confirmation.
-const batch10 = 50
-function citrusSlots() {
-  let a = []
-  for (let y = 0; y < 7; y++) {
-    let n = [5, 6, 7, 8, 9, 8, 7][y]
-    let xx = Array.from({ length: n }, (_, k) => k - (n - 1) / 2).sort((a, b) => Math.abs(a) - Math.abs(b))
-    xx.forEach((x, i) => a.push([x * 15.15, 190 - y * 13.65 + Math.sin(i + y) * 0.6]))
-  }
-  return a
-}
-const fruitSlots = citrusSlots()
-function orange10(i) {
-  return (
-    dot(0, 0, 7.85, '#b95421') +
-    dot(-0.35, -0.7, 7.2, ['#ff9520', '#ffad32', '#fb8223'][i % 3]) +
-    dot(-3, -3, 2.45, '#ffca5e') +
-    path('M0 -6 Q-2 -11 5 -9 Q5 -6 0 -6', '#347555')
-  )
-}
-function bowlShape(front) {
-  return front
-    ? path('M-71 110Q-57 195 -36 201H36Q57 195 71 110Z', '#a7e9ed21', '#c1edef', 2) +
-        ln('M-61 124Q-56 157 -42 175', '#ffffffad', 4) +
-        rec(-73, 107, 146, 6, '#d8f3eeaa', 3) +
-        rec(-43, 201, 86, 5, '#bedde6', 3)
-    : path('M-71 110Q-57 195 -36 201H36Q57 195 71 110Z', '#38536a') + ln('M-70 110Q0 92 70 110', '#96c2d3', 2)
-}
-function fillBowls(g) {
-  let side = [[], []]
-  for (let i = 0; i < batch10; i++) {
-    let r = i < g.drawn ? 1 : 0,
-      slot = r ? i : batch10 - 1 - i
-    if (g.flying.some((f) => f.i === i)) continue
-    let [x, y] = fruitSlots[slot]
-    side[r].push('<use href="#orange' + (i % 3) + '" x="' + x + '" y="' + y + '"/>')
-  }
-  let s =
-    '<defs>' +
-    times(3, (i) => '<g id="orange' + i + '">' + orange10(i) + '</g>') +
-    '</defs>' +
-    rec(0, 0, 350, 244, '#143450', 9) +
-    times(34, (i) => dot((i * 61) % 351, (i * 17) % 81, 0.7 + (i % 2), '#fff7e49a')) +
-    pos(0, 1, garland(1, 4), 2.35) +
-    rec(0, 193, 350, 51, '#82534b') +
-    rec(0, 192, 350, 7, '#b77958')
-  let paw = Math.sign(g.tip)
-  s += pos(
-    175,
-    114,
-    paperCatAt(0, 0, 68) +
-      (g.flying.length && paw ? ln('M8 -12 Q23 -15 26 -33', '#1d2136', 6) + dot(26, -34, 4, F) : ''),
-    1,
-    paw < 0 ? -1 : 1,
-  )
-  if (g.petted) s += txt9(200, 56, '♥', 24, '#fa9c8b', 900, 'middle')
-  for (let i = 0; i < 2; i++) {
-    let x = i ? 264 : 86,
-      angle = i === 0 ? Math.max(0, g.tip) * 18 : Math.min(0, g.tip) * 18
-    s += group(
-      bowlShape(false) + side[i].join('') + bowlShape(true),
-      'transform="translate(' + x + ' 0) rotate(' + angle + ' 0 178)"',
-    )
-    s += txt9(x, 231, i ? 'Декабрь' : 'Остальные месяцы', 14, F, 700, 'middle')
-  }
-  for (let f of g.flying) {
-    let p = f.age / 0.47,
-      xx = f.ax + (f.bx - f.ax) * p,
-      yy = f.ay + (f.by - f.ay) * p - 4 * p * (1 - p) * 115
-    s += group(orange10(f.i), 'transform="translate(' + xx + ' ' + yy + ') rotate(' + p * 260 + ')"')
-  }
-  return svg(350, 244, s, 'xMidYMid meet')
-}
-function citrusStart(saved = null) {
-  let g = (game = saved || { amount: 0 })
-  g.petted = false
-  g.drawn = g.amount
-  g.flying = []
-  g.tip = 0
-  panel(
-    '<p class="lead11">В вазах – все мандарины, которые в России съедят за год. Какая доля придется на декабрь?</p>' +
-      cue('Вправо – пересыпать, влево – вернуть') +
-      '<div id="bowl10">' +
-      fillBowls(g) +
-      '</div><div class="weight11"><span>Твоя оценка</span><output for="pour10" id="pct11">' +
-      g.amount * 2 +
-      '%</output></div><div class="fruitSlider"><button class="step" data-cmd="minusFruit" aria-label="Убрать один мандарин">−</button><input type="range" min="0" max="50" step="1" id="pour10" aria-label="Доля мандаринов в декабре" aria-valuetext="' +
-      g.amount * 2 +
-      '%" value="' +
-      g.amount +
-      '"><button class="step" data-cmd="plusFruit" aria-label="Добавить один мандарин">+</button></div>' +
-      actions(ctl('Сравнить с прогнозом', 'confirmFruit')),
-    false,
-  )
-  let area = $('#bowl10'),
-    range = $('#pour10'),
-    drag = null,
-    counter = epoch,
-    last = 0,
-    pourAt = 0
-  g.change = (value) => {
-    g.touched = true
-    let z = $('#zero13')
-    if (z) {
-      z.id = ''
-      z.textContent = 'Вправо – пересыпать в декабрь, влево – вернуть'
-      $('[data-cmd="confirmFruit"]').textContent = 'Сравнить с прогнозом'
-    }
-    g.amount = Math.min(batch10, Math.max(0, Math.round(value)))
-    range.value = g.amount
-    $('#pct11').textContent = g.amount * 2 + '%'
-    range.setAttribute('aria-valuetext', g.amount * 2 + '%')
-    if (paused) {
-      g.drawn = g.amount
-      g.tip = 0
-      g.flying = []
-      area.innerHTML = fillBowls(g)
-      return
-    }
-    if (!running) {
-      last = 0
-      running = requestAnimationFrame(loop)
-    }
-  }
-  range.oninput = (e) => g.change(+range.value)
-  range.onchange = storeGame13
-  range.onpointerup = () => {
-    g.touched = true
-    storeGame13()
-  }
-  area.onpointerdown = (e) => {
-    drag = { x: e.clientX, amount: g.amount }
-    area.setPointerCapture?.(e.pointerId)
-  }
-  area.onpointermove = (e) => {
-    if (!drag) return
-    g.change(drag.amount + (batch10 * (e.clientX - drag.x)) / (area.getBoundingClientRect().width * 0.78))
-  }
-  area.onpointerup = (e) => {
-    let b = area.getBoundingClientRect()
-    if (
-      drag &&
-      Math.abs(drag.x - e.clientX) < 5 &&
-      Math.abs((e.clientX - b.left) / b.width - 0.5) < 0.12 &&
-      (e.clientY - b.top) / b.height < 0.5
-    )
-      pingPet(area)
-    drag = null
-    storeGame13()
-  }
-  area.onpointercancel = () => (drag = null)
-  function loop(ms) {
-    if (counter !== epoch || game !== g) return
-    let d = last ? Math.min(0.05, (ms - last) / 1000) : 0.016
-    last = ms
-    let toward = Math.sign(g.amount - g.drawn)
-    g.tip += (toward - g.tip) * Math.min(1, d * 10)
-    if (toward && ms >= pourAt) {
-      let from = toward > 0 ? 0 : 1,
-        i = from ? g.drawn - 1 : g.drawn
-      let [a, y] = fruitSlots[from ? i : batch10 - 1 - i],
-        [b, z] = fruitSlots[from ? batch10 - 1 - i : i]
-      g.flying = g.flying.filter((f) => f.i !== i)
-      g.flying.push({ age: 0, ax: (from ? 264 : 86) + a, ay: y, bx: (from ? 86 : 264) + b, by: z, i })
-      g.drawn += toward
-      pourAt = ms + Math.max(16, 42 - Math.abs(g.amount - g.drawn) * 2)
-    }
-    for (let f of g.flying) f.age += d
-    g.flying = g.flying.filter((f) => f.age < 0.47)
-    if (!toward && Math.abs(g.tip) < 0.025) g.tip = 0
-    area.innerHTML = fillBowls(g)
-    running = g.drawn !== g.amount || g.flying.length || g.tip ? requestAnimationFrame(loop) : 0
-  }
-}
-
-function filmStrip10(g) {
-  return (
-    '<div class="strip10" aria-label="Пленка">' +
-    times(
-      6,
-      (i) =>
-        '<div>' +
-        (g.pairs.includes(i) ? paperRoom(i) : '<small>' + (i + 1) + '</small>') +
-        '</div>',
-    ) +
-    '</div>'
-  )
 }
 function lastFrame10() {
   let a =
@@ -12790,143 +13415,11 @@ const editionMark =
   '\n<path d="M18.7332 27.8337H20.3066V33.0753H16.6841V30.6054H7.47257V33.0753H3.84098V27.8337H5.17924C5.2499 27.6497 5.31608 27.4393 5.37776 27.2025C5.53632 26.617 5.64307 25.8882 5.69795 25.0161L5.826 22.2444H18.7332V27.8337ZM8.82642 25.3546C8.78983 26.1047 8.6953 26.7725 8.54284 27.358C8.49783 27.5362 8.45218 27.6947 8.40602 27.8337H14.9644V25.0161H8.82642V25.3546Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FFF7E5"/>\n<path d="M24.8255 21.9791C25.9903 21.9791 26.9173 22.3542 27.6064 23.1043C28.2955 23.8483 28.6369 24.8637 28.6309 26.1504V27.0744H22.9533C23.0324 27.482 23.2082 27.8113 23.4808 28.0623C23.8711 28.4099 24.3376 28.5838 24.8804 28.5838C25.2889 28.5838 25.6183 28.4953 25.8683 28.3185C26.1244 28.1416 26.3318 27.9251 26.4904 27.669L28.5485 28.5106C28.2924 29.2912 27.8686 29.8736 27.277 30.2578C26.6916 30.642 25.8866 30.8341 24.8621 30.8341C23.6241 30.8341 22.624 30.4499 21.8617 29.6815C21.0994 28.907 20.7182 27.852 20.7182 26.5164V26.2694C20.7182 24.9643 21.1025 23.9245 21.8708 23.15C22.6392 22.3694 23.6241 21.9791 24.8255 21.9791ZM24.7157 24.1929C24.1852 24.1929 23.7491 24.3697 23.4076 24.7234C23.21 24.9318 23.0706 25.1636 22.9894 25.4186H26.4537C26.4476 24.9795 26.3379 24.8179 26.1062 24.5679C25.8744 24.3178 25.4109 24.1929 24.7157 24.1929Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FFF7E5"/>\n<path d="M43.2146 21.9791C44.8611 21.9791 46.1509 22.3542 47.084 23.1043C48.0231 23.8483 48.4927 24.8637 48.4927 26.1504V27.0561H40.4193C40.5385 27.373 40.7811 27.6261 41.1472 27.8154C41.696 28.0898 42.4431 28.227 43.3884 28.227C43.925 28.227 44.3854 28.1538 44.7696 28.0075C45.1538 27.855 45.4649 27.6537 45.7027 27.4037L48.4012 28.227C48.0414 29.1174 47.459 29.776 46.654 30.2029C45.8491 30.6237 44.7574 30.8341 43.3792 30.8341C41.5619 30.8341 40.1318 30.453 39.089 29.6906C38.0462 28.9222 37.5248 27.8703 37.5248 26.5347V26.2419C37.5248 24.9308 38.0462 23.894 39.089 23.1317C40.1379 22.3633 41.5131 21.9791 43.2146 21.9791ZM43.0225 24.5404C42.2236 24.5404 41.5741 24.6777 41.074 24.9521C40.7827 25.114 40.5773 25.2939 40.4578 25.4918H45.7118C45.7118 25.3133 45.5471 25.0832 45.2178 24.8698C44.8885 24.6502 44.1567 24.5404 43.0225 24.5404Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FFF7E5"/>\n<path d="M36.7285 30.6054H34.0848V25.0436H33.2524L33.1335 26.4889C33.0664 28.0379 32.8316 29.1387 32.4292 29.7913C32.0328 30.4438 31.3711 30.7701 30.4441 30.7701C30.249 30.7701 30.0691 30.761 29.9044 30.7427C29.7398 30.7305 29.6056 30.7061 29.5019 30.6695V27.6598C29.569 27.6781 29.6361 27.6934 29.7032 27.7056C29.7703 27.7117 29.8465 27.7148 29.9318 27.7148C30.2368 27.7148 30.4532 27.608 30.5813 27.3946C30.7155 27.1811 30.7917 26.8305 30.81 26.3426L30.993 22.2444H36.7285V30.6054Z" fill="#FFF7E5"/>\n<path d="M4.65938 15.4174C5.98036 15.4174 7.01072 15.6271 7.75048 16.0464C8.49401 16.4619 8.90166 17.0496 8.97338 17.8096L8.98471 17.9949H7.04283L7.02583 17.8995C6.98054 17.6936 6.76729 17.5494 6.38609 17.4671C6.00489 17.381 5.45573 17.3379 4.73862 17.3379C3.87808 17.3379 3.227 17.4146 2.7854 17.5681C2.3476 17.7179 2.12872 17.9537 2.12871 18.2757V18.3599C2.12872 18.6894 2.34196 18.9309 2.76845 19.0843C3.19872 19.2378 3.84978 19.3146 4.72162 19.3146C5.47648 19.3146 6.0483 19.2734 6.43705 19.191C6.82957 19.1049 7.03713 18.9627 7.05978 18.7642L7.07112 18.6632H8.98471L8.97338 18.8372C8.93186 19.5785 8.53931 20.155 7.79577 20.5668C7.05224 20.9749 6.01242 21.1789 4.67633 21.1789C3.22323 21.1789 2.07963 20.9337 1.24552 20.4433C0.415179 19.9491 9.05941e-07 19.2416 0 18.3206V18.2476C7.03537e-06 17.3678 0.41897 16.6772 1.25685 16.1755C2.09475 15.6701 3.22892 15.4174 4.65938 15.4174Z" fill="#FFF7E5"/>\n<path d="M34.8298 15.4174C36.2489 15.4174 37.385 15.6814 38.2379 16.2092C39.0947 16.7333 39.5231 17.4165 39.5231 18.2588V18.3262C39.5231 19.2023 39.0947 19.8967 38.2379 20.4096C37.3812 20.9225 36.2451 21.1789 34.8298 21.1789C33.4106 21.1789 32.2689 20.9225 31.4046 20.4096C30.544 19.8967 30.1138 19.2023 30.1138 18.3262V18.2588C30.1138 17.4165 30.5459 16.7333 31.4102 16.2092C32.2746 15.6814 33.4144 15.4174 34.8298 15.4174ZM34.8184 17.3772C33.9805 17.3772 33.3389 17.4502 32.8935 17.5962C32.4482 17.7422 32.2255 17.9687 32.2255 18.2757V18.3599C32.2255 18.6632 32.4482 18.8915 32.8935 19.045C33.3389 19.1985 33.9805 19.2752 34.8184 19.2752C35.6639 19.2752 36.3074 19.1985 36.749 19.045C37.1906 18.8915 37.4114 18.6613 37.4114 18.3543V18.2757C37.4114 17.9687 37.1906 17.7422 36.749 17.5962C36.3074 17.4502 35.6639 17.3772 34.8184 17.3772Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FFF7E5"/>\n<path d="M13.9911 15.4174C15.3272 15.4174 16.3028 15.5803 16.918 15.906C17.5332 16.2317 17.8408 16.752 17.8408 17.4671V19.848C17.8408 20.0614 17.8672 20.2636 17.9201 20.4545C17.9767 20.6454 18.056 20.8045 18.1579 20.9318V21.0104H16.0688C15.9858 20.9168 15.9235 20.8064 15.882 20.6791C15.8443 20.5519 15.816 20.3815 15.7971 20.1681C15.5706 20.4264 15.146 20.6436 14.5232 20.8195C13.9042 20.9955 13.1343 21.0835 12.2133 21.0835C11.2962 21.0835 10.5848 20.9318 10.079 20.6286C9.57327 20.3216 9.32036 19.9042 9.32036 19.3764C9.32036 18.8073 9.59025 18.3768 10.13 18.0848C10.6697 17.789 11.4529 17.6449 12.4795 17.6524L15.7405 17.6804V17.2537C15.7404 17.1638 15.597 17.0983 15.3102 17.0571C15.0271 17.0122 14.5176 16.9897 13.7816 16.9897C13.1211 16.9897 12.638 17.0234 12.3323 17.0908C12.0266 17.1544 11.8737 17.2593 11.8737 17.4053L9.99977 17.5737V17.3828C9.99978 16.8175 10.3508 16.3496 11.0528 15.9789C11.7586 15.6046 12.738 15.4174 13.9911 15.4174ZM13.2551 18.9215C12.6172 18.9177 12.1455 18.929 11.8397 18.9552C11.5378 18.9814 11.3868 19.0694 11.3868 19.2191C11.3868 19.3426 11.5246 19.4419 11.8001 19.5167C12.0794 19.5879 12.5266 19.6234 13.1418 19.6234C13.7872 19.6234 14.3817 19.556 14.9252 19.4212C15.3562 19.3144 15.6163 19.1533 15.7055 18.9381L13.2551 18.9215Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FFF7E5"/>\n<path d="M24.1206 18.3431H24.1319L26.3286 15.6476H29.6914V21.0104H27.4552V18.242C27.4552 18.1521 27.4627 18.0567 27.4778 17.9556H27.4495C27.4231 18.0492 27.3891 18.1278 27.3476 18.1915C27.3061 18.2514 27.2551 18.3169 27.1947 18.388L25.2189 21.0104H23.1525L21.1766 18.4104C21.1276 18.358 21.0785 18.2963 21.0294 18.2252C20.9841 18.154 20.9464 18.0642 20.9162 17.9556H20.9049C20.9087 18.0454 20.9125 18.126 20.9162 18.1971C20.92 18.2682 20.9219 18.3487 20.9219 18.4385V21.0104H18.6686V15.6476H21.9409L24.1206 18.3431Z" fill="#FFF7E5"/>\n<path d="M45.4292 18.3431H45.4405L47.6372 15.6476H51V21.0104H48.7638V18.242C48.7638 18.1521 48.7713 18.0567 48.7864 17.9556H48.7581C48.7317 18.0492 48.6977 18.1278 48.6562 18.1915C48.6147 18.2514 48.5637 18.3169 48.5033 18.388L46.5275 21.0104H44.4611L42.4852 18.4104C42.4362 18.358 42.3871 18.2963 42.338 18.2252C42.2927 18.154 42.255 18.0642 42.2248 17.9556H42.2135C42.2173 18.0454 42.221 18.126 42.2248 18.1971C42.2286 18.2682 42.2305 18.3487 42.2305 18.4385V21.0104H39.9772V15.6476H43.2495L45.4292 18.3431Z" fill="#FFF7E5"/>\n<path d="M37.9748 1.93386C39.2907 1.93386 40.2954 2.26728 40.9889 2.93412C41.6913 3.60096 42.0425 4.69012 42.0425 6.20162V11.523C42.0425 12.0476 42.0914 12.55 42.1892 13.0301C42.2959 13.5102 42.4471 13.9103 42.6427 14.2304V14.4304H39.5619C39.4374 14.2348 39.344 13.9948 39.2818 13.7102C39.2284 13.4257 39.1795 13.1412 39.1351 12.8567C38.9395 13.2835 38.5038 13.6836 37.8281 14.057C37.1523 14.4216 36.4588 14.6038 35.7475 14.6038C34.7695 14.6038 34.0226 14.2926 33.507 13.6703C32.9913 13.0479 32.7334 12.1409 32.7334 10.9495C32.7334 9.69586 33.098 8.6956 33.827 7.94875C34.5561 7.193 35.4719 6.81512 36.5744 6.81512H38.9083V6.06825C38.9083 5.57036 38.7928 5.20138 38.5616 4.96131C38.3393 4.72125 38.0326 4.6012 37.6413 4.6012C37.3035 4.6012 36.9879 4.69901 36.6945 4.89461C36.401 5.09021 36.2543 5.41919 36.2543 5.88152V6.34832L33.4269 6.32164V5.78818C33.4269 4.59676 33.8404 3.65871 34.6673 2.97409C35.503 2.28059 36.6055 1.93386 37.9748 1.93386ZM37.7347 9.22907C37.1657 9.22908 36.7078 9.34468 36.361 9.57585C36.0232 9.79813 35.8542 10.1716 35.8542 10.6961C35.8542 11.1318 35.9698 11.4563 36.201 11.6697C36.4321 11.8742 36.7078 11.9765 37.0278 11.9765C37.4457 11.9765 37.8636 11.8165 38.2815 11.4964C38.6994 11.1674 38.9083 10.7406 38.9083 10.216V9.22907H37.7347Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FFF7E5"/>\n<path d="M14.2037 4.56117H27.3672V0H31.8084V14.4304H27.3672V9.37578H14.2037V14.4304H9.76258V0H14.2037V4.56117Z" fill="#FFF7E5"/>\n'
 const sheetCache = {}
 function sheetAlt(j) {
-  return [
-    'По плану РЖД с 25 декабря 2026 года по 10 января 2027 года дальние поезда перевезут 7,3 млн пассажиров. Еще назначено 1 073 дополнительных рейса.',
-    'Рост голосовой активности в сети Билайна 1 января 2026 года к 1 января 2025 года. ' +
-      linesData.map(([name, v]) => name + ' +' + v + '%').join(', '),
-    'Потребление мандаринов в России в 2026 году по прогнозу Россельхозбанка. Из 1,1 млн тонн за весь год на декабрь придется около 400 тыс. тонн, или 36%.',
-    'Россия, с 1 по 11 января. ' +
-      filmRows
-        .map(([yr, v, b]) => yr + ' год · ' + fmt(v) + ' млрд рублей сборов, ' + fmt(b) + ' млн билетов')
-        .join('. '),
-  ][j - 3]
+  return winterGames[j].card.join('. ')
 }
 function sheetData(j) {
-  if (!sheetCache[j]) sheetCache[j] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sheetSvg(j))
+  if (!sheetCache[j]) sheetCache[j] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(winterSheet(j))
   return sheetCache[j]
-}
-function sheetSvg(j) {
-  const main = ['#133c70', '#ac302d', '#086253', '#133c70'][j - 3],
-    navy = '#173963',
-    red = '#b9342e',
-    fog = '#e1e9f1',
-    white = '#fffaf0'
-  const tx = (x, y, a, size = 14, c = navy, b = 700, anchor = 'start') => txt9(x, y, a, size, c, b, anchor)
-  const head = (t) => tx(33, 100, t, 27, main)
-  const sub = (t) => tx(34, 125, t, 14, navy, 500)
-  const foot = (t, u) =>
-    ln('M34 454H398', fog, 1.5) + tx(34, 475, t, 12, '#374e6b', 500) + tx(34, 496, u, 12, '#374e6b', 600)
-  let a =
-    rec(0, 0, 432, 540, main) +
-    rec(16, 58, 400, 462, '#fffcf6') +
-    tx(17, 25, 'НОВОГОДНИЙ АДВЕНТ', 12, white, 800) +
-    tx(17, 43, j + 25 + ' декабря 2026    /    Эскиз', 12, white, 500) +
-    pos(367, 12, editionMark, 0.95)
-  if (j === 3) {
-    a += head('На праздники поездом') + sub('С 25 декабря 2026 года по 10 января 2027 года')
-    a +=
-      tx(32, 202, '7,3 млн', 70, red) +
-      tx(35, 230, 'пассажиров планируют перевезти', 18) +
-      tx(35, 253, 'в поездах дальнего следования', 18)
-    a +=
-      path(
-        'M34 305L63 283L72 289L122 268L183 303L217 294L272 271L326 305L366 279L398 294V343H34Z',
-        '#dcebf5',
-      ) + rec(34, 334, 364, 3, main)
-    for (let k = 0; k < 17; k++) {
-      let x = 35 + k * 21.35
-      a +=
-        rec(x, 307, 20, 23, k < 7 ? navy : '#446c92', 2) +
-        rec(x + 2, 311, 7, 7, '#ffe29a', 1) +
-        rec(x + 11, 311, 7, 7, white, 1) +
-        rec(x, 323, 20, 4, '#c94336') +
-        dot(x + 4, 331, 2.6, I) +
-        dot(x + 16, 331, 2.6, I)
-    }
-    a +=
-      tx(35, 360, '7 дней декабря', 13) +
-      tx(397, 360, '10 дней января', 13, navy, 700, 'end') +
-      tx(34, 405, '≈ 912 500', 28, red) +
-      tx(219, 405, '1 073', 28, red) +
-      tx(35, 425, 'групп по 8 человек*', 14) +
-      tx(220, 425, 'дополнительных рейса', 14)
-    a += foot('*Сравнение с игрой. Один вагон на схеме – один день', 'Источник – РЖД, 16 декабря 2026 года')
-  }
-  if (j === 4) {
-    a +=
-      head('На связи в Новый год') +
-      sub('Рост голосовой активности в сети Билайна') +
-      tx(34, 146, '1 января 2026 года к 1 января 2025 года', 14, navy, 500)
-    linesData.forEach(([name, val], k) => {
-      let y = 182 + k * 42
-      a +=
-        tx(34, y, name, 16) +
-        rec(134, y - 13, 190, 15, fog, 2) +
-        rec(134, y - 13, (190 * val) / 119, 15, k ? navy : red, 2) +
-        tx(398, y, '+' + val + '%', 18, k ? navy : red, 800, 'end')
-    })
-    a +=
-      rec(32, 410, 368, 31, '#f7e5da', 4) +
-      tx(216, 431, 'В Назрани и Грозном – рост более чем вдвое', 14, red, 700, 'middle')
-    a += foot('Выборка из шести городов. Показано изменение за год', 'Источник – Билайн, 23 января 2026 года')
-  }
-  if (j === 5) {
-    a += head('Мандариновый декабрь') + sub('Россия · прогноз потребления на 2026 год')
-    a +=
-      tx(32, 200, '≈ 36%', 66, main) +
-      tx(236, 161, 'годового', 17) +
-      tx(236, 182, 'потребления', 17) +
-      tx(236, 203, 'в декабре', 17)
-    for (let k = 0; k < 50; k++) {
-      let x = 51 + (k % 10) * 36.5,
-        y = 229 + Math.floor(k / 10) * 26,
-        ripe = k < 18
-      a += pos(
-        x,
-        y,
-        path('M0 -9Q-1 -15 -9 -13Q-6 -7 0 -9', ripe ? main : '#84a69e') +
-          dot(0, 0, 10, ripe ? '#ef721e' : '#ccdedb') +
-          dot(-4, -4, 3, ripe ? '#ffaa43' : '#deebea'),
-      )
-    }
-    a += tx(215, 368, 'Примерно 18 из 50 мандаринов', 16, navy, 700, 'middle')
-    a +=
-      tx(34, 407, '400 тыс. т', 27, '#b64715') +
-      tx(229, 407, '1,1 млн т', 27, main) +
-      tx(35, 428, 'в декабре', 15) +
-      tx(230, 428, 'за весь 2026 год', 15)
-    a += foot(
-      'Доля рассчитана по округленным оценкам потребления',
-      'Источник – Россельхозбанк, 17 декабря 2026 года',
-    )
-  }
-  if (j === 6) {
-    a += head('Каникулы в кино') + sub('Кинотеатры России · с 1 по 11 января каждого года')
-    a +=
-      rec(34, 146, 364, 72, main, 4) +
-      times(19, (k) => rec(41 + k * 18.9, 151, 9, 5, white, 1) + rec(41 + k * 18.9, 208, 9, 5, white, 1)) +
-      tx(45, 194, '10,3 млрд ₽', 34, white) +
-      tx(268, 179, 'сборы в январе', 13, white) +
-      tx(268, 197, 'за 11 дней 2026 г.', 13, white)
-    for (let k = 0; k < 2; k++) {
-      let y = 247 + 105 * k
-      a += tx(34, y, k ? 'Проданные билеты, млн' : 'Кассовые сборы, млрд ₽', 15)
-      filmRows.forEach((r, i) => {
-        let v = r[k + 1],
-          z = y + 22 + i * 22,
-          s = (240 * v) / filmRows[2][k + 1]
-        a +=
-          tx(34, z, r[0], 14) +
-          rec(87, z - 11, 240, 12, fog, 1) +
-          rec(87, z - 11, s, 12, i === 2 ? red : navy, 1) +
-          tx(397, z, fmt(v), 16, i === 2 ? red : navy, 800, 'end')
-      })
-    }
-    a += foot('В 2026 году сборы на 3,4 млрд ₽ выше, чем в 2025-м', 'Источник – ЕАИС / АВК')
-  }
-  return (
-    '<svg width="1080" height="1350" viewBox="0 0 432 540" xmlns="http://www.w3.org/2000/svg">' + a + '</svg>'
-  )
 }
 // Player choices are stored separately from editorial values.
 const dishes11 = [
@@ -12977,10 +13470,7 @@ const days11 = [
   'Спрос на услуги',
   'Новогодний стол',
   'Городские огни',
-  'Поезд домой',
-  'Звонки друзьям',
-  'Мандарины',
-  'Премьера',
+  'Полярная ночь', 'Мороз в Москве', 'Главная елка', 'Огни в окнах',
 ]
 function takeRun(j, g) {
   switch (j) {
@@ -12990,26 +13480,19 @@ function takeRun(j, g) {
       return { n: g.moves.length, min: g.min, dish: g.dish, help: !!g.used, price: g.price }
     case 2:
       return { picks: g.picks.slice(), correct: g.correct }
-    case 3:
-      return { n: g.moves.length, set: g.set, help: !!g.used }
-    case 4:
-      return { n: g.count, route: g.path.slice(), set: g.set, help: g.used }
-    case 5:
-      return { q: g.amount * 2 }
-    case 6:
-      return { n: g.turns, help: !!g.used }
+    default:
+      return winterGames[j].result(g)
   }
 }
 function win(ms = 0) {
   if (mode !== 'game') return
   let j = current,
     r = takeRun(j, game)
-  eyeScoring(j, r, game.prediction)
+  if (j < 3) eyeScoring(j, r, game.prediction)
   launch.reward()
   ;(state.runs ??= {})[j] = r
 
   if (j === 1) state.guess.price = game.price
-  if (j === 5) state.guess.citrus = game.amount
   done()
   remember()
   if (ms > 0) {
@@ -13024,9 +13507,8 @@ function win(ms = 0) {
   }
 }
 function score11(j) {
-  const r =
-    state.runs?.[j] ||
-    (j === 5 && Number.isInteger(state.guess.citrus) ? { q: state.guess.citrus * 2 } : null)
+  const r = state.runs?.[j]
+  if (j >= 3 && r) return { metric:r.metric, line:r.line }
   if (!r) return { metric: 'Карточка в альбоме', line: 'Сыграй еще раз для личного результата' }
   let n = r.n,
     metric = moves11(n || 0),
@@ -13042,35 +13524,9 @@ function score11(j) {
   } else if (j === 2) {
     metric = 'Угадано городов — ' + r.correct + ' из 3'
     line = 'Гирлянда на фасаде зажглась. Лидер по сумме объявленных закупок — Санкт-Петербург'
-  } else if (j === 3) {
-    extra = '8 пассажиров'
-    line = (n <= (r.set ? 2 : 5) ? 'Успели даже на чай! ' : '') + 'По плану РЖД – около 912 500 таких групп'
-  } else if (j === 4) {
-    extra = '6 городов'
-    line = (n === 5 ? 'С первого раза! ' : '') + 'В двух из шести городов рост превысил 100%'
-  } else if (j === 5) {
-    const diff = r.q - 36
-    metric = 'Твоя версия <b>' + r.q + '%</b>'
-    extra = 'Прогноз <b>≈ 36%</b>'
-    line = diff
-      ? 'В вазе на ' +
-        units11(Math.abs(diff) / 2, 'мандарин', 'мандарина', 'мандаринов') +
-        (diff > 0 ? ' больше' : ' меньше') +
-        ', чем по прогнозу'
-      : 'В точку! 18 мандаринов из 50'
-  } else {
-    extra = '6 пар'
-    line =
-      n === 6 ? 'Все шесть сцен с первого дубля!' : 'Лишних дублей – ' + (n - 6) + '. Можно давать премьеру!'
   }
-  const matched = j === 4 ? '6 городов' : j === 3 || j === 6 ? extra : ''
-  const daily = matched
-    ? '<span>' + matched + ' за ' + metric + '</span>'
-    : '<span>' + metric + '</span>' + (extra ? '<span>' + extra + '</span>' : '')
-  if (j === 5) metric = r.q + '% · прогноз ≈ 36%'
-  else if (j === 1) metric += ' · ' + extra
-  else if (extra) metric += ' · ' + extra
-  return { metric, line, daily }
+  if (extra) metric += ' · ' + extra
+  return { metric, line }
 }
 function dayResults11() {
   return Array.from({ length: day + 1 }, (_, j) => j)
@@ -13088,7 +13544,7 @@ function summary() {
         '<section class="entry11"><small>' +
         (s.j + 25) +
         ' ДЕК · ' +
-        days11[s.j].toUpperCase() + (s.j >= 3 ? ' · ЭСКИЗ' : '') +
+        days11[s.j].toUpperCase() +
         '</small><b>' +
         (Number.isInteger(state.runs?.[s.j]?.accuracy) ? state.runs[s.j].accuracy + ' из 100 · ' : '') + s.metric +
         '</b><p>' +
@@ -13151,7 +13607,7 @@ function paintSummary11(c) {
     let r = rows[i]
     c.fillStyle = '#365268'
     c.fillRect(83, pos, 913, 2)
-    put(25 + r.j + '  ' + days11[r.j] + (r.j >= 3 ? ' · Эскиз' : ''), 84, pos + 43, 31, gold, 428)
+    put(25 + r.j + '  ' + days11[r.j], 84, pos + 43, 31, gold, 428)
     c.textAlign = 'right'
     put(r.metric, 997, pos + 43, 31, cream, 468)
     c.textAlign = 'left'
@@ -13239,22 +13695,12 @@ function show(content) {
 }
 const suspended = { ...(state.drafts || {}) }
 for (const g of Object.values(suspended)) {
-  if (g.deck) {
-    g.show = g.busy = false
-    if (g.open.length === 2) g.open = []
-  }
   g.block = 0
   g.suppress = 0
 }
 function suspendGame() {
   if (mode !== 'game' || unlocked(current)) return
-  let g = game
-  if (current === 6) {
-    g.show = g.busy = false
-    if (g.open.length === 2) g.open = []
-  }
-
-  suspended[current] = g
+  suspended[current] = game
 }
 function resumeGame(j) {
   game = suspended[j]
@@ -13265,11 +13711,7 @@ function resumeGame(j) {
   if (j === 0) return lift()
   if (j === 1) return game.checkout ? priceQuestion() : fridge()
   if (j === 2) return cityStart(true)
-  if (j === 3) return train()
-  if (j === 4) return phoneBoard()
-
-  if (j === 5) return citrusStart(game)
-  if (j === 6) return memory('Продолжай искать пары. Совпавшие карточки уже открыты')
+  return winterGames[j].render(game)
 }
 function closeBox() {
   storeGame13()
@@ -13316,10 +13758,10 @@ function mark(j) {
 const hints = [
   'Завтра на втором этаже будем искать место для оливье',
   'Завтра зажжем огни в пяти городах',
-  'Завтра соседи с четвертого этажа отправятся в путь',
-  'Завтра на пятом этаже придется распутывать телефонные провода',
-  'Завтра заглянем на шестой этаж. Кто там крадется к вазе?',
-  'Завтра на седьмом этаже премьера фильма о Мандарине',
+  'Завтра поедем на Север за солнцем',
+  'Завтра сравним два московских декабря',
+  'Завтра поставим елку рядом с домом',
+  'Завтра встретим Новый год в одиннадцати часовых зонах',
   'С Новым годом!',
 ]
 const ctl = (s, t, c = 'primary') => '<button class="' + c + '" data-cmd="' + t + '">' + s + '</button>',
@@ -13362,10 +13804,7 @@ const titles = [
   'Собери рейтинг',
   'В холодильнике',
   'Зажги город',
-  'Кто с кем едет?',
-  'Звонок из Сочи',
-  'Мандарины',
-  'Кино во дворе',
+  ...winterGames.slice(3).map(item => item.title),
 ]
 const unlocked = (j) => !!state.seen[j]
 function progress7(a) {
@@ -13451,13 +13890,9 @@ function begin(again = false) {
   if (current === 0) return startRank14()
   if (current === 1) return fridgeStart(again)
   if (current === 2) return cityStart()
-  if (current === 3) {
-    game.set = again ? nextTrain : 0
-    return trainStart()
-  }
-  if (current === 4) return startCords()
-  if (current === 5) return citrusStart()
-  if (current === 6) return movieStart()
+  const level = winterGames[current]
+  game = level.create()
+  return level.render(game)
 }
 
 const sizes = [
@@ -13714,187 +14149,6 @@ function coldHint() {
   g.tip = k
   fridge(foods[i] + '. Нажми желтую стрелку ' + ['влево', 'вправо', 'вверх', 'вниз'][k])
 }
-let nextTrain = 0
-
-const people = ['Бабушка', 'Костя', 'Мама', 'Папа', 'Ира', 'Олег', 'Вера', 'Саша']
-
-const rules = [
-  [
-    'Костя прямо над бабушкой',
-    'Вера и бабушка внизу в одном купе',
-    'Мама и папа в одном купе',
-    'Ира и Олег в разных купе',
-    'Саша прямо над Олегом',
-  ],
-  [
-    'Костя, мама и папа едут вместе',
-    'Бабушка и Вера внизу',
-    'Бабушка и Вера в разных купе',
-    'Саша и Ира в одном купе',
-  ],
-  [
-    'Бабушка и Олег едут вместе внизу',
-    'Костя едет наверху',
-    'Костя в одном купе с бабушкой',
-    'Мама, папа и Вера в одном купе',
-  ],
-]
-function railChecks(s, n) {
-  let k = (i) => s.indexOf(i),
-    eq = (i, j) => k(i) < 4 === k(j) < 4,
-    low = (i) => k(i) % 4 >= 2
-  if (n === 0)
-    return [
-      !low(1) && k(0) === k(1) + 2,
-      low(0) && low(6) && eq(0, 6),
-      eq(2, 3),
-      !eq(4, 5),
-      !low(7) && k(5) === k(7) + 2,
-    ]
-  if (n === 1) return [eq(1, 2) && eq(1, 3), low(0) && low(6), !eq(0, 6), eq(4, 7)]
-  return [eq(0, 5) && low(0) && low(5), !low(1), eq(0, 1), eq(2, 3) && eq(3, 6)]
-}
-function trainStart() {
-  let g = game
-  g.seats = [
-    [0, 1, 2, 6, 3, 5, 7, 4],
-    [6, 2, 7, 3, 0, 1, 4, 5],
-    [0, 3, 2, 1, 6, 5, 4, 7],
-  ][g.set].slice()
-  g.used = false
-  g.sel = -1
-  g.moves = []
-  g.tip = -1
-  nextTrain = (g.set + 1) % 3
-  train()
-}
-function train() {
-  let g = game,
-    a = g.set,
-    s = g.seats,
-    check = railChecks(s, a),
-    done = check.filter(Boolean).length
-  if (done === check.length && !g.complete) {
-    g.complete = true
-    record()['train' + a] = true
-    train()
-    return finish13(3)
-  }
-  let wants =
-    '<div class="wants">' +
-    rules[a]
-      .map(
-        (r, i) =>
-          '<div class="' +
-          (check[i] ? 'yes' : '') +
-          '"><b>' +
-          (check[i] ? '✓' : '○') +
-          '</b> ' +
-          r +
-          '</div>',
-      )
-      .join('') +
-    '</div>'
-  let msg =
-    g.sel < 0
-      ? 'Поменяй двух пассажиров местами, нажав на них'
-      : g.tip < 0
-        ? people[s[g.sel]] + ' · с кем поменять местами?'
-        : 'Выбран первый пассажир (' +
-          people[s[g.sel]] +
-          '). Нажми на выделенное место (' +
-          people[s[g.tip]] +
-          ')'
-  panel(
-    cap('Просьбы ' + done + ' из ' + check.length, 'Ходов ' + g.moves.length) +
-      wants +
-      cue(msg) +
-      '<div class="seats">' +
-      times(
-        2,
-        (k) =>
-          '<section><b>Купе ' +
-          (k + 1) +
-          '</b>' +
-          times(4, (i) => {
-            let pos = k * 4 + i
-            return (
-              '<button data-cmd="seat' +
-              pos +
-              '" aria-pressed="' +
-              (pos === g.sel) +
-              '" class="' +
-              (g.sel === pos ? 'chosen ' : g.tip === pos ? 'suggest' : '') +
-              '">' +
-              tinyFace13(s[pos]) +
-              '<small>' +
-              (i < 2 ? 'верх' : 'низ') +
-              '</small>' +
-              people[s[pos]] +
-              '</button>'
-            )
-          }) +
-          '</section>',
-      ) +
-      '</div>' +
-      toolBar('unSeat', 'railhelp', 'trainReset', !g.moves.length) +
-      '<div class="fine">Выполни все просьбы, чтобы поезд отправился</div>',
-  )
-}
-function seat(i) {
-  let g = game
-  g.tip = -1
-  if (g.sel < 0) g.sel = i
-  else if (g.sel === i) g.sel = -1
-  else {
-    let s = g.seats
-    g.moves.push(s.slice())
-    ;[s[g.sel], s[i]] = [s[i], s[g.sel]]
-    g.sel = -1
-  }
-  train()
-}
-const targets14 = []
-function railHelp() {
-  const g = game
-  g.used = true
-  if (!targets14[g.set]) {
-    const list = []
-    const perm = (a, i) => {
-      if (i === 8) {
-        if (railChecks(a, g.set).every(Boolean)) list.push(a.slice())
-        return
-      }
-      for (let j = i; j < 8; j++) {
-        ;[a[i], a[j]] = [a[j], a[i]]
-        perm(a, i + 1)
-        ;[a[i], a[j]] = [a[j], a[i]]
-      }
-    }
-    perm([0, 1, 2, 3, 4, 5, 6, 7], 0)
-    targets14[g.set] = list
-  }
-  let best = 9,
-    pair = null
-  for (let goal of targets14[g.set]) {
-    let count = 0,
-      temp = g.seats.slice(),
-      first = null
-    for (let i = 0; i < 7; i++)
-      if (temp[i] !== goal[i]) {
-        const j = temp.indexOf(goal[i])
-        first ??= [i, j]
-        count++
-        ;[temp[i], temp[j]] = [temp[j], temp[i]]
-      }
-    if (count < best) {
-      best = count
-      pair = first
-    }
-  }
-  if (pair) [g.sel, g.tip] = pair
-  return train()
-}
 function later(f, t) {
   let n = epoch
   setTimeout(() => {
@@ -13902,92 +14156,6 @@ function later(f, t) {
   }, t)
 }
 
-function movieStart() {
-  let deck = [0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5]
-  for (let i = 11; i > 0; i--) {
-    let j = Math.floor(Math.random() * (i + 1))
-    ;[deck[i], deck[j]] = [deck[j], deck[i]]
-  }
-  game = { deck, open: [], pairs: [], turns: 0, busy: false, show: false }
-  memory('Найди шесть пар одинаковых кадров.')
-}
-
-function memory(msg) {
-  let g = game
-  let cards = g.deck
-    .map((n, i) => {
-      let paired = g.pairs.includes(n),
-        up = paired || g.open.includes(i) || g.show
-      let name = up
-        ? ['Елка', 'Оливье', 'Телевизор', 'Чемодан', 'Телефон', 'Мандарины'][n]
-        : 'Кадр ' + (i + 1)
-      return (
-        '<button class="' +
-        (up ? 'front ' : '') +
-        (paired ? 'paired' : '') +
-        '" data-cmd="flip' +
-        i +
-        '" aria-label="' +
-        name +
-        '" ' +
-        (g.busy || up ? 'disabled' : '') +
-        '>' +
-        (up
-          ? paperRoom(n)
-          : '<span>' + svg(44, 44, star(22, 22, 18, Y) + star(22, 22, 8, R)) + '</span>') +
-        (paired ? '<b>✓</b>' : '') +
-        '</button>'
-      )
-    })
-    .join('')
-  panel(
-    filmStrip10(g) +
-      cue(msg) +
-      '<div class="memory">' +
-      cards +
-      '</div><div class="control">' +
-      (g.busy ? '' : ctl('Подсмотреть на 3 сек', 'peek', 'tip')) +
-      '<b>Ходов – ' +
-      g.turns +
-      '</b></div>',
-  )
-}
-function flip(i) {
-  let g = game
-  if (g.busy || g.pairs.includes(g.deck[i]) || g.open.includes(i)) return
-  g.open.push(i)
-  if (g.open.length === 1) return memory('Найди точно такую же карточку')
-  g.turns++
-  let [a, b] = g.open
-  if (g.deck[a] === g.deck[b]) {
-    g.pairs.push(g.deck[a])
-    g.open = []
-    if (g.pairs.length === 6) {
-      g.busy = true
-      memory('Все шесть кадров в пленке!')
-      return finish13(6)
-    }
-    return memory('В пленке еще одна сцена! Найди следующую пару')
-  }
-  g.busy = true
-  memory('Кадры разные. Запомни, где они лежат')
-  later(() => {
-    g.busy = false
-    g.open = []
-    memory('Попробуй другую пару')
-  }, 1050)
-}
-function peek() {
-  let g = game
-  if (g.busy) return
-  g.used = true
-  g.busy = g.show = true
-  memory('Запоминай, где лежат одинаковые кадры')
-  later(() => {
-    g.show = g.busy = false
-    memory('Продолжай искать одинаковые кадры')
-  }, 3000)
-}
 function filmShow(n = 0) {
   stopAll()
   if (current !== 6 || !unlocked(6)) return
@@ -14049,41 +14217,6 @@ function post(j) {
 function article12(j) {
   return post(j)
 }
-const draft = [
-  [
-    'На праздники поездом',
-    '7,3 млн',
-    'пассажиров планируют перевезти РЖД в поездах дальнего следования с 25 декабря 2026 года по 10 января 2027 года',
-    'РЖД / ТАСС / РЖД-Партнер',
-    'https://www.rzd-partner.ru/news/rzhd-planiruyut-perevezti-7-3-mln-passazhirov-v-dalnem-sledovanii-v-novogodnie-prazdniki/',
-    'План перевозок на 0,8% выше, чем за тот же период год назад',
-  ],
-  [
-    'Новогодняя связь',
-    '+119%',
-    'рост голосовой активности в Назрани',
-    'Билайн',
-    'https://beelinenow.ru/articles/pozvoni-mne-pozvoni-itogi-v-novyy-god-2026/',
-    'Показано изменение голосовой активности, опубликованное оператором для шести городов. Количество звонков по городам в исследовании не раскрыто',
-  ],
-  [
-    'Мандариновый декабрь',
-    '≈ 36%',
-    'годового потребления мандаринов в России может прийтись на декабрь 2026 года',
-    'Россельхозбанк / ПРАЙМ',
-    'https://1prime.ru/20261217/potreblenie-876090549.html',
-    'Расчет по прогнозу Россельхозбанка – около 400 тыс. тонн из 1,1 млн тонн за год',
-  ],
-  [
-    'Каникулы в кино',
-    '10,3 млрд ₽',
-    'собрали российские кинотеатры за 1–11 января 2026 года',
-    'ЕАИС / Ассоциация владельцев кинотеатров',
-    'https://cinemaplex.ru/wp-content/uploads/2026/12/brifing-avk.pdf#page=12',
-    'Для всех лет взяты одинаковые даты – с 1 по 11 января включительно. Суммы округлены до десятых долей миллиарда',
-  ],
-]
-
 function facts() {
   if (!unlocked(current)) return
   stopAll()
@@ -14096,18 +14229,15 @@ function facts() {
     has = state.cats.includes(j)
   if (j === 1) shelfIndex = state.runs?.[1]?.dish ?? 0
 
-  if (j === 3) nextTrain = ((state.runs?.[3]?.set || 0) + 1) % 3
   let primary = j === 6 ? actions(ctl('К салюту', 'home')) : ''
   let save =
     j < 3
       ? '<a download="NSD-' + (25 + j) + '.png" href="' + cards[j] + '">Сохранить PNG ↓</a>'
-      : ctl('Сохранить эскиз ↓', 'cardpng', 'alt')
+      : ctl('Сохранить PNG ↓', 'cardpng', 'alt')
   let bonus =
     j === 1
       ? ctl(dishes11[(shelfIndex + 1) % 3].button, 'again', 'mini')
-      : j === 3
-        ? ctl('Другой вагон', 'again', 'mini')
-        : ''
+      : ''
   let foot =
     j === 6
       ? ctl('Мои итоги', 'summary', 'mini')
@@ -14121,19 +14251,8 @@ function facts() {
       '<details class="dataFull"><summary>Вся инфографика</summary>' +
       article12(j) + actions(save) + revealExtra(j) + '</details>' +
       '<details class="otherActions"><summary>Ещё</summary><div class="extras11 asks13">' +
-      ([0, 5].includes(j) ? ctl('Загадать другу ↓', 'friendcard13', 'mini') : '') +
-      (bonus ||
-        ctl(
-          j === 4
-            ? 'Другой маршрут'
-            : j === 5
-              ? 'Пересыпать еще раз'
-              : j === 0
-                ? 'Попробовать еще раз'
-                : 'Еще одна партия',
-          'replay',
-          'mini',
-        )) +
+      (j === 0 ? ctl('Загадать другу ↓', 'friendcard13', 'mini') : '') +
+      (bonus || ctl(j === 0 ? 'Попробовать еще раз' : 'Еще одна партия', 'replay', 'mini')) +
       (j === 6 ? ctl(has ? 'Смотреть фильм' : 'Смотреть премьеру', 'movie0', 'mini') : '') +
       '</div>' +
       foot +
@@ -14236,7 +14355,7 @@ function savePic(personal) {
 }
 function saveCanvas(cv, personal, which = current) {
   let a = document.createElement('a')
-  a.download = personal ? 'NSD-My-December.png' : 'Draft-' + (25 + which) + '.png'
+  a.download = personal ? 'NSD-My-December.png' : 'NSD-' + (25 + which) + '.png'
   a.href = cv.toDataURL('image/png')
   a.click()
 }
@@ -14264,31 +14383,6 @@ box.addEventListener('click', (e) => {
   }
   if (a === 'resetRank') return startRank14(true)
 
-  if (a.startsWith('dial') && performance.now() >= (g.block || 0)) return movePhone(n)
-  if (a === 'cordHelp') return cordHelp()
-  if (a === 'cordUndo' && g.path.length > 1) {
-    g.path.pop()
-    g.hint = -1
-    return phoneBoard()
-  }
-  if (a === 'cordReset') return startCords(true)
-  if (a === 'minusFruit' || a === 'plusFruit') {
-    g.change(g.amount + (a === 'minusFruit' ? -1 : 1))
-    storeGame13()
-    return
-  }
-  if (a === 'confirmFruit' && mode === 'game' && current === 5) {
-    if (!g.touched && !g.amount) {
-      if (!$('#zero13')) {
-        let q = $('.game6 .cue')
-        q.id = 'zero13'
-        q.textContent = 'Ваза пуста. Оставить декабрю 0%?'
-        t.textContent = 'Оставить 0% и сравнить'
-      } else return win()
-      return
-    }
-    return win()
-  }
   if (a === 'postcard13') return sendCard13()
   if (a === 'friendcard13') return friendCard13()
 
@@ -14310,22 +14404,11 @@ box.addEventListener('click', (e) => {
       shelfIndex = (state.runs[1].dish + 2) % 3
       return begin(true)
     }
-    if (current === 3 && state.runs?.[3]) {
-      nextTrain = state.runs[3].set
-      return begin(true)
-    }
     return openDay(current, true)
   }
   if (a === 'start' || a === 'again') return begin(a === 'again')
   if (a === 'goNow') return openDay(focusDay)
   if (a.startsWith('next')) return openDay(n)
-  if (a === 'railhelp') return railHelp()
-  if (a === 'trainReset') return trainStart()
-  if (a === 'unSeat' && g.moves.length) {
-    g.seats = g.moves.pop()
-    g.sel = g.tip = -1
-    return train()
-  }
 
   if (a === 'howhome') return helpHome()
   if (a === 'demoPost' && launch.preview) return postPreview13()
@@ -14359,9 +14442,6 @@ box.addEventListener('click', (e) => {
     return fridgeStart(true)
   }
 
-  if (a.startsWith('seat')) return seat(n)
-
-  if (a.startsWith('flip')) return flip(n)
   if (a.startsWith('freeze')) {
     game.filmPaused = !game.filmPaused
     return filmShow(n)
@@ -14370,7 +14450,6 @@ box.addEventListener('click', (e) => {
     if (!n) game.filmPaused = false
     return filmShow(n)
   }
-  if (a === 'peek') return peek()
   if (launch.preview && a === 'fresh')
     return display(
       '<h2>Сбросить демо?</h2><p>На этом устройстве удалятся карточки, истории и рекорды демо. Мандарин выберет новые тайники</p>' +
@@ -14382,7 +14461,7 @@ box.addEventListener('click', (e) => {
     state = { seen: {}, cats: [], guess: {}, rec: {}, played: {} }
     petN = 0
     friend.innerHTML = petArt()
-    nextTrain = shelfIndex = 0
+    shelfIndex = 0
     for (let k in suspended) delete suspended[k]
     chooseSpots(oldPath)
     remember()
@@ -14444,27 +14523,24 @@ const dock13 = $('#dock'),
     'Лена сдает выпуск',
     'У Зои на кухне',
     'Костя снимает огни',
-    'Успеть на поезд',
-    'Лена ищет звезду',
-    'Костя вернулся',
-    'Премьера во дворе',
+    'На Север за солнцем',
+    'Мороз и оттепель',
+    'Елка в этажах',
+    'Огни в окнах',
   ]
 const play13 = [
   'Восстановить рейтинг',
   'Открыть холодильник',
   'Зажечь огни',
-  'Рассадить пассажиров',
-  'Соединить города',
-  'Разложить мандарины',
-  'Собрать фильм',
+  'Узнать города', 'Настроить термометр', 'Измерить елку', 'Зажечь окна',
 ]
 const tease13 = [
   'Завтра на кухне у Зои спасаем оливье',
   'Завтра зажжем гирлянду с Костей',
-  'Завтра Зоя и Костя едут к родным',
+  'Завтра Зоя и Костя едут на Север',
   'На чемодане блестит лента. Звезда уехала?',
   'Звезда дома! Завтра Костя привезет мандарины',
-  'Завтра во дворе покажут фильм',
+  'Завтра зажжем сто окон',
   '',
 ]
 const clues13 = [
@@ -14492,35 +14568,19 @@ const posts13 = [
     'Костя снимает огни для фильма о соседях. Выбери три города и посмотри, как гирлянды превратятся в рейтинг закупок.',
     'Зажечь огни',
   ],
-  [
-    'Восемь пассажиров, два купе',
-    'Зоя и ее внук Костя едут к родным. У пассажиров пять просьб. Можно ли выполнить их все?',
-    'Рассадить пассажиров',
-  ],
-  [
-    'Звонок из Сочи',
-    'Лена ищет звезду и обзванивает родных. Соедини шесть городов без пересечений. Путь подскажут данные Билайна о росте голосовой активности.',
-    'Соединить города',
-  ],
-  [
-    'В одной вазе – целый год',
-    'Костя вернулся с мандаринами. Представь, что в вазе все мандарины, которые россияне съедят за год. Сколько оставишь декабрю?',
-    'Разложить мандарины',
-  ],
-  [
-    'Куда кот унес звезду?',
-    'Лена собрала все записи соседей. Осталось смонтировать фильм и посмотреть его во дворе. Можно присоединиться сегодня.',
-    'Собрать фильм',
-  ],
+  ['Где не встанет солнце?', 'Зоя и Костя едут на Север. Сопоставь три города с лентами светового дня.', 'Узнать города'],
+  ['Насколько разным бывает 31 декабря?', 'За окном термометр. Отметь московские рекорды тепла и холода.', 'Отметить температуру'],
+  ['Поместится ли елка во дворе?', 'Потяни звезду до нужной высоты. Сравним с елкой на Соборной площади.', 'Вырастить елку'],
+  ['В Москве еще 23:00', 'Сколько жителей России уже встретили Новый год? Зажги окна дома.', 'Зажечь окна'],
 ]
 const neighbors14 = [
   ['Лена', 'Мандарин прошелся по клавиатуре и перемешал весь рейтинг услуг!'],
   ['Зоя', 'Куда бы мне убрать оливье, пока кот не заметил?'],
   ['Костя', 'Для фильма нужны огни трех городов. Поможешь выбрать?'],
-  ['Зоя', 'Едем к родным. Внук просится на полку надо мной'],
-  ['Лена', 'Вдруг звезда уехала с Зоей? Надо обзвонить родных'],
-  ['Костя', 'Я дома! Привез мандарины на весь двор'],
-  ['Лена', 'Все соседи прислали записи. Поможешь собрать фильм?'],
+  ['Зоя', 'Везу Костю на Север. Если солнце не взойдет, будет темно весь день?'],
+  ['Лена', 'Бабушка говорит, что раньше в Москве 31 декабря было куда холоднее. Проверим?'],
+  ['Костя', 'Елку привезли, а звезду куда-то унесли. Мандарин, это твоя работа?'],
+  ['Лена', 'В Москве до полуночи час. А в нашей семье уже вовсю поздравляют друг друга!'],
 ]
 function scene14(n) {
   const [name] = neighbors14[n]
@@ -14599,16 +14659,7 @@ function postPreview13() {
   current = focusDay
   let j = focusDay,
     [h, b, a] = posts13[j],
-    art =
-      j === 0
-        ? storyArt(0, true)
-        : j === 3
-          ? storyArt(3)
-          : j === 5
-            ? '<div class="postBowl">' + fillBowls({ drawn: 0, flying: [], tip: 0 }) + '</div>'
-            : j === 6
-              ? lastFrame10()
-              : storyArt(j)
+    art = j === 6 ? lastFrame10() : storyArt(j, j === 0)
   display(
     '<div class="post13"><div class="postHead"><span>СЕМЬ ЭТАЖЕЙ<br>' +
       (j + 25) +
@@ -14636,7 +14687,7 @@ function storeGame13() {
   if (mode !== 'game' || completion13) return
   let p = (state.drafts ??= {})
   if (!unlocked(current)) {
-    p[current] = current === 5 ? { amount: game.amount, touched: game.touched } : game
+    p[current] = game
     remember()
   }
 }
@@ -14659,10 +14710,6 @@ function finish13(j) {
     'Лена отправила выпуск!',
     'Все поместилось!',
     'Гирлянда зажглась!',
-    'Все на местах. Поехали!',
-    'Лена дозвонилась до родных!',
-    '',
-    'Фильм собран!',
   ]
   const gamebox = box.querySelector('.game6')
   if (!paused && gamebox) {
@@ -14816,8 +14863,8 @@ function sendCard13() {
 function friendCard13() {
   let j = current,
     r = state.runs?.[j]
-  if (!r || ![0, 5].includes(j)) return
-  let art = j ? fillBowls({ drawn: r.q / 2, tip: 0, flying: [] }) : storyArt(0, true)
+  if (!r || j !== 0) return
+  const art = storyArt(0, true)
   let el = document.createElement('div')
   el.innerHTML = art
   let im = new Image(),
@@ -14837,20 +14884,13 @@ function friendCard13() {
     }
     say('НА САМОМ ДЕЛЕ', 93, 46, '#fff7e6', 38)
     say(25 + j + ' ДЕКАБРЯ', 93, 40, '#fff7e6', 744, 300)
-    let h = j ? 654 : 410
-    c.drawImage(im, 70, 180, 940, h)
-    if (j) {
-      say('На декабрь оставляю ' + r.q + '%', 941, 57)
-      say('А сколько мандаринов из годового', 1034, 46)
-      say('запаса переложишь ты?', 1093, 46)
-    } else {
-      say('На какую услугу в ноябре', 708, 56)
-      say('сильнее всего вырос спрос?', 779, 56)
-      say('Повар, оформление елки, уборка', 890, 47)
-      say('или упаковка подарков?', 951, 47)
-      say('Мой результат – ' + moves11(r.n), 1065, 49, '#9c3029')
-      say('Ноябрь 2026 года к ноябрю 2025-го', 1131, 34)
-    }
+    c.drawImage(im, 70, 180, 940, 410)
+    say('На какую услугу в ноябре', 708, 56)
+    say('сильнее всего вырос спрос?', 779, 56)
+    say('Повар, оформление елки, уборка', 890, 47)
+    say('или упаковка подарков?', 951, 47)
+    say('Мой результат – ' + moves11(r.n), 1065, 49, '#9c3029')
+    say('Ноябрь 2026 года к ноябрю 2025-го', 1131, 34)
     say('Игра дня   /   t.me/infact_russia', 1252, 46, '#a52c2a')
     let a = document.createElement('a')
     a.href = cv.toDataURL()
@@ -14859,7 +14899,7 @@ function friendCard13() {
   }
   let e = el.querySelector('svg')
   e.setAttribute('width', '940')
-  e.setAttribute('height', j ? '654' : '410')
+  e.setAttribute('height', '410')
   im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(e.outerHTML)
 }
 box.addEventListener('keydown', (e) => {

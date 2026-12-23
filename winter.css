@@ -1,0 +1,5 @@
+#box .winterCredits details[open] {flex-basis:100%}
+#box .winterCredits details a {display:block;text-align:left;color:#205451;padding:6px 0;font-size:14px;text-decoration:underline;text-underline-offset:2px}
+#box .winterCredits {gap:0 12px}
+#box .winterCredits summary {text-align:left}
+

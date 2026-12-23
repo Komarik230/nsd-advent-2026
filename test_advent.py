@@ -4,7 +4,6 @@ python -X utf8 test_advent.py http://localhost:8000/
 Pass an explicit width/height to exercise a small screen.
 """
 import argparse
-from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 import re
@@ -74,7 +73,7 @@ def play(page, args):
         print("Opened", n, flush=True)
 
     def forecast(n):
-        prediction = {25: "5.4", 28: "7.3", 29: "2", 31: "10.3"}[n]
+        prediction = {25: "5.4"}[n]
         slider = page.locator("#box input#forecastRange")
         slider.wait_for(state="visible")
         slider.fill(prediction)
@@ -234,47 +233,62 @@ def play(page, args):
     assert page.locator(".new-deco").count() == 1
 
     day(28)
-    for _ in range(8):
-        if not page.locator("#box .seats").count():
-            break
-        tap("railhelp")
-        page.locator("#box .seats button.suggest").tap()
-        if not page.locator("#box .seats").count() or page.evaluate("() => !!game.complete"):
-            break
-    forecast(28)
+    # Identify the shuffled rows from the plotted daylight, independently of game.order.
+    bands = page.locator("#box .sunRow .sunBand")
+    daylight = bands.evaluate_all("""rows => rows.map(row => {
+        const segment = row.querySelector('.sunDay')
+        return segment ? Math.round(parseFloat(segment.style.width) * 14.4) : 0
+    })""")
+    assert sorted(daylight) == [0, 240, 423], daylight
+    cities = {0: "Мурманск", 240: "Архангельск", 423: "Москва"}
+    confirm = page.locator("#box .sunCheck")
+    assert confirm.is_disabled()
+    for row, minutes in enumerate(daylight):
+        page.locator(f'#box .sunChoice[data-row="{row}"]').filter(has_text=cities[minutes]).tap()
+    assert confirm.is_enabled()
+    # Moving an already selected city swaps both answers. Reverse it before submission.
+    for target in (daylight[1], daylight[0]):
+        page.locator('#box .sunChoice[data-row="0"]').filter(has_text=cities[target]).tap()
+        assert page.locator('#box .sunChoice[aria-pressed="true"]').count() == 3
+    confirm.tap()
     done(28)
+    assert page.evaluate("state.runs[3].accuracy") == 100
 
     day(29)
-    calls = page.evaluate("() => solve14(game.order, game.path)")
-    assert len(calls) == 6 and calls[0] == 2, calls
-    for k in calls[1:]:
-        tap(f"dial{k}")
-    forecast(29)
+    for selector, target in (("#frostHigh", 5), ("#frostLow", -38)):
+        slider = page.locator(selector)
+        delta = target - int(slider.get_attribute("aria-valuenow"))
+        for _ in range(abs(delta)):
+            slider.press("ArrowUp" if delta > 0 else "ArrowDown")
+        assert slider.get_attribute("aria-valuenow") == str(target)
+    page.locator("#frostCheck").tap()
     done(29)
+    assert page.evaluate("state.runs[4].accuracy") == 100
 
     day(30)
     # Save the draft, reopen the same deep link and finish without resetting.
-    tap("plusFruit")
+    page.locator("#treeMore").tap()
+    hill = page.locator("#treeHill")
+    assert hill.get_attribute("aria-valuenow") == "19"
     page.reload(wait_until="domcontentloaded")
-    page.wait_for_selector("#pour10")
-    assert page.locator("#pour10").input_value() == "1"
-    page.locator("#pour10").fill("18")
-    assert page.locator("#pct11").inner_text() == "36%"
-    tap("confirmFruit")
+    page.wait_for_selector("#treeHill")
+    assert hill.get_attribute("aria-valuenow") == "19", "Tree height was not restored"
+    hill.press("End")
+    assert hill.get_attribute("aria-valuenow") == "40"
+    for _ in range(13):
+        hill.press("ArrowDown")
+    assert hill.get_attribute("aria-valuenow") == "27"
+    page.locator("#treeConfirm").tap()
     done(30)
+    assert page.evaluate("state.runs[5].accuracy") == 100
 
     day(31)
-    # Use the visible peek feature and read the actual card labels.
-    tap("peek")
-    pairs = defaultdict(list)
-    for b in page.locator(".memory button").all():
-        pairs[b.get_attribute("aria-label")].append(b.get_attribute("data-cmd"))
-    assert len(pairs) == 6 and all(len(pair) == 2 for pair in pairs.values()), pairs
-    for a, b in pairs.values():
-        tap(a)
-        tap(b)
-    forecast(31)
+    page.locator('#midnightGrid [data-window="37"]').tap()
+    assert page.locator("#midnightGrid").get_attribute("aria-valuenow") == "37"
+    assert page.locator("#midnightGrid .is-lit").count() == 37
+    page.locator("#midnightConfirm").tap()
     done(31)
+    assert page.evaluate("state.runs[6].accuracy") == 100
     # The first visit to the roof must not require the movie or a manual click on a star.
     page.locator('#box [data-act="close"]').filter(has_text="К дому").tap()
     check_fireworks()

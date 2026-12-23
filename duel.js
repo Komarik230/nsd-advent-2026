@@ -23,8 +23,7 @@ const {duelIntro, duelCompare, duelActions} = (() => {
     const filled = Math.floor(score / 10)
     const strip = '🟩'.repeat(filled) + '⬜'.repeat(10 - filled)
     const question = score === 100 ? 'Сможешь повторить?' : 'Попадешь точнее?'
-    const draft = j >= 3 ? ' · эскиз' : ''
-    const text = `${eyeHooks[j].join(' ')}\nНовый год на глаз · ${25 + j} декабря${draft}\n${strip}\nУ меня ${score} из 100. ${question}`
+    const text = `${eyeHooks[j].join(' ')}\nНовый год на глаз · ${25 + j} декабря\n${strip}\nУ меня ${score} из 100. ${question}`
     return {text, url: url.href}
   }
 
