@@ -185,6 +185,11 @@ def play(page, args):
     price()
     solutions = page.evaluate("() => coldPath(game.s)")
     assert solutions
+    tap(f"pick{solutions[0][0]}")
+    page.locator("#shelf .stepHere").first.tap()
+    assert page.evaluate("game.moves.length") == 1
+    tap("unSlide")
+    assert page.evaluate("game.moves.length") == 0
     for i, d in solutions:
         tap(f"pick{i}")
         tap(f"dir{d}")
@@ -246,12 +251,13 @@ def play(page, args):
     confirm = page.locator("#box .sunCheck")
     assert confirm.is_disabled()
     for row, minutes in enumerate(daylight):
-        page.locator(f'#box .sunChoice[data-row="{row}"]').filter(has_text=cities[minutes]).tap()
+        page.locator('#box .sunChoice').filter(has_text=cities[minutes]).tap()
+        page.locator(f'#box .sunRow[data-row="{row}"]').tap()
     assert confirm.is_enabled()
-    # Moving an already selected city swaps both answers. Reverse it before submission.
-    for target in (daylight[1], daylight[0]):
-        page.locator('#box .sunChoice[data-row="0"]').filter(has_text=cities[target]).tap()
-        assert page.locator('#box .sunChoice[aria-pressed="true"]').count() == 3
+    for _ in range(2):
+        page.locator('#box .sunRow[data-row="0"]').tap()
+        page.locator('#box .sunRow[data-row="1"]').tap()
+        assert page.locator('#box .sunRow[data-filled="true"]').count() == 3
     confirm.tap()
     done(28)
     assert page.evaluate("state.runs[3].accuracy") == 100
@@ -272,6 +278,11 @@ def play(page, args):
     page.locator("#treeMore").tap()
     hill = page.locator("#treeHill")
     assert hill.get_attribute("aria-valuenow") == "19"
+    for w, h in ((args.height, args.width), (args.width, args.height)):
+        page.set_viewport_size(dict(width=w, height=h))
+        page.wait_for_function("w => innerWidth === w", arg=w)
+        assert hill.get_attribute("aria-valuenow") == "19"
+        check_layout(f"30-rotated-{w}")
     page.reload(wait_until="domcontentloaded")
     page.wait_for_selector("#treeHill")
     assert hill.get_attribute("aria-valuenow") == "19", "Tree height was not restored"

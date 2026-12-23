@@ -1,32 +1,34 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#052d30">
 <title>Новый год на глаз · На самом деле</title>
-<meta name="description" content="Сколько стоит стол на четверых и какие города объявили самые крупные закупки украшений? Семь окон с играми, реальными данными и котом Мандарином.">
+<meta name="description" content="Во сколько обойдется праздничный стол? Где зимой не встает солнце? Загляни в дом и проверь свои догадки.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:title" content="Новый год на глаз · На самом деле">
-<meta property="og:description" content="Угадаешь, как страна готовится к празднику? Проверь чутье в семи играх и брось вызов другу.">
-<meta property="og:image" content="https://komarik230.github.io/nsd-advent-2026/share.png">
+<meta property="og:description" content="Во сколько обойдется праздничный стол? Загляни в одно из окон и сравни свой ответ с друзьями.">
+<meta property="og:image" content="https://komarik230.github.io/nsd-advent-2026/share.png?v=paper2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Новый год на глаз. Семь окон, семь игр с данными. Мандарин у нарядной елки.">
+<meta property="og:image:alt" content="Новый год на глаз. Кот Мандарин со звездой у нарядной елки.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="rs-news.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="main.css?v=show1">
-<link rel="stylesheet" href="ranking.css?v=show1">
-<link rel="stylesheet" href="cities.css?v=show1">
-<link rel="stylesheet" href="nsd.css?v=show1">
-<link rel="stylesheet" href="paper.css?v=show1">
-<link rel="stylesheet" href="duel.css?v=show1">
-<link rel="stylesheet" href="story.css?v=show1">
-<link rel="stylesheet" href="sun.css?v=show1">
-<link rel="stylesheet" href="frost.css?v=show1">
-<link rel="stylesheet" href="tree.css?v=show1">
-<link rel="stylesheet" href="midnight.css?v=show1">
-<link rel="stylesheet" href="winter.css?v=show1">
-<link rel="stylesheet" href="persona.css?v=show1">
-<link rel="stylesheet" href="theatre.css?v=show1">
+<link rel="stylesheet" href="main.css?v=paper2">
+<link rel="stylesheet" href="ranking.css?v=paper2">
+<link rel="stylesheet" href="cities.css?v=paper2">
+<link rel="stylesheet" href="nsd.css?v=paper2">
+<link rel="stylesheet" href="paper.css?v=paper2">
+<link rel="stylesheet" href="duel.css?v=paper2">
+<link rel="stylesheet" href="story.css?v=paper2">
+<link rel="stylesheet" href="sun.css?v=paper2">
+<link rel="stylesheet" href="frost.css?v=paper2">
+<link rel="stylesheet" href="tree.css?v=paper2">
+<link rel="stylesheet" href="midnight.css?v=paper2">
+<link rel="stylesheet" href="winter.css?v=paper2">
+<link rel="stylesheet" href="persona.css?v=paper2">
+<link rel="stylesheet" href="theatre.css?v=paper2">
+<link rel="stylesheet" href="edition.css?v=paper2">
+<link rel="stylesheet" href="mobile.css?v=paper2">
 <script src="https://telegram.org/js/telegram-web-app.js?65" defer></script>
 </head>
 <body>
@@ -51,7 +53,7 @@
 <div id="menuShade" hidden></div>
 <footer id="houseMenu" aria-label="Меню адвента" hidden>
   <h1>Новый год на глаз</h1>
-  <p id="premise">Насколько хорошо ты представляешь, как Россия встречает Новый год?</p>
+  <p id="premise">Как в России готовятся к празднику? В каждом окне своя игра.</p>
   <span id="date">Новогодний адвент</span>
   <nav id="nav" aria-label="Окна декабря"></nav>
   <div id="tools">
@@ -66,40 +68,46 @@
 </footer>
 <main>
 <div id="city" aria-hidden="true"><div id="skyLayer"></div><div id="distantLayer"></div><div id="streetLayer"></div></div><canvas id="burst"></canvas>
-<div id="scape" tabindex="0" aria-label="Семь этажей. Листай дом, чтобы увидеть крышу и подъезд">
+<div id="scape" tabindex="0" aria-label="Листай дом, чтобы увидеть крышу и подъезд">
 <div id="building"><div id="top"></div><div id="house"></div><div class="entry" id="entry"></div><div id="vista"></div></div><div id="railway" aria-hidden="true"></div></div>
 <canvas id="snow"></canvas><svg id="paper" xmlns="http://www.w3.org/2000/svg"><filter id="pnoise"><feTurbulence type="fractalNoise" baseFrequency=".82" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#pnoise)"/></svg>
+<div id="snowbank" aria-hidden="true">
+<svg viewBox="0 0 450 28" width="100%" height="28" preserveAspectRatio="none">
+<path fill="#aec6d6" d="M0 5L25 3 82 10 119 11 204 17 268 10 324 11 396 5 450 7V28H0Z"/>
+<path fill="#f3f5ea" d="M0 7L49 8 100 15 133 15 219 10 271 11 293 13 325 14 375 11 417 5 450 3V28H0Z"/>
+<path fill="#d0dfe5" d="M0 7L49 8 100 15 133 15 77 17 0 10ZM450 3L417 5 375 11 325 14 392 12 450 6Z"/>
+</svg></div>
 <div id="dock" hidden></div>
 <button id="friend" type="button" aria-label="Погладить Мандарина" hidden></button><button class="utility" id="premiere" hidden></button><div id="huntText" aria-live="polite" hidden></div><button id="finale" class="utility" hidden>Салют на крыше ↑</button><button class="utility" id="go"></button><output id="toast" hidden aria-live="polite"></output>
 <div id="modal" hidden><section role="dialog" aria-modal="true" aria-label="Новогодний адвент" id="box"></section></div>
 </main>
 <section id="soon" hidden>
-<img src="cover.webp" alt="На самом деле это адвент. Семь окон с 25 по 31 декабря">
+<img src="cover.webp" alt="На самом деле это адвент. С 25 по 31 декабря">
 <div>
  <p class="preDate">25–31 декабря 2026</p><button id="sneak" type="button" aria-label="Погладить Мандарина"></button>
  <h1>Куда кот унес звезду?</h1>
- <p>Лена снимает фильм о соседях, а кот Мандарин стащил звезду с елки. Заглядывай в окна, помогай жильцам и собирай инфографику. В новогоднюю ночь встретимся на крыше!</p>
+ <p>Лена снимает фильм о соседях. Только что на елке была звезда, а теперь в кадре один кошачий хвост. Куда Мандарин ее утащил?</p>
  <b id="soonDate" role="status">Первое окно откроется 25 декабря</b>
  <a href="https://t.me/infact_russia" target="_blank" rel="noopener noreferrer">В канал «На самом деле» ↗</a>
 </div>
 </section>
 <noscript>Для игры включи JavaScript.</noscript>
-<script defer src="calendar.js?v=show1"></script>
-<script defer src="ranking.js?v=show1"></script>
-<script defer src="cities.js?v=show1"></script>
-<script defer src="december.js?v=show1"></script>
-<script defer src="porch.js?v=show1"></script>
-<script defer src="qrcode.js?v=show1"></script>
-<script defer src="poster.js?v=show1"></script>
-<script defer src="duel.js?v=show1"></script>
-<script defer src="audience.js?v=show1"></script>
-<script defer src="sun.js?v=show1"></script>
-<script defer src="frost.js?v=show1"></script>
-<script defer src="tree.js?v=show1"></script>
-<script defer src="midnight.js?v=show1"></script>
-<script defer src="winter.js?v=show1"></script>
-<script defer src="story.js?v=show1"></script>
-<script defer src="theatre.js?v=show1"></script>
-<script defer src="persona.js?v=show1"></script>
-<script defer src="app.js?v=show1"></script>
+<script defer src="calendar.js?v=paper2"></script>
+<script defer src="ranking.js?v=paper2"></script>
+<script defer src="cities.js?v=paper2"></script>
+<script defer src="december.js?v=paper2"></script>
+<script defer src="porch.js?v=paper2"></script>
+<script defer src="qrcode.js?v=paper2"></script>
+<script defer src="poster.js?v=paper2"></script>
+<script defer src="duel.js?v=paper2"></script>
+<script defer src="audience.js?v=paper2"></script>
+<script defer src="sun.js?v=paper2"></script>
+<script defer src="frost.js?v=paper2"></script>
+<script defer src="tree.js?v=paper2"></script>
+<script defer src="midnight.js?v=paper2"></script>
+<script defer src="winter.js?v=paper2"></script>
+<script defer src="story.js?v=paper2"></script>
+<script defer src="theatre.js?v=paper2"></script>
+<script defer src="persona.js?v=paper2"></script>
+<script defer src="app.js?v=paper2"></script>
 </body></html>

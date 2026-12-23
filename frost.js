@@ -7,12 +7,22 @@ const frostGame = (() => {
   const years = {high: 1925, low: 1978}
   const keys = ['high', 'low']
   const temp = n => (n > 0 ? '+' : n < 0 ? '−' : '') + String(Math.abs(n)).replace('.', ',') + '°'
+  const celsius = n => temp(n).replace('°', ' °C')
   const position = n => (n + 50) * 100 / 70 + '%'
-  const flake = `<svg aria-hidden="true" class="frost-flake" viewBox="-42 -42 84 84">
-    ${Array.from({length:6}, (_, i) => `<g transform="rotate(${i * 60})">
-      <path d="M0 -41L3 -32L2 -23L11 -29L10 -23L3 -16L3 -10L13 -15L11 -10L0 0L-11 -10L-13 -15L-3 -10L-3 -16L-10 -23L-11 -29L-2 -23L-3 -32Z" fill="#9adbd0"/>
-      <path d="M0 -41L3 -32L2 -23L11 -29L10 -23L3 -16L3 -10L13 -15L11 -10L0 0Z" fill="#fff5da"/>
-    </g>`).join('')}</svg>`
+  // Cut paper skyline sits below the lowest reading, clear of the tick marks.
+  const street = `<svg aria-hidden="true" class="frost-street" viewBox="0 0 360 65" preserveAspectRatio="none">
+    <path d="M0 25H16V15H32V30H55V20H62V13H66V20H97V21H114V31H131V21H141V9H152V18H172V27H182V14H207V20H241V31H261V23H288V16H299V5H306V12H320V22H339V11H360V65H0Z" fill="#326071"/>
+    <path d="M0 31H24V27H45V37H84V30H110V44H149V30H165V22H169V30H210V27H215V17H218V27H233V36H268V29H290V24H310V43H328V25H360V65H0Z" fill="#1e4554"/>
+    ${[[-10,28,63],[43,38,51],[104,42,49],[144,26,52],[202,38,38],[233,34,55],[276,42,47],[310,24,61]].map(([x,y,w],i)=>`
+      <g transform="translate(${x} ${y})">
+        <path d="M0 0H${w}V45H0Z" fill="${i%3===0?'#874040':'#103540'}"/>
+        <path d="M0 0L6 -8H${w-9}L${w} 0Z" fill="#102b37"/>
+        <path d="M0 -1L6 -9H${w-9}L${w-5} -5L${w-9} -6H7Z" fill="#cadae0"/>
+        ${Array.from({length:Math.floor(w/11)},(_,j)=>`<path d="M${5+11*j} 5h5v9h-5Z" fill="${(j+i)%3?'#ffc475':'#487080'}"/>`).join('')}
+      </g>`).join('')}
+    <path d="M0 58Q69 52 113 59Q220 66 302 51Q334 50 360 54V65H0Z" fill="#bedbd9"/>
+    <path d="M0 60Q140 67 219 61Q310 56 360 57V65H0Z" fill="#fff7e6"/>
+  </svg>`
 
   const ticks = Array.from({length:15}, (_, i) => {
       const n = -50 + i * 5
@@ -43,14 +53,14 @@ const frostGame = (() => {
       <div class="frost-choice frost-${k}">
         <span>${years[k]} год</span>
         <b>${labels[k]}</b>
-        <output>${temp(g[k])}</output>
+        <output>${celsius(g[k])}</output>
         <div>${[-1, 1].map(delta => `<button type="button" aria-label="${labels[k]}, ${delta < 0 ? 'уменьшить' : 'увеличить'} на градус" data-frost-step="${k}:${delta}">${delta < 0 ? '−' : '+'}</button>`).join('')}</div>
       </div>`).join('')
     panel(`<section class="frost-game">
-      <div class="frost-ask">Какими были рекорды тепла и холода 31 декабря в Москве?</div>
-      <div class="frost-instruction">Передвинь обе отметки или нажимай на&nbsp;−&nbsp;и&nbsp;+. Округляй до целых градусов.</div>
+      <div class="frost-ask">Угадай рекорды тепла и холода в Москве 31&nbsp;декабря.</div>
+      <div class="frost-instruction">Передвинь обе отметки с точностью до градуса.</div>
       <div class="frost-stage">
-        ${flake}${crystals}
+        ${street}${crystals}
         ${thermometer(keys.map(k => `<div class="frost-handle frost-${k}" id="${k==='high'?'frostHigh':'frostLow'}" role="slider" tabindex="0" aria-label="${labels[k]} 31 декабря ${years[k]} года" aria-orientation="vertical"></div>`).join(''))}
         <div class="frost-controls">${controls}</div>
       </div>
@@ -70,9 +80,9 @@ const frostGame = (() => {
         el.setAttribute('aria-valuemin', min)
         el.setAttribute('aria-valuemax', max)
         el.setAttribute('aria-valuenow', g[k])
-        el.setAttribute('aria-valuetext', temp(g[k]) + 'C')
+        el.setAttribute('aria-valuetext', celsius(g[k]))
         el.style.bottom = position(g[k])
-        root.querySelector('.frost-' + k + ' output').textContent = temp(g[k])
+        root.querySelector('.frost-' + k + ' output').textContent = celsius(g[k])
         gauge.style.setProperty('--' + k, position(g[k]))
       }
       buttons.forEach(b => {
@@ -148,21 +158,21 @@ const frostGame = (() => {
       <div class="frost-shadow frost-${k}" style="bottom:${position(r[k])}"></div>`).join('')
     const style = keys.map(k => `--${k}:${position(actual[k])};--from-${k}:${position(r[k])}`).join(';')
     return `<div class="frost-stage frost-results" style="${style};--rimIce:${ice(actual.low)}">
-      ${crystals}${thermometer(readings)}
+      ${street}${crystals}${thermometer(readings)}
       <div class="frost-controls">${keys.map(k => `<div class="frost-choice frost-${k}">
         <span>${years[k]} год</span><b>${labels[k]}</b>
-        <strong>${temp(actual[k])}C</strong>
-        <span class="frost-guess">Твоя отметка<br>${temp(r[k])}C</span>
+        <strong>${celsius(actual[k])}</strong>
+        <span class="frost-guess">Твой ответ<br>${celsius(r[k])}</span>
       </div>`).join('')}</div>
     </div>`
   }
 
   return {
-    title:'Градус праздника',
+    title:'Мороз и оттепель',
     create:() => ({high:0,low:-20}), render, result, chart,
-    headline:'Между рекордами тепла и холода — 43 °C',
-    explanation:'31 декабря 1925 года в Москве была оттепель. А 53 года спустя в тот же день температура опустилась почти до −38 °C. Оба рекорда — за время наблюдений с 1879 года.',
-    scoring:'Сравниваем с округленными рекордами +5 и −38 °C. За каждый градус ошибки на любой отметке вычитаем 1 балл из 100. Минимум — 0.',
+    headline:'Разница между рекордами в Москве — 43 °C',
+    explanation:'За все годы наблюдений с 1879-го самое теплое 31 декабря в Москве выдалось в 1925 году. Ровно 53 года спустя ударил мороз почти в 38 градусов.',
+    scoring:'Округляем рекорды до +5 и −38 °C. За каждый градус ошибки снимаем балл из 100. Ниже нуля счет не опустится.',
     sources:[['Центральное УГМС','https://cugms.ru/istoricheskaya-spravka-o-pogode-v-moskve-na-novyj-god/']],
     card:['43 °C','Разница между рекордами тепла и холода 31 декабря в Москве',
       '31 декабря 1925 года воздух прогрелся до +5,1 °C',

@@ -62,8 +62,8 @@ const midnightGame = (() => {
   function render(g) {
     g.guess = normalize(g.guess)
     panel(`<div class="midnight-game">
-      <div class="midnight-question">В Москве 23:00 31 декабря. У какой доли жителей России уже наступил Новый год?</div>
-      <div class="midnight-guide">Коснись окна или проведи пальцем по дому. Одно окно — 1%.</div>
+      <div class="midnight-question">В Москве 31 декабря, 23:00. Какой процент жителей России уже встретил Новый год?</div>
+      <div class="midnight-guide">Зажги окна касанием или проведи пальцем по дому. Одно окно — 1% жителей.</div>
       <div class="midnight-stage">
         <div class="midnight-building">
           ${roof}
@@ -152,22 +152,22 @@ const midnightGame = (() => {
           <small>Полночь в 9 из 11 зон</small>
         </div>
       </div>
-      <div class="midnight-legend">Время в Москве и доля жителей, у которых уже наступил Новый год</div>
+      <div class="midnight-legend">Доля жителей, уже встретивших Новый год</div><div class="midnight-axis"><span>Время по Москве</span><span>Твой ответ</span></div>
       ${timeline.map(({time,share}, i) =>
         `<div class="midnight-row ${i === 8 ? 'chosen-time' : ''}" data-share="${share}" style="--delay:${i*125+290}ms">
           <span>${time}</span>
           <div aria-hidden="true"><i style="width:${share}%"></i>${i===8 ? `<em style="left:${guess}%"></em>` : ''}</div>
           <b>${pct(share)}</b>
         </div>`).join('')}
-      <div class="midnight-leap">В полночь прибавляется сразу 91,1 млн человек. Столько жителей в московской часовой зоне.</div>
+      <div class="midnight-leap">В полночь по Москве Новый год встретят еще 91,1 млн человек.</div>
     </div>`
   }
 
   return {
     title: 'Огни в окнах',
     create: () => ({guess: 0}), render, result, chart, sources, methodology, timeline,
-    headline: 'В Москве еще 23:00, а у 37% жителей России уже Новый год',
-    explanation: 'В девяти часовых зонах уже наступило 1 января. Последней встретит Новый год Калининградская область — в 01:00 по Москве.',
+    headline: 'В Москве еще 23:00, а у 37% жителей России уже январь',
+    explanation: 'Последней Новый год встретит Калининградская область. В Москве к тому времени будет час ночи.',
     scoring: 'За 37 окон — 100 баллов. Ошибку в окнах делим на 37, вычитаем из единицы и умножаем на 100. Результат округляем, минимум — 0 баллов.',
     card: ['≈ 37%', 'жителей России встретят Новый год до полуночи по Москве',
       'В 23:00 по Москве 1 января уже наступит в девяти часовых зонах.',

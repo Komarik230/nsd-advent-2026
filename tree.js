@@ -6,9 +6,9 @@ const treeGame = (() => {
   const treeScale = h => [Math.min(1.13, .33 + h/40), h/36]
   const scene = (estimate = null) => {
     const reveal = estimate !== null
-    const windows = times(8, floor => {
-      const y = 139 + 21 * floor
-      return rec(20,y-2,91,2,'#682832') + rec(20,y,91,1,'#da8566') +
+    const windows = times(9, floor => {
+      const y = 118 + 21 * floor
+      return rec(20,y+19,91,2,'#682832') + rec(20,y,91,1,'#da8566') +
         times(4, i => {
           const x = 25 + i * 22, lit = (floor * 37 + i * 7) % 13 < 7
           return rec(x-1,y+3,14,15,'#632332',1) + rec(x,y+4,12,12,lit?'#ffc458':'#173141') +
@@ -30,15 +30,16 @@ const treeGame = (() => {
         })
       branches += pos(0,y,layer)
     }
-    const marks = times(7, n => {
-      const y = 307 - n*42
+    const marks = [0,6,12,18,24,30,36,40].map(n => {
+      const y = 307 - n*7
       return ln('M81 '+y+'h7','#ffe9b8',1) +
-        '<text x="92" y="'+(y+(n?4:-3))+'" fill="#ffefca" font-size="12" font-weight="570">'+n*6+'</text>'
-    })
+        '<text x="92" y="'+(y+(n?4:-3))+'" class="treeTick" fill="#ffefca" font-size="14" font-weight="570">'+n+'</text>'
+    }).join('')
     const tree = rec(-7,208,14,44,'#985342') + branches
-    const tower = rec(19,139,94,168,'#92313c') + rec(14,139,6,168,'#632233') + windows +
-      rec(31,124,14,15,'#99333c') + rec(29,122,18,4,'#ffeaca') +
-      rec(12,134,102,5,'#152c37') + path('M11 136Q26 126 46 131Q63 127 88 131Q107 128 115 136Z','#fff2dd')
+    // Nine bands of 21 units, including the snow on the parapet. The same
+    // 307-unit baseline and 7 units per metre are used for both trees.
+    const tower = rec(19,118,94,189,'#92313c') + rec(14,118,6,189,'#632233') + windows +
+      path('M11 121Q28 117 45 119Q66 117 89 119Q97 118 115 119V122H11Z','#fff2dd')
     const compare = (h, x, ghost) => {
       const [w,s] = treeScale(h)
       const [startW,startS] = treeScale(estimate)
@@ -54,21 +55,27 @@ const treeGame = (() => {
       '<g id="treeMarker">' + ln('M-80 0H-15M15 0H78','#ffe8a6',1.2) +
       dot(0,0,15,'#975123') + dot(0,0,13.7,'#ffdea4') + star(0,0,11,'#aa2930') +
       path('M-5 -19L0 -25L5 -19ZM-5 19L0 25L5 19Z','#ffe4aa') + '</g>'
-    return svg(320,335,
-      rec(0,0,320,335,'#0b353c') +
-      times(42,k => dot(k*87%317,k*61%262, .6 + (k%4)*.26,'#d7e3dd99')) +
-      dot(279,37,18,'#f9d992') + dot(287,31,16,'#0b353c') +
-      path('M0 245L28 227L78 246L144 214L173 226L192 203L267 221L320 194V335H0Z','#1b4952') +
-      '<g transform="scale(.67 1)">'+tower+'</g>' +
-      path('M0 310Q69 306 123 310Q230 305 320 308V335H0Z','#ccdee2') +
-      ln('M81 307H308','#ffe9b8',1) + marks + pair +
-      path('M0 321Q93 306 153 319T320 316V335H0Z','#fff3e0') +
-      (reveal ? [[159,'Твоя оценка','#7e3227'],[259,'В Кремле','#094c48']].map(([x,t,c]) =>
-        '<text x="'+x+'" y="329" fill="'+c+'" font-size="13" font-weight="750" text-anchor="middle">'+t+'</text>').join('') : ''))
+    const farHouses = times(20,i => {
+      const x = i * 36 + 2, y = 247 + Math.sin(i*37)*20
+      return rec(x,y,33,90,'#1c4d56') + path('M'+x+' '+y+'l14 -11 19 11Z','#224e55') +
+        times(4,level=>times(3,k=>rec(x+k*10+4,y+level*13+2,5,7,(i*6+level*k)%7?'#153b47':'#af8e60')))
+    })
+    const roof = reveal ? path('M79 118H303','none','#b8e4d3',1,'stroke-dasharray="3,4"') : ''
+    return svg(720,335,
+      rec(0,0,720,335,'#10333f') +
+      times(104,k => dot((k*137+k*k)%717,(k*61+3*k*k)%217,.5+(k%4)*.28,'#d7e3dd99')) +
+      dot(477,46,16,'#f9d992') + dot(484,39,14,'#10333f') +
+      farHouses +
+      path('M0 308Q80 311 175 308Q262 306 323 310Q430 305 520 308L720 305V335H0Z','#ccdee2') +
+      pos(200,0,group(tower,'transform="scale(.67 1)"') + ln('M81 307H308','#ffe9b8',1) + marks + roof + pair) +
+      path('M0 319Q60 306 200 321Q293 306 353 319T520 316L720 312V335H0Z','#fff3e0') +
+      (reveal ? [[359,'Твоя оценка','#7e3227'],[459,'В Кремле','#094c48']].map(([x,t,c]) =>
+        '<text x="'+x+'" y="329" fill="'+c+'" font-size="13" font-weight="680" text-anchor="middle">'+t+'</text>').join('') : ''),
+      'xMidYMid slice')
   }
   function render(g) {
-    panel('<p class="treeLead">Какой высоты главная елка в Кремле в декабре 2026 года?</p>' +
-      '<p class="treeHint">Потяни звезду. Для масштаба один этаж дома равен 3 метрам.</p>' +
+    panel('<p class="treeLead">Какой высоты елка в Кремле?</p>' +
+      '<p class="treeHint">Потяни звезду вверх или вниз. Один этаж дома — три метра.</p>' +
       '<div class="treeBoard"><div id="treeHill" role="slider" tabindex="0" aria-label="Высота елки в метрах" ' +
       'aria-valuemin="3" aria-valuemax="40" aria-orientation="vertical">' + scene() + '</div>' +
       '<div class="treeControl"><button id="treeLess" aria-label="Ниже на метр">−</button>' +
@@ -80,7 +87,7 @@ const treeGame = (() => {
       const y = 307 - g.meters * 7
       $('#treeShape').setAttribute('transform','translate(215 '+y+') scale('+treeScale(g.meters).join(' ')+')')
       $('#treeMarker').setAttribute('transform','translate(215 '+y+')')
-      $('#treeMeters').value = g.meters + ' м'
+      $('#treeMeters').value = g.meters + ' м'
       hill.setAttribute('aria-valuenow',g.meters)
       hill.setAttribute('aria-valuetext',g.meters+' м')
       $('#treeLess').disabled = g.meters <= 3
@@ -114,7 +121,7 @@ const treeGame = (() => {
     result(g) {
       const delta = Math.abs(g.meters-height)
       return {meters:g.meters, accuracy:Math.max(0,100-4*delta),
-        metric:'Твоя высота — '+g.meters+' м', line:'Ель из-под Клина высотой 27 м. Дереву 95 лет.'}
+        metric:'Твоя оценка — '+g.meters+' м', line:'Ель из-под Клина высотой 27 м. Дереву 95 лет.'}
     },
     chart(r) {
       const delta = Math.abs(r.meters-height)
@@ -123,8 +130,8 @@ const treeGame = (() => {
         (delta ? 'Твоя елка на '+delta+' м '+(r.meters>height?'выше':'ниже') : 'Метр в метр!')+'</div>'
     },
     headline:'Елка высотой с девятиэтажку',
-    explanation:'На Соборную площадь Кремля привезли 95‑летнюю ель из-под Клина. Ее высота — 27 м. Получается девять этажей, если считать по три метра на этаж.',
-    scoring:'За каждый метр разницы вычитаем 4 балла из 100. Минимум — 0.',
+    explanation:'Ель для Соборной площади Кремля срубили под Клином. За 95 лет она выросла до 27 метров.',
+    scoring:'За каждый метр ошибки снимаем четыре балла из 100. Минимум — ноль.',
     sources:[['Управление делами Президента РФ','https://udprf.ru/content/glavnuyu-novogodnyuyu-yolku-strany-spilili-v-gorodskom-okruge-klin']],
     card:['27 м','высота главной новогодней ели России в декабре 2026 года',
       'Это девять этажей по три метра. Возраст дерева — 95 лет.',

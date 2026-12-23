@@ -1,160 +1,133 @@
 #box .sunTask {
-  margin: 0 0 12px;
-  font-size: 15px;
-  line-height: 1.24;
-  color: #28494a;
+  margin:0 0 12px;font-size:16px;line-height:1.26;color:#28494a;text-align:left;
 }
 .sunBoard {
-  position:relative;
-  --night: #47656f;
-  --twilight: #9cddc7;
-  --day: #ffcd79;
-  --paper: #fff7e2;
-  background: #093639;
-  color: var(--paper);
-  overflow: hidden;
-  border-radius: 6px;
-  padding: 0 15px 13px;
-  font-variant-numeric: tabular-nums;
-  text-align: left;
-  line-height: 1.18;
-  container-type: inline-size;
+  position:relative;--night:#24495c;--twilight:#73b7ad;--day:#fcb449;
+  --ink:#0c3033;--dim:#3f5b5b;--red:#a32b25;--paper:#fff7e6;
+  color:var(--ink);font-variant-numeric:tabular-nums;text-align:left;line-height:1.18;
+  container-type:inline-size;isolation:isolate;
 }
 #box .sunBoard .sunScenery {
-  display: block;
-  width: calc(100% + 30px);
-  height: clamp(52px, 9.5vh, 85px);
-  margin: 0 -15px;
+  display:block;width:100%;height:clamp(54px,10.5dvh,100px);
 }
-.sunKey, .sunKey span, .sunName, .sunFooter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.sunKey,.sunKey span,.sunName,.sunFooter {
+  display:flex;align-items:center;justify-content:space-between;
 }
-.sunKey {
-  justify-content: center;
-  gap: clamp(13px, 5vw, 26px);
-  margin: 5px 0 14px;
-  font-size: 14px;
-  font-weight: 500;
-}
-.sunKey span {gap: 6px}
-.sunKey i {display: block; width: 10px; height: 10px; background: var(--night)}
-.sunKey span:nth-child(2) i, .sunBand .sunTwilight {background: var(--twilight)}
-.sunKey span:last-child i, .sunBand .sunDay {background: var(--day)}
-.sunRow + .sunRow {margin-top: 15px}
+.sunKey {justify-content:start;gap:clamp(18px,6vw,32px);margin:13px 0;font-size:15px;font-weight:510}
+.sunKey span {gap:6px}
+.sunKey i {display:block;width:11px;height:11px;background:var(--night)}
+.sunKey span:nth-child(2) i,.sunBand .sunTwilight {background:var(--twilight)}
+.sunKey span:last-child i,.sunBand .sunDay {background:var(--day)}
 .sunScale {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr) 0;
-  color: #d3e2d9;
-  font-size: 12px;
-  font-weight: 460;
-  margin-bottom: 4px;
+  display:grid;grid-template-columns:repeat(4,1fr) 0;color:var(--dim);
+  font-size:13px;font-weight:530;margin-bottom:5px;
 }
-.sunScale span {width: max-content; transform: translateX(-50%)}
-.sunScale span:first-child {transform: none}
-.sunScale span:last-child {transform: translateX(-100%)}
-.sunBand {position: relative; height: 18px; background: var(--night)}
-.sunBand i {position: absolute; inset-block: 0; display: block}
+.sunScale span {width:max-content;transform:translateX(-50%)}
+.sunScale span:first-child {transform:none}
+.sunScale span:last-child {transform:translateX(-100%)}
+.sunBand {display:block;position:relative;height:22px;background:var(--night)}
+.sunBand i {position:absolute;inset-block:0;display:block}
 .sunBand::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(90deg, transparent 0 calc(25% - .5px), #09363955 calc(25% - .5px) calc(25% + .5px));
-  pointer-events: none;
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(25% - .5px),#f6edd680 calc(25% - .5px) calc(25% + .5px));
 }
-.sunOptions {
-  display: grid;
-  grid-template-columns: .84fr 1fr 1.2fr;
-  gap: 5px;
-  margin-top: 7px;
+#box .game6 button.sunRow {
+  border:none;box-shadow:none;background:transparent;color:inherit;padding:0;
+  display:block;border-radius:0;text-align:left;width:100%;cursor:pointer;
+  line-height:1.15;touch-action:manipulation;user-select:none;min-height:44px;
 }
-#box .game6 .sunChoice {
-  display: block;
-  color: var(--paper);
-  background: #195156;
-  border: none;
-  border-radius: 4px;
-  font-size: 15px;
-  font-weight: 540;
-  min-width: 0;
-  min-height: 44px;
-  padding: 4px 1px;
-  line-height: 1.14;
+#box .game6 button.sunRow[data-filled=true] {touch-action:none;cursor:grab}
+#box .sunName {font-size:17px;color:inherit;font-weight:510}
+#box .sunName strong {font-weight:680;color:inherit;font-size:inherit}
+#box .game6 .sunName {min-height:39px}
+#box .game6 .sunName span {font-size:15px;color:var(--dim)}
+#box .game6 .sunRow[data-filled=false] strong {
+  border-bottom:1px dashed currentColor;color:var(--dim);font-size:15px;font-weight:440;
 }
-#box .game6 .sunChoice[aria-pressed=true] {
-  color: #093639;
-  background: var(--day);
-  font-weight: 720;
-  box-shadow: inset 0 -3px 0 #d9a158;
+#box .sunBoard .sunRow[aria-pressed=true] strong,#box .sunBoard .sunDrop strong {color:var(--red)}
+#box .sunBoard :is(.sunRow[aria-pressed=true],.sunDrop) .sunBand {
+  outline:2px solid var(--red);outline-offset:2px;
 }
-#box .game6 .sunChoice:focus-visible {outline: 2px solid white; outline-offset: 1px}
-#box .sunFooter {
-  gap: 5px;
-  font-size: 13px;
-  color: #465e5d;
-  padding: 8px 0 10px;
-  line-height: 1.15;
+.sunRow+.sunRow {margin-top:11px}
+.sunBank {
+  position:relative;display:grid;grid-template-columns:.87fr 1fr 1.24fr;
+  gap:6px;margin:6px 0 0;align-items:center;
 }
-.sunFooter b {white-space: nowrap; color: #093639}
-#box .sunCheck {width: 100%}
-#box .sunCheck:disabled {background: #e7dece; color: #64584a; opacity: 1}
-#box .sunName {font-size: 17px; margin-bottom: 7px; color: var(--paper)}
-#box .sunName strong {font-weight: 700; color: inherit; font-size: inherit}
-#box .sunName b {font-weight: 580; font-size: 15px; color: var(--day)}
-.sunResult .sunRow + .sunRow {margin-top: 19px}
-.sunResult .sunBand {height: 14px}
-#box .eyePlot:has(> .sunResult) {padding: 0; overflow: hidden}
-.sunReadout, .sunPicked, .sunFootnote {font-size: 14px; line-height: 1.22}
-.sunReadout {margin-top: 6px}
-.sunPicked {margin-top: 2px; color: var(--day)}
-.sunRight {color: var(--twilight)}
-.sunFootnote {color: #c3d9d3; margin-top: 15px; font-size: 12px}
-@container (max-width: 320px) {
-  #box .game6 .sunChoice {font-size: 13px}
-  .sunKey {font-size: 13px; gap: 14px}
-  #box .sunName {font-size: 16px}
-  #box .sunName b {font-size: 14px}
+#box .game6 .sunChoice,.sunFloating {
+  display:grid;place-items:center;min-height:44px;border:none;border-radius:0;box-shadow:none;
+  background:#f6dfa8;color:var(--ink);font-size:16px;font-weight:620;letter-spacing:-.012em;
+  clip-path:polygon(0 1px,calc(100% - 6px) 0,100% 6px,100% 100%,0 calc(100% - 1px));
+  min-width:0;padding:4px 1px;line-height:1.14;cursor:grab;touch-action:none;user-select:none;
 }
-@container (max-width: 260px) {
-  #box .game6 .sunChoice {font-size: 12px; letter-spacing: -.025em}
-  .sunOptions {gap: 3px}
-  .sunKey {gap: 10px; font-size: 12px}
-  .sunKey span {gap: 4px}
+#box .game6 .sunChoice:disabled {visibility:hidden}
+#box .game6 .sunChoice[aria-pressed=true],.sunFloating {color:var(--paper);background:var(--red)}
+#box .game6 .sunChoice:focus-visible {box-shadow:inset 0 0 0 2px var(--ink)}
+#box .game6 .sunRow:focus-visible {outline:2px solid var(--ink);outline-offset:3px}
+.sunFloating {
+  pointer-events:none;position:absolute;transform:translate(-50%,-50%) rotate(-3deg);
+  padding:0 10px;z-index:5;min-width:110px;
 }
-@media (max-width: 355px), (max-height: 680px) {
-  #box .sunTask {font-size: 14px; margin-bottom: 8px}
-  #box .sunBoard {padding: 0 10px 10px}
-  #box .sunBoard .sunScenery {width: calc(100% + 20px); margin: 0 -10px; height: 51px}
-  .sunKey {margin: 2px 0 9px}
-  .sunRow + .sunRow {margin-top: 9px}
-  .sunBand {height: 14px}
-  .sunOptions {margin-top: 5px}
-  #box .sunFooter {font-size: 12px}
+.sunLifting {opacity:.55}
+.sunSwap {position:absolute;inset:0;align-content:center;color:var(--dim);font-size:15px}
+.sunNote {font-size:13px;color:var(--dim);margin:9px 0 12px}
+.sunLive {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+#box .sunCheck {width:100%}
+#box .eyePlot:has(> .sunResult) {padding:0;overflow:hidden;border-radius:0;box-shadow:none}
+.sunBoard.sunResult {
+  --night:#516c7b;--twilight:#9cddc7;--day:#ffcd79;--dim:#d4dfd9;--ink:#fff7e6;
+  background:#0c3033;padding:0 14px 14px;overflow:hidden;
 }
-@media (max-height: 600px) {
-  #box .game6 .sunScenery {height: 42px}
-  .sunKey {margin-bottom: 6px}
-  .sunScale {font-size: 11px; margin-bottom: 3px}
-  #box .sunFooter {padding: 5px 0}
-}
-.sunSceneCaption {position:absolute;top:8px;left:9px;padding:4px 8px;font-size:12px;background:#08242ede;color:#fff4d8;font-weight:600;border-radius:4px}
-.sunSceneCaption:empty {display:none}
+#box .sunResult .sunScenery {width:calc(100% + 28px);margin:0 -14px}
+#box .sunResult .sunName {margin-top:7px}
+#box .sunResult .sunName b {font-weight:600;font-size:15px;color:var(--day)}
+.sunResult .sunRow+.sunRow {margin-top:17px}
+.sunResult .sunBand {height:17px}
+.sunReadout {display:flex;align-items:baseline;gap:3px 8px;flex-wrap:wrap;font-size:14px;line-height:1.2;color:var(--dim);margin-top:3px}
+#box .sunResult .sunReadout b {color:var(--twilight);font-size:14px}
+.sunReadout span {color:var(--day);flex-basis:100%}
+.sunFootnote {color:#cedfd7;margin-top:14px;font-size:13px;line-height:1.21}
+.sunSceneCaption {position:absolute;top:8px;left:8px;padding:4px 8px;font-size:12px;background:#08242e;color:#fff4d8;font-weight:600}
 .sunBoard .sunShade {opacity:0}
-.sunBoard[data-light=moscow] .sunDisc {transform:translateY(-13px)}
+.sunBoard[data-light=moscow] .sunDisc {transform:translateY(-9px)}
 .sunBoard[data-light=arkhangelsk] .sunDisc {transform:translateY(12px)}
 .sunBoard[data-light=arkhangelsk] .sunShade {opacity:.25}
 .sunBoard[data-light=murmansk] .sunDisc {transform:translateY(52px)}
 .sunBoard[data-light=murmansk] .sunShade {opacity:.73}
-.sunBoard[data-light=murmansk] .sunGlow {filter:drop-shadow(0 0 3px #ffd385)}
-.sunFocus .sunBand {outline:1px solid #ffd486;outline-offset:2px}
-@media (prefers-reduced-motion:no-preference) {
+@container(max-width:325px) {
+  #box .game6 .sunChoice {font-size:14px}
+  .sunKey {font-size:14px;gap:15px}
+  #box .sunName {font-size:16px}
+  #box .sunName b {font-size:14px}
+  .sunBank {gap:4px}
+}
+@container(max-width:270px) {
+  #box .game6 .sunChoice {font-size:13px}
+  .sunKey {gap:12px}
+  .sunKey span {gap:4px}
+}
+@media(max-height:700px) {
+  #box .sunTask {font-size:15px;margin-bottom:9px}
+  #box .sunBoard .sunScenery {height:55px}
+  .sunKey {margin:9px 0}
+  .sunRow+.sunRow {margin-top:7px}
+  #box .game6 .sunName {min-height:33px}
+  .sunBand {height:16px}
+  .sunNote {margin:6px 0 7px}
+  .sunSwap {font-size:14px}
+}
+@media(max-height:600px) {
+  #box .game6 .sunScenery {height:44px}
+  .sunKey {margin:6px 0}
+  .sunScale {font-size:12px;margin-bottom:3px}
+  .sunRow+.sunRow {margin-top:3px}
+}
+@media(prefers-reduced-motion:no-preference) {
   body:not(.pause) .sunBoard :is(.sunDisc,.sunShade) {transition:transform .55s ease,opacity .55s ease}
   body:not(.pause) .justPlayed .sunResult .sunTwilight {animation:sunRevealTwilight .8s ease var(--rowDelay) backwards}
   body:not(.pause) .justPlayed .sunResult .sunDay {animation:sunRevealDay .8s ease var(--rowDelay) backwards}
   body:not(.pause) .justPlayed .sunResult .sunDisc {animation:sunDusk 1.15s ease backwards}
   body:not(.pause) .justPlayed .sunResult .sunShade {animation:sunNight 1.15s ease backwards}
-  body:not(.pause) .justPlayed .sunResult :is(.sunName,.sunReadout,.sunPicked) {animation:sunLabel .37s ease calc(.3s + var(--rowDelay)) backwards}
+  body:not(.pause) .justPlayed .sunResult :is(.sunName,.sunReadout) {animation:sunLabel .37s ease calc(.3s + var(--rowDelay)) backwards}
 }
 @keyframes sunRevealTwilight {from {left:var(--startTwilight);width:var(--spanTwilight)}}
 @keyframes sunRevealDay {from {left:var(--startSun);width:var(--spanSun)}}

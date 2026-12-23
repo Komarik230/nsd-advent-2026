@@ -32,18 +32,17 @@ const sunGame = (() => {
     </g>`
     return `<svg class="sunScenery" aria-hidden="true" viewBox="0 0 360 76" preserveAspectRatio="xMidYMid slice">
       <defs>
-        <linearGradient id="sunHorizon" x2="0" y2="1">
-          <stop stop-color="#104551"/><stop offset=".46" stop-color="#539183"/>
-          <stop offset=".84" stop-color="#ffbb71"/><stop offset="1" stop-color="#ffdd9b"/>
-        </linearGradient>
-        <radialGradient id="sunCorona">
-          <stop stop-color="#fff3ac" stop-opacity=".8"/><stop offset="1" stop-color="#ffcc79" stop-opacity="0"/>
-        </radialGradient>
+        <pattern id="sunWeave" width="4" height="4" patternUnits="userSpaceOnUse">
+          <path d="M0 4H4" stroke="#fff2b3" opacity=".14" stroke-width="1"/>
+        </pattern>
       </defs>
-      <path fill="url(#sunHorizon)" d="M0 0H360V76H0Z"/>
+      <path fill="#447e7f" d="M0 0H360V76H0Z"/>
+      <path fill="#87ada1" d="M0 31L360 13V76H0Z"/>
+      <path fill="#fac080" d="M0 29L360 24V76H0Z"/>
+      <path fill="url(#sunWeave)" d="M0 0H360V76H0Z"/>
       <path class="sunShade" fill="#22234b" d="M0 0H360V76H0Z"/>
       <g class="sunDisc">
-      <circle cx="206" cy="45" r="52" fill="url(#sunCorona)"/>
+      <circle cx="204" cy="43" r="30" fill="none" stroke="#ffedbf" stroke-dasharray=".9 3" stroke-width="4"/>
       <circle cx="206" cy="45" r="25" fill="#be744f" opacity=".36"/>
       <circle cx="204" cy="43" r="25" fill="#ffcd79"/>
       <path d="M179 43A25 25 0 0 1 229 43Q207 40 179 43" fill="#ffe2a1"/>
@@ -68,7 +67,7 @@ const sunGame = (() => {
       ${pine(65, 72, 1.16)}${pine(93, 73, .62)}${pine(341, 72, 1.32)}
       <path class="sunShade" opacity=".8" fill="#143050" d="M0 31L45 18L91 40L132 21L180 48L222 43L284 23L315 35L360 21V76H0Z"/>
       <path class="sunGlow" d="M269 43H275V50H269ZM285 44H291V51H285ZM295 44H301V51H295Z" fill="#ffce76"/>
-      <path d="M0 58Q51 56 135 71Q203 77 264 67Q320 58 360 61V76H0Z" fill="#093639"/>
+      <path d="M0 58Q51 56 135 71Q203 77 264 67Q320 58 360 61V76H0Z" fill="#0b3437"/>
     </svg>`
   }
 
@@ -76,61 +75,131 @@ const sunGame = (() => {
     return `<div class="sunKey"><span><i></i>Ночь</span><span><i></i>Сумерки</span><span><i></i>День</span></div>`
   }
 
+  function scale() {
+    return '<div class="sunScale" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>'
+  }
+  function hours(c) {
+    return c.rise == null ? interval(c)
+      : 'Сумерки ' + period(c.dawn, c.rise) + ', день ' + period(c.rise, c.set) + ', сумерки ' + period(c.set, c.dusk)
+  }
   function strip(c, guess) {
     const segment = (a, b, cls) => `<i class="${cls}" style="left:${a / 14.4}%;width:${(b - a) / 14.4}%"></i>`
-    const label = c.rise == null ? interval(c)
-      : 'Сумерки ' + period(c.dawn, c.rise) + ', день ' + period(c.rise, c.set) + ', сумерки ' + period(c.set, c.dusk)
-    // Both layers use a complete 24-hour scale. Morph guessed city into the real one.
+    // The full strip is always 24 hours, even on a day without a sunrise.
     const old = guess ? `--startTwilight:${guess.dawn/14.4}%;--spanTwilight:${(guess.dusk-guess.dawn)/14.4}%;--startSun:${(guess.rise??(guess.dawn+guess.dusk)/2)/14.4}%;--spanSun:${guess.rise==null?0:(guess.set-guess.rise)/14.4}%` : ''
     const noon = (c.dawn+c.dusk)/2
-    return `<div class="sunHours" role="img" aria-label="${label}" style="${old}">
-      <div class="sunScale" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
-      <div class="sunBand">${segment(c.dawn, c.dusk, 'sunTwilight')}${c.rise == null ? (guess ? segment(noon,noon,'sunDay') : '') : segment(c.rise, c.set, 'sunDay')}</div>
-    </div>`
+    return `<span class="sunBand" role="img" aria-label="${hours(c)}" style="${old}">${segment(c.dawn, c.dusk, 'sunTwilight')}${c.rise == null ? (guess ? segment(noon,noon,'sunDay') : '') : segment(c.rise, c.set, 'sunDay')}</span>`
   }
 
   function render(g) {
-    const rows = g.order.map((id, row) => `<div class="sunRow" role="group" aria-label="Лента ${row + 1}">
+    const rows = g.order.map((id, row) => `<button type="button" class="sunRow" data-row="${row}">
       ${strip(cities[id])}
-      <div class="sunOptions">${[2, 0, 1].map(i => `<button type="button" class="sunChoice" data-row="${row}" data-city="${i}">${cities[i].name}</button>`).join('')}</div>
-    </div>`).join('')
-    panel(`<div class="sunTask">Угадай города по длине дня. Нажми на город в другой строке, чтобы поменять ответы местами.</div>
-      <div class="sunBoard">${landscape()}<div class="sunSceneCaption" aria-live="polite"></div>${legend()}${rows}</div>
-      <div class="sunFooter"><span>28 декабря 2026 года · местное время</span><b role="status" aria-live="polite"></b></div>
+      <span class="sunName"><strong></strong><span>День · ${cities[id].length}</span></span>
+    </button>`).join('')
+    const slips = [2,0,1].map(i => `<button type="button" class="sunChoice" data-city="${i}">${cities[i].name}</button>`).join('')
+    panel(`<div class="sunTask">Перетащи название к&nbsp;полоске или нажми сначала на город, потом на полоску.</div>
+      <div class="sunBoard">${landscape()}${legend()}${scale()}${rows}
+        <div class="sunBank">${slips}<div class="sunSwap" hidden>Чтобы поменять два города местами, нажми на них по очереди.</div></div>
+        <div class="sunNote">Время местное</div>
+        <div class="sunLive" role="status"></div>
+      </div>
       <button type="button" class="primary sunCheck" disabled>Проверить</button>`)
     const board = document.querySelector('.game6 .sunBoard')
     const choices = board.querySelectorAll('.sunChoice')
+    const lanes = board.querySelectorAll('.sunRow')
     const submit = document.querySelector('.game6 .sunCheck')
-    const counter = document.querySelector('.game6 .sunFooter b')
+    const live = board.querySelector('.sunLive')
+    const city = button => button.classList.contains('sunChoice') ? +button.dataset.city : g.answers[+button.dataset.row]
+    const press = button => button?.closest('.sunRow, .sunChoice')
+    let selected = null, drag = null, skipClick = false
+
     function sync() {
-      // Preview the selected strip, never the correct city behind that strip.
-      if (!(g.answers[g.focus] >= 0)) g.focus = g.answers.findIndex(i => i !== -1)
-      const active = g.answers[g.focus]
-      board.dataset.light = cities[g.order[g.focus]]?.slug || ''
-      board.querySelector('.sunSceneCaption').textContent = active == null ? '' : 'Твоя версия · ' + cities[active].name
-      board.querySelectorAll('.sunRow').forEach((el,i) => el.classList.toggle('sunFocus', g.focus === i))
-      choices.forEach(button => {
-        const {row, city} = button.dataset
-        button.setAttribute('aria-pressed', String(g.answers[+row] === +city))
+      const current = selected?.dataset.row ?? g.focus
+      board.dataset.light = cities[g.order[current]]?.slug || ''
+      lanes.forEach((lane,i) => {
+        const name = cities[g.answers[i]]?.name
+        lane.dataset.filled = String(!!name)
+        lane.setAttribute('aria-pressed',String(selected===lane))
+        lane.setAttribute('aria-label',`Полоска ${i+1}. ${name || 'Выбери город'}. ${hours(cities[g.order[i]])}`)
+        lane.querySelector('strong').textContent = name || 'Какой город?'
       })
-      const n = g.answers.filter(i => i !== -1).length
-      counter.textContent = n + ' из 3'
+      choices.forEach(button => {
+        button.disabled = g.answers.includes(+button.dataset.city)
+        button.setAttribute('aria-pressed', String(selected===button))
+      })
+      board.querySelector('.sunSwap').hidden = !ready(g)
       submit.disabled = !ready(g)
+      board.classList.toggle('sunHolding', !!selected)
     }
-    board.onclick = event => {
-      const button = event.target.closest('.sunChoice')
-      if (!button) return
-      const row = Number(button.dataset.row), city = Number(button.dataset.city)
-      const old = g.answers.indexOf(city)
-      if (old !== -1 && old !== row) g.answers[old] = g.answers[row]
-      g.answers[row] = old === row ? -1 : city
-      g.focus = row
+    function assign(first, second) {
+      // A city can move to an empty strip or displace another label. Two assigned
+      // strips trade labels directly, with no intermediate invalid state.
+      const source = first.classList.contains('sunChoice') ? first : second
+      const dest = source===first ? second : first
+      if (dest===source || dest.dataset.row==null) return false
+      const row = +dest.dataset.row, index = +source.dataset.row
+      if (city(first)<0 && city(second)<0) return false
+      const replaced = g.answers[row]
+      g.answers[row] = city(source)
+      if (source.dataset.row!=null) g.answers[index]=replaced
+      g.focus = g.answers[row]>=0 ? row : index
+      selected = null
       sync()
+      live.textContent = cities[g.answers[g.focus]].name + ', полоска ' + (g.focus+1) +
+        '. Выбрано ' + g.answers.filter(i=>i>=0).length + ' из 3.'
       storeGame13()
+      return true
     }
-    submit.onclick = () => {
-      if (ready(g)) win()
+    board.onclick = e => {
+      if (skipClick && e.detail) return
+      const button = press(e.target)
+      if (!button || button.disabled) return
+      if (selected && selected!==button && assign(selected, button)) {
+        if (!e.detail) lanes[g.focus].focus({preventScroll:true})
+        return
+      }
+      selected = selected===button ? null : button
+      sync()
+      live.textContent = !selected ? 'Выбор снят.' : city(selected)<0 ? 'Выбери город для этой полоски.' :
+        cities[city(selected)].name + '. Выбери полоску.'
     }
+    board.onpointerdown = e => {
+      const button = press(e.target)
+      if (drag || !e.isPrimary || e.button !== 0 || !button || button.disabled) return
+      skipClick = false
+      if (city(button)<0) return
+      drag = {id:e.pointerId,x:e.clientX,y:e.clientY,button}
+      button.setPointerCapture(e.pointerId)
+    }
+    board.onpointermove = e => {
+      if (drag?.id!==e.pointerId) return
+      if (!drag.label && Math.hypot(e.clientX-drag.x, e.clientY-drag.y)<7) return
+      if (!drag.label) {
+        skipClick = true
+        drag.label = document.createElement('span')
+        drag.label.className = 'sunFloating'
+        drag.label.setAttribute('aria-hidden','true')
+        drag.label.textContent = cities[city(drag.button)].name
+        board.append(drag.label)
+        drag.button.classList.add('sunLifting')
+      }
+      const box = board.getBoundingClientRect()
+      drag.label.style.left = Math.max(65,Math.min(box.width-65,e.clientX-box.left))+'px'
+      drag.label.style.top = (e.clientY-box.top-30)+'px'
+      const dest = press(document.elementFromPoint(e.clientX,e.clientY))
+      lanes.forEach(el=>el.classList.toggle('sunDrop', dest===el && dest!==drag.button))
+    }
+    board.onpointerup = board.onlostpointercapture = board.onpointercancel = e => {
+      if (drag?.id!==e.pointerId) return
+      const {button,label} = drag
+      drag = null
+      if (!label) return
+      label.remove()
+      button.classList.remove('sunLifting')
+      lanes.forEach(el=>el.classList.remove('sunDrop'))
+      const target = press(document.elementFromPoint(e.clientX,e.clientY))
+      if (e.type==='pointerup' && target?.dataset.row!=null) assign(button, target)
+    }
+    submit.onclick = () => { if (ready(g)) win() }
     sync()
   }
 
@@ -140,7 +209,7 @@ const sunGame = (() => {
       correct, order: g.order.slice(), answers: g.answers.slice(),
       accuracy: Math.round(correct * 100 / 3),
       metric: 'Угадано городов — ' + correct + ' из 3',
-      line: 'В Мурманске солнце не взойдет, но почти пять часов продлятся сумерки.',
+      line: 'В Мурманске сумерки длятся 4 часа 54 минуты.',
     }
   }
 
@@ -150,19 +219,18 @@ const sunGame = (() => {
       return `<div class="sunRow" style="--rowDelay:${row*160}ms">
         <div class="sunName"><strong>${city.name}</strong><b>День · ${city.length}</b></div>
         ${strip(city,cities[pick])}
-        <div class="sunReadout">${interval(city)}</div>
-        <div class="sunPicked${right ? ' sunRight' : ''}">${right ? '✓ Верно' : 'Твой выбор — ' + cities[pick].name}</div>
+        <div class="sunReadout">${interval(city)} ${right ? '<b aria-label="Верно">✓</b>' : '<span>Твой ответ — ' + cities[pick].name + '</span>'}</div>
       </div>`
     }).join('')
-    return `<div class="sunBoard sunResult" data-light="murmansk">${landscape()}<div class="sunSceneCaption">Мурманск · 12:00</div>${legend()}${rows}
-      <div class="sunFootnote">28 декабря 2026 года · местное время<br>На лентах показаны гражданские сумерки. Длина дня округлена до минуты.</div></div>`
+    return `<div class="sunBoard sunResult" data-light="murmansk">${landscape()}<div class="sunSceneCaption">Мурманск, полдень</div>${legend()}${scale()}${rows}
+      <div class="sunFootnote">Время местное. Указаны гражданские сумерки. Длина дня округлена до минуты.</div></div>`
   }
 
   return {
     title: 'Где не встанет солнце?', create, render, result, chart, cities,
-    headline: 'Почти пять часов сумерек посреди полярной ночи',
-    explanation: 'В Мурманске солнце не взойдет. С 10:22 до 15:16 продлятся гражданские сумерки. Это на 54 минуты дольше, чем длится день в Архангельске.',
-    scoring: 'За каждый верно выбранный город дается треть от 100 баллов. Итог округляется до целого.',
+    headline: 'В Мурманске сумерки длиннее, чем день в Архангельске',
+    explanation: '28 декабря в Мурманске солнце не взойдет. С 10:22 до 15:16 продлятся гражданские сумерки. Это на 54 минуты дольше, чем от восхода до заката в Архангельске.',
+    scoring: 'Каждый угаданный город дает треть от 100 баллов. Сумму округляем до целого.',
     sources: [
       ...cities.map(c => ['Time and Date · ' + c.name, 'https://www.timeanddate.com/sun/russia/' + c.slug + '?month=12&year=2026']),
       ['Военно-морская обсерватория США · сумерки', 'https://aa.usno.navy.mil/faq/RST_defs'],

@@ -1,0 +1,152 @@
+/* Mobile bounds are the visible WebView, excluding camera and native controls. */
+html {
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  --device-h:100vh;
+  --safeTop:max(env(safe-area-inset-top,0px),var(--mini-top,0px),calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)));
+  --safeBottom:max(env(safe-area-inset-bottom,0px),var(--mini-bottom,0px),calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px)));
+  --safeLeft:max(env(safe-area-inset-left,0px),var(--mini-left,0px),calc(var(--tg-safe-area-inset-left,0px) + var(--tg-content-safe-area-inset-left,0px)));
+  --safeRight:max(env(safe-area-inset-right,0px),var(--mini-right,0px),calc(var(--tg-safe-area-inset-right,0px) + var(--tg-content-safe-area-inset-right,0px)));
+}
+@supports (height:100dvh) {html {--device-h:100dvh}}
+body {
+  --frameH:min(var(--device-h), var(--mini-height, var(--device-h)), var(--tg-viewport-height, var(--device-h)));
+  --topInset:max(10px,var(--safeTop));--bottomInset:max(12px,var(--safeBottom));
+  --usable:calc(var(--frameH) - var(--safeTop) - var(--safeBottom));
+  --bank:calc(clamp(49px,7.3dvh,69px) + var(--bottomInset));
+  height:var(--frameH);max-width:560px;
+}
+body>header {left:max(12px,var(--safeLeft));right:max(12px,var(--safeRight))}
+body #houseMenu {right:max(var(--safeRight),14px);width:min(380px,calc(100% - var(--safeLeft) - var(--safeRight) - 28px))}
+body #snow, body #burst {height:calc(100% - var(--bank))}
+body.inside13 #modal {
+  padding-inline:var(--safeLeft) var(--safeRight);padding-top:var(--safeTop);
+  scroll-padding-top:calc(62px + var(--safeTop));scroll-padding-bottom:var(--bottomInset);
+}
+body.inside13 #modal #box {overflow-wrap:break-word;min-width:0}
+body.inside13 #modal #box>.line {isolation:isolate}
+body #modal #box .game6 :is(.treeBoard, .sunBoard, .rank14, .city-list, .midnight-stage, .frost-stage) {min-width:0}
+body #modal #box .duelLinks {flex-wrap:wrap}
+body #modal #box .game6 #shelf .pc4 span {color:#153638}
+body #modal #box .game6 .cue {min-height:2.5em}
+body #modal #box .game6 .sunChoice {min-height:44px}
+#box .game6 .treeControl,#box .game6 .midnight-step {gap:12px}
+#box .game6 .midnight-step button,#box .game6 .treeControl button {min-width:48px;min-height:44px}
+#box .game6 .midnight-building {width:min(92%,max(185px,calc(var(--usable)*.39)),366px)}
+#box .game6 #shelf .pc1 .paperProp {height:93%}
+#box .game6 .pawShelf {max-width:100%}
+#box .game6 #shelf {grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+#box .game6 .arrows {gap:6px;max-width:100%}
+#box .game6 .control {flex-wrap:wrap}
+#box .otherActions * {overflow-wrap:anywhere}
+#box .source12 a, #box .eyeCredits a, #box .midnight-method a {overflow-wrap:anywhere;max-width:100%}
+#box .dataFull[open] .graphic {height:auto}
+#box .dataFull[open]:has(.graphic.zoom) {max-width:100%;overflow-x:auto}
+#modal:has(.graphic.zoom) #box {overflow-x:visible}
+#box .dataFull[open] .graphic.zoom {max-width:none;cursor:zoom-out}
+@media(max-width:560px){
+  body.inside13 #modal {background:var(--newsprint)}
+  body.inside13 #modal #box {width:100%;max-width:none;min-height:100%;margin:0 auto;box-shadow:none}
+  #building {--home:min(79vw,max(245px,calc(var(--usable)*.5)),418px)}
+}
+@media(max-width:355px),(max-height:635px){
+  body {--gutter:14px;--catSize:51px;--edge:3.5%;--bank:calc(50px + var(--bottomInset))}
+  body.inside13 #modal #box>.line {margin-bottom:6px}
+  body #modal #box .game6>.withPet {margin-bottom:5px}
+  body #modal #box .game6 .withPet h2 {font-size:clamp(23px,6.6vw,27px);line-height:1.04}
+  body #modal #box .game6 .cue {font-size:14px;margin:6px 0}
+  body #modal #box .game6 .control {margin-top:5px;gap:4px}
+  body #modal #box .game6 button.primary {margin-top:9px;min-height:44px;font-size:16px}
+  #box .game6 .midnight-guide {font-size:14px;margin:5px 0 7px}
+  #box .game6 .midnight-question {font-size:16px}
+  #box .game6 .midnight-stage {padding:6px 0}
+  #box .game6 .midnight-building {width:min(93%,max(186px,calc(var(--usable)*.35)))}
+  #box .game6 .midnight-step {margin-top:9px}
+  body #modal #box .game6 .bowl svg {width:28px;height:26px}
+  #box .game6 .frost-stage {min-height:280px}
+  #box .game6 .rank-question {font-size:16px}
+  body #modal #box .game6 .fine {font-size:12px}
+  #box .game6 .city-hud {margin:6px 0}
+  #box .game6 .treeLead {font-size:16px}
+  #box .game6 .treeHint {font-size:14px;margin-bottom:8px}
+  #box .game6 .sunChoice {font-size:14px}
+  #box .game6 .sunTask {font-size:14px;margin-bottom:7px}
+  body #modal #box .game6 #mew {top:92px}
+  body #modal #box .line .back {font-size:14px;gap:5px}
+  body #modal #box .line .back svg {width:17px}
+  body #houseMenu {padding:15px 12px 5px}
+  #houseMenu #premise {font-size:15px}
+  body #houseMenu #tools button.utility {min-height:44px}
+  #dock .windowCaption b {font-size:17px}
+  #dock .windowCaption span {font-size:13px}
+  body #modal #box .dataFull>summary,body #modal #box .otherActions>summary {font-size:14px}
+}
+@media(max-width:355px) {
+  body #modal #box .game6 .pawShelf {width:min(100%,max(222px,calc(var(--usable)*.425)))}
+  body #modal #box .game6 .pawShelf #shelf {padding:5px}
+  body #modal #box .game6 #shelf .piece:not(.pc5) span:last-child {font-size:11px}
+  body #modal #box .eyeVerdict {font-size:15px}
+  body #modal #box .eyePlot .midnight-mini {align-self:center}
+  body #modal #box .album>div {min-width:0}
+  body #modal #box .album button {padding-inline:3px}
+}
+@media(min-height:850px) and (min-width:370px) {
+  #box .game6 .rank14 .row14 {min-height:clamp(68px,8.35dvh,84px)}
+  #box .game6 .rank-question,#box .game6 .city-question {font-size:20px}
+  #box .game6 .clues14 li {font-size:16px;line-height:1.45}
+  #box .game6 .sunRow+.sunRow {margin-top:16px}
+  #box .game6 .sunBand {height:25px}
+  #box .game6 .sunTask {font-size:17px;margin-bottom:18px}
+  #box .game6 .sunKey {margin:20px 0}
+  #box .game6 .frost-stage {min-height:min(51dvh,490px)}
+  #box .game6 .frost-instruction,#box .game6 .treeHint {font-size:17px;margin-block:8px 18px}
+}
+@media(min-width:561px) {
+  body.inside13 #modal {padding-block:max(14px,var(--safeTop)) max(14px,var(--safeBottom))}
+}
+/* При повороте игровые сцены остаются достаточно крупными для касания. */
+@media(min-width:550px) and (max-height:540px) and (orientation:landscape) {
+  body {max-width:1024px;--gutter:clamp(13px,3vw,26px);--edge:max(calc(50% - 190px),var(--safeLeft),18px);--bank:calc(49px + var(--bottomInset))}
+  #building {--home:clamp(224px,66dvh,326px);--room:calc(var(--home)*.523);--roof:calc(var(--room)*1.21);--entry:calc(var(--room)*.98)}
+  body main #top {height:clamp(111px,34dvh,180px)}
+  body #festival {font-size:20px;top:15%}
+  #house .window.on .date {font-size:16px}
+  body.inside13 #modal {padding-block:var(--safeTop) 0;background:var(--newsprint)}
+  body.inside13 #modal #box {width:100%;max-width:none;min-height:100%;margin:0 auto;box-shadow:none;padding-bottom:var(--bottomInset)}
+  body.inside13 #modal #box>.line {min-height:44px;margin:0 0 9px}
+  body #modal #box .game6:not(:has(.checkout)),body #modal #box .storyReveal {
+    display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-content:start;
+    gap:0 clamp(14px,3vw,32px);align-items:start;
+  }
+  #modal #box .game6 :is(.cities,.frost-game,.midnight-game) {display:contents}
+  #modal #box .game6:not(:has(.checkout))>*,#modal #box .game6 :is(.cities,.frost-game,.midnight-game)>*,
+  #modal #box .storyReveal>* {grid-column:1;min-width:0}
+  #modal #box .game6:not(:has(.checkout)) :is(.rank14,.pawShelf,.city-list,.sunBoard,.frost-stage,.treeBoard,.midnight-stage),
+  #modal #box .game6.eyeQuestion .eyePlot,#modal #box .storyReveal .eyePlot {
+    grid-column:2;grid-row:1 / span 16;margin:0 auto;width:100%;align-self:start;
+  }
+  #modal #box .game6:not(:has(.checkout)) .pawShelf {width:min(100%,max(216px,calc(var(--usable) - 69px)),348px)}
+  body #modal #box .game6 .withPet h2 {font-size:clamp(24px,3.8vw,31px)}
+  body #modal #box .game6 .withPet {margin-top:0}
+  body #modal #box .game6 .city-list .city-row {height:clamp(46px,calc((var(--usable) - 68px)*.2),76px)}
+  #modal #box .game6 .frost-stage {min-height:clamp(265px,calc(var(--usable) - 70px),438px)}
+  #modal #box .game6 #treeHill {height:clamp(202px,calc(var(--usable) - 131px),340px)}
+  #modal #box .game6 .midnight-stage .midnight-building {width:clamp(171px,calc((var(--usable) - 139px)*.89),320px)}
+  #modal #box .game6 .sunBoard .sunScenery {height:clamp(32px,10dvh,58px)}
+  #modal #box .game6 .sunBoard .sunNote {margin-bottom:0}
+  #modal #box .game6 .sunRow {min-height:44px}
+  #modal #box .game6 .sunName {min-height:27px}
+  #modal #box .game6 .rank14 .row14 {min-height:clamp(50px,calc((var(--usable) - 73px)*.25),74px)}
+  #modal #box .game6 .rank14 .rank-card strong {font-size:15px}
+  #modal #box .game6 :is(.treeLead,.city-question,.rank-question,.frost-ask,.midnight-question) {font-size:clamp(16px,2.4vw,20px)}
+  #modal #box .game6 #mew {width:41%}
+  #modal #box .game6:has(.checkout) .checkout {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:23px}
+  #modal #box .game6 .checkout>* {grid-column:1}
+  #modal #box .game6 .checkout .prices {grid-row:1 / span 5;grid-column:2;margin:0}
+  #modal #box .storyReveal .eyeDeck {font-size:16px;margin-top:8px}
+  body #modal #box .storyReveal h2 {font-size:26px}
+  body #modal #box:not(:has(.game6,.storyReveal)) {max-width:565px}
+  #modal #box .game6 .sunChoice {font-size:14px}
+  #modal #box .game6 .sunBank {gap:3px}
+  #modal #box .game6 .city-label {font-size:14px}
+}
+

@@ -81,8 +81,6 @@ body #box:has(.storyReveal) .line {position:absolute;top:10px;right:9px;margin:0
 #box .eyeCredits details, #box .dataFull {background:transparent;border:none;box-shadow:none;padding:0;margin:0}
 #box .eyeCredits details summary {font-size:13px;color:#285756;padding:9px 0;font-weight:550}
 #box .eyeCredits details p {color:#304d4b;text-align:left;line-height:1.32;font-size:14px;margin:2px 0 9px}
-#box .duel .duelInvite {background:#a62931;color:#fffaf0;border-radius:40px;height:48px;font-weight:690}
-#box:has(.storyReveal) > .actions + .duel .duelInvite {background:#e8dfcb;color:var(--nsd-green)}
 #box:has(.storyReveal) > .actions {margin:6px 0 9px}
 #box .dataFull {margin:9px 0 0;text-align:center}
 #box .dataFull > summary {font-size:15px;line-height:1.2;font-weight:620;padding:12px 0;color:var(--nsd-green)}

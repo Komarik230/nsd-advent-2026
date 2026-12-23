@@ -45,8 +45,24 @@ const launch = (() => {
     },
     connect() {
       if (!inside) return
+      const updateView = () => {
+        const height = Number(tg.viewportHeight)
+        if (Number.isFinite(height) && height > 0) {
+          document.documentElement.style.setProperty('--mini-height', height + 'px')
+        }
+        for (const edge of ['top', 'left', 'bottom', 'right']) {
+          const space = (Number(tg.safeAreaInset?.[edge]) || 0) + (Number(tg.contentSafeAreaInset?.[edge]) || 0)
+          if (space >= 0) document.documentElement.style.setProperty('--mini-' + edge, space + 'px')
+        }
+      }
+      tg.onEvent?.('viewportChanged', updateView)
+      if (tg.isVersionAtLeast('8.0')) {
+        tg.onEvent?.('safeAreaChanged', updateView)
+        tg.onEvent?.('contentSafeAreaChanged', updateView)
+      }
       tg.ready()
       tg.expand()
+      updateView()
       if (tg.isVersionAtLeast('6.10')) tg.setHeaderColor('#052d30')
       if (tg.isVersionAtLeast('7.7')) tg.disableVerticalSwipes?.()
       if (tg.isVersionAtLeast('6.1'))

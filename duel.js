@@ -29,35 +29,35 @@ const {duelIntro, duelCompare, duelActions} = (() => {
     url.searchParams.set('duel', score)
     const chain = groupScores(j).slice(-19)
     if (chain.length) url.searchParams.set('chain', chain.join('.'))
-    const filled = Math.floor(score / 10)
-    const strip = '🟩'.repeat(filled) + '⬜'.repeat(10 - filled)
-    const question = chain.length ? 'Продолжишь нашу эстафету?' : score === 100 ? 'Сможешь повторить?' : 'Попадешь точнее?'
-    const text = `${eyeHooks[j].join(' ')}\nНовый год на глаз · ${25 + j} декабря\n${strip}\nУ меня ${score} из 100. ${question}`
+    const question = chain.length ? 'Теперь твоя очередь.' : score === 100 ? 'Попробуешь тоже?' : 'Сколько у тебя получится?'
+    const text = `${eyeHooks[j].join(' ')} У меня ${score} из 100. ${question}`
     return {text, url: url.href}
   }
 
   function duelIntro(j) {
     if (!challenge || challenge.index !== j) return ''
-    return `<div class="duelIntro">${prior.length ? 'Эстафета друзей' : 'Вызов друга'} · ${challenge.score} из 100 за точность</div>`
+    return `<div class="duelIntro">${prior.length ? 'В эстафете ход за тобой. ' : ''}У друга ${challenge.score} из 100.</div>`
   }
 
   function duelCompare(j) {
     if (!challenge || challenge.index !== j) return ''
     const own = points(j), other = challenge.score
     if (own === null) return ''
-    const verdict = own === other ? 'Ничья!' : own > other ? 'Твой прогноз точнее!' : 'Друг точнее!'
+    const verdict = own === other ? 'Ничья' : own > other ? 'Твой ответ точнее' : 'Друг ответил точнее'
     const group = groupScores(j)
     const less = group.filter(v=>v<own).length
     const tied = group.filter(v=>v===own).length
     const places = [...group, own].map((score, i)=>({score, own:i === group.length})).sort((a,b)=>a.score-b.score)
     const chart = places.map(p => '<i style="--pct:'+p.score+'%" class="'+(p.own?'you':'them')+(p.score===0?' zero':'')+
-      '" aria-label="'+(p.own?'Ты':'Из ссылки')+' · '+p.score+' из 100"><b></b></i>').join('')
-    const summary = group.length>1 ? 'Из '+group.length+' ответов в эстафете менее точных — '+less+
-      (tied ? ', таких же по точности — '+tied : '')+'.' : ''
+      '" aria-label="'+(p.own?'Ты':'Из ссылки')+' · '+p.score+' из 100"><b>'+
+      (places.length<=8 || p.own ? '<em>'+p.score+'</em>' : '')+'</b></i>').join('')
+    const place = group.length + 1 - less - tied
+    const summary = group.length>1 ? '<div>В этой эстафете ты ' +
+      (tied ? 'делишь '+place+'-е место' : 'на '+place+'-м месте')+' из '+(group.length+1)+'.</div>' : ''
     return `<div class="duelCompare" role="status"><strong>${verdict}</strong>
-      <span>У тебя ${own} из 100 · Результат из ссылки — ${other} из 100</span>
+      ${group.length>1 ? '<span>У тебя '+own+' из 100, у друга — '+other+'.</span>' : ''}
       <div class="relayGraph" role="img" aria-label="Баллы из ссылки: ${group.join(', ')}. Твой результат: ${own}.">${chart}</div>
-      <div class="relayLegend"><span>Ты</span><span>Из ссылки</span><span>Шкала 0–100</span></div>
+      <div class="relayLegend"><span>Ты</span><span>${group.length>1?'Эстафета':'Друг'}</span><span>Из 100 баллов</span></div>
       ${summary}</div>`
   }
 
@@ -67,14 +67,20 @@ const {duelIntro, duelCompare, duelActions} = (() => {
     const {url, text} = invitation(j, score)
     const telegram = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&amp;text=' + encodeURIComponent(text)
     return `<div class="duel" data-duel-day="${j}">
-      <button type="button" class="duelInvite" data-duel="toggle" aria-expanded="false" aria-controls="duelOptions${j}">${groupScores(j).length?'Передать эстафету':'Вызвать друга'}</button>
+      <button type="button" class="duelInvite" data-duel="toggle" aria-expanded="false" aria-controls="duelOptions${j}">
+        <svg width="25" height="22" viewBox="0 0 25 22" fill="none" aria-hidden="true">
+          <path d="M1 6 22 3 24 17 3 20Z" fill="#fae3c2" stroke="currentColor" stroke-width="1.5"/>
+          <path d="m1 6 12 6 9-9M3 20l7-9m14 6-8-7" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="13" cy="12" r="2.7" fill="#a32b25"/>
+        </svg>${groupScores(j).length?'Передать эстафету':'Вызвать друга'}
+      </button>
       <div class="duelOptions" id="duelOptions${j}" hidden>
         <div class="duelLinks">
           <a href="${telegram}" target="_blank" rel="noopener noreferrer">Telegram</a>
           <button type="button" data-duel="copy">Копировать</button>
-          <button type="button" data-duel="story">Сторис ↓</button>
+          <button type="button" data-duel="story" aria-label="Сохранить открытку для сторис">Для сторис</button>
         </div>
-        <div class="relayNote">${groupScores(j).length?'В ссылке будут дата и баллы последних 20 прохождений этой эстафеты, включая твои. Без имен.':'Друг увидит твои баллы и сможет передать вызов дальше.'}</div>
+        <div class="relayNote">${groupScores(j).length?'В ссылке до 20 последних результатов без имен, включая твой.':'Друг увидит твой счет. Ответ откроется после игры.'}</div>
         <div class="duelNotice" role="status" aria-live="polite"></div>
         <textarea readonly rows="4" aria-label="Приглашение со ссылкой для копирования" hidden></textarea>
       </div>
@@ -104,7 +110,7 @@ const {duelIntro, duelCompare, duelActions} = (() => {
       button.disabled = true
       try {
         await eyePoster(j, score, url)
-        status.textContent = 'Карточка для сторис · 1080 × 1920'
+        status.textContent = 'Открытка для сторис готова'
       } catch {
         status.textContent = 'Не удалось сохранить картинку. Можно скопировать ссылку.'
       } finally {

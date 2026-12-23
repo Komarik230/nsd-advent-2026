@@ -14,7 +14,7 @@ function startRank14(reset = false) {
 const rankLabels14 = [
   ['Между елкой и поваром одна строка', 'Упаковка сразу под елкой', 'Уборка ниже упаковки'],
   ['Уборка сразу под поваром', 'Между упаковкой и уборкой одна строка', 'Елка выше повара'],
-  ['Повар ниже упаковки', 'Елка и уборка не по соседству', 'Между елкой и поваром одна строка'],
+  ['Повар ниже упаковки', 'Елка и уборка не рядом', 'Между елкой и поваром одна строка'],
   ['Уборка ниже повара', 'Елка выше повара', 'Между упаковкой и уборкой одна строка'],
 ]
 
@@ -54,21 +54,21 @@ function lift() {
   const check = rankChecks14(g.steps, g.round)
   const n = check.filter(Boolean).length
   const logic = rankLabels14[g.round]
-    .map((t, i) => `<div class="${check[i] ? 'yes' : ''}"><b>${check[i] ? '✓' : '○'}</b> ${t}</div>`)
+    .map((t, i) => `<li class="${check[i] ? 'yes' : ''}"><span role="img" aria-label="${check[i] ? 'Выполнено' : 'Пока нет'}"></span>${t}</li>`)
     .join('')
   const hint = g.tip >= 0 ? rankTip14(g.steps) : -1
   const target = services11.indexOf(g.steps[hint])
   const msg =
     hint < 0
-      ? 'Перетащи строку или нажми на нее и на новое место. Лидер — вверху.'
-      : `Перемести «${foodsDay[g.steps[hint]]}» на ${target + 1}-е место.`
+      ? 'Лидер сверху. Перетащи строку или нажми на нее, а затем на нужное место.'
+      : `Поставь «${foodsDay[g.steps[hint]]}» на ${target + 1}-е место.`
   const rows = g.steps
     .map(
       (v, i) => `
     <button type="button" class="row14${n === 3 ? ' done14' : ''}${i === hint ? ' rank-hint' : ''}${i === target ? ' rank-goal' : ''}"
       data-srv="${v}" aria-pressed="false" aria-label="${i + 1}-е место, ${foodsDay[v]}">
-      <b aria-hidden="true">${n === 3 && !i ? '★' : i + 1}</b>
-      <span class="rank-card">${service13(v)}<strong>${foodsDay[v]}</strong><i aria-hidden="true"></i></span>
+      <b aria-hidden="true">${i + 1}</b>
+      <span class="rank-card"><span class="rank-cut">${service13(v)}</span><strong>${foodsDay[v]}</strong><svg aria-hidden="true" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7 10 2l5 5M3 12h14M5 17l5 5 5-5"/></svg></span>
     </button>`,
     )
     .join('')
@@ -77,16 +77,14 @@ function lift() {
     '<div class="rank-question">' +
       quiz[0].q +
       '</div>' +
-      cap('Совпало ' + n + ' из 3', 'Ходов ' + g.moves.length) +
-      '<div class="wants clues14">' +
-      logic +
-      '</div>' +
+      '<div class="rank-count" role="status">Выполнено <b>' + n + ' из 3</b> условий</div>' +
+      '<ul class="clues14">' + logic + '</ul>' +
       cue(msg) +
       '<div class="rank14" role="group" aria-label="Рейтинг услуг по росту спроса">' +
       rows +
       '</div>' +
       toolBar('', 'hintRank', 'resetRank') +
-      '<div class="fine">Спрос в ноябре 2026 года к ноябрю 2025-го</div>',
+      '<div class="fine">Сравниваем ноябрь 2026 года с ноябрем 2025-го.</div>',
   )
   if (n === 3) return finish13(0)
   bindRank14(box.querySelector('.rank14'), msg)
@@ -124,7 +122,7 @@ function bindRank14(board, msg) {
       )
     })
     note.textContent =
-      index < 0 ? msg : `Строка ${index + 1} выбрана. Нажми на новое место или повторно на строку.`
+      index < 0 ? msg : `Куда поставить «${foodsDay[game.steps[index]]}»? Нажми на нужное место.`
   }
 
   function place(from, to) {
@@ -249,8 +247,8 @@ function rankReveal(r) {
     100 * value / max + '%"></i></div>'
   const rows = services11.map((service, i) => {
     const value = facts[i]
-    return `<div class="rank-fact" style="--arrival:${i * 85 + 160}ms">
-      ${service13(service)}<div><div class="rank-label"><span>${foodsDay[service]}</span>
+    return `<div class="rank-fact" data-srv="${service}" style="--arrival:${i * 85 + 160}ms">
+      <span class="rank-cut">${service13(service)}</span><div><div class="rank-label"><span>${foodsDay[service]}</span>
       <b>${eyeLabel(0, value)}</b></div>${bar(value)}</div>
     </div>`
   }).join('')

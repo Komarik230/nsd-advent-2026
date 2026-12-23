@@ -1,58 +1,60 @@
-#box .sum11:has(.persona) {
-  background:#073337; color:#fff4d8; border:none; border-radius:12px;
-  padding:16px; margin:4px 0 12px;
+#box .postcard.sum11:has(.persona) {
+  background:transparent; color:#0c3033; border:0; border-radius:0; box-shadow:none;
+  padding:0; margin:4px 0 12px;
 }
+#box .sum11:has(.persona) .lastScore11,
+#box .sum11:has(.persona) .entry11 p {color:#35504f}
+#box .sum11:has(.persona) .entry11 {border-color:#0c303347}
+#box .sum11:has(.persona) .entry11 b {color:#0c3033}
+#box .sum11:has(.persona) .entry11 small {color:#a32b25}
 #box .persona {
-  text-align:center; color:#fff4d8; padding-top:3px;
+  text-align:center; color:#0c3033; padding-top:2px; margin-bottom:18px;
   font-variant-numeric:tabular-nums; container-type:inline-size;
 }
 #box .personaTag {
-  text-transform:uppercase; font-weight:720; letter-spacing:.065em;
-  font-size:clamp(11px,3.15vw,13px); color:var(--persona);
+  color:#a32b25; font-weight:580; letter-spacing:.03em; font-size:14px;
 }
 #box .persona h2 {
-  font-size:clamp(25px,9.3cqw,38px); line-height:1.04; letter-spacing:-.03em;
-  font-weight:780; text-wrap:balance; margin:10px auto 16px; color:inherit; text-align:center;
+  font-size:clamp(26px,9.3cqw,40px); line-height:1.04; letter-spacing:-.03em;
+  font-weight:780; text-wrap:balance; margin:8px auto 16px; color:inherit; text-align:center;
 }
-#box .persona > svg {display:block;width:100%;height:auto;margin:0 auto}
+#box .persona > svg {display:block;width:94%;height:auto;margin:0 auto}
 #box .persona .cat-face {animation:none;transform:none}
 #box .persona > p {
-  margin:12px auto 15px; font-size:clamp(15px,4.2vw,17px); text-align:center;
-  text-wrap:balance; font-weight:480; line-height:1.24; color:inherit;
+  margin:14px auto 17px; font-size:clamp(15px,4.4cqw,18px); text-align:center;
+  text-wrap:balance; font-weight:460; line-height:1.26; color:inherit;
 }
 #box .personaScore {
   display:flex; justify-content:space-between; align-items:baseline;
-  color:var(--persona); padding:12px 0 9px; border-top:1px solid #fff4d839;
+  color:#a32b25; padding:10px 0 6px; border-top:1px solid #0c3033;
 }
-#box .personaScore b {font-weight:770;font-size:clamp(21px,7.7cqw,28px);line-height:1.1}
-#box .personaScore span {font-size:14px;color:#c5dfd9}
+#box .personaScore b {font-weight:760;font-size:clamp(22px,7.7cqw,32px);line-height:1.1;letter-spacing:-.03em}
+#box .personaScore span {font-size:14px;color:#0c3033}
 #box .persona ol {
-  margin:0 0 14px; padding:0; list-style:none; display:grid;
-  grid-template-columns:repeat(7,1fr); gap:5px;
+  margin:18px 0 15px; padding:0; list-style:none; display:grid;
+  grid-template-columns:repeat(7,1fr); gap:clamp(4px,1.8cqw,9px);
 }
 #box .persona li {
-  margin:0; padding:0; display:grid; gap:4px; justify-items:stretch;
-  font-size:clamp(12px,4.1cqw,15px); line-height:1.1; font-weight:680;
+  margin:0; padding:0; display:grid; gap:5px; justify-items:stretch;
+  font-size:clamp(12.5px,4.1cqw,15px); line-height:1.1; font-weight:630;
 }
-#box .persona li span:last-child {color:#c5dfd9; font-weight:510}
-#box .persona li i {position:relative;display:block;background:#235055;height:42px}
-#box .persona li u {position:absolute;inset:auto 0 0;display:block;background:var(--persona)}
-#box .personaBtns {display:grid;grid-template-columns:1.24fr 1fr;gap:6px}
+#box .persona li > span {color:#395958; font-weight:480}
+#box .persona li i {position:relative;display:block;height:clamp(42px,14cqw,63px);font-style:normal;border-bottom:1px solid #0c3033}
+#box .persona li u {display:block;position:absolute;inset:auto 0 0;height:var(--pct);background:#22605a;text-decoration:none}
+#box .persona li u span {position:absolute;bottom:calc(100% + 3px);left:0;right:0}
+#box .personaBtns {display:flex;align-items:center;justify-content:space-between;gap:8px}
 #box .personaBtns button,
 #box #personaOptions :is(button,a) {
-  padding:8px 4px; font-size:clamp(13px,4.6cqw,16px); min-height:46px;
-  color:#073337; font-weight:680; line-height:1.12; border:none; box-shadow:none;
-  background:var(--persona); border-radius:24px;
+  padding:8px 0; font-size:clamp(14px,4.6cqw,16px); min-height:44px;
+  color:#0c3033; font-weight:580; line-height:1.12; border:0; box-shadow:none;
+  background:none; border-radius:0; text-decoration:underline; text-underline-offset:4px;
+  text-decoration-thickness:1px;
 }
-#box .personaBtns [data-persona="share"] {color:#fff4d8; background:#275456}
+#box .personaBtns [data-persona="save"] {background:#a32b25;color:#fff7e6;padding:8px clamp(8px,3.8cqw,16px);border-radius:2px;text-decoration:none}
 #box #personaOptions:not([hidden]) {display:flex;justify-content:space-around;align-items:center;margin-top:3px}
-#box #personaOptions :is(button,a) {
-  display:flex; align-items:center; background:none; color:var(--persona);
-  text-decoration:underline; text-underline-offset:3px; font-size:14px;
-}
+#box #personaOptions :is(button,a) {display:flex;align-items:center;color:#0c3033;font-size:14px}
 #box .persona textarea {width:100%;font-size:15px;resize:none;padding:7px;box-sizing:border-box}
 #box .personaMsg:not(:empty) {font-size:13px;margin:6px 0;line-height:1.24}
 #box .persona details {background:none;border:none;padding:0;margin:6px 0}
-#box .persona summary {font-size:13px;text-align:center;padding:11px 0;cursor:pointer;font-weight:510;color:#c5dfd9}
-#box .persona details p {color:#fff4d8;font-size:14px;margin:2px 0 14px;line-height:1.32;text-align:left}
-
+#box .persona summary {font-size:14px;text-align:left;padding:13px 0;cursor:pointer;font-weight:510;color:#395958}
+#box .persona details p {color:#0c3033;font-size:14px;margin:2px 0 9px;line-height:1.32;text-align:left}

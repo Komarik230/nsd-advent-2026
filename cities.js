@@ -180,10 +180,9 @@ const { cityStart, cityAction, cityReveal } = (() => {
   const landmarks = [krasnoyarsk, moscow, barnaul, petersburg, nizhny]
 
   function skyline(i) {
-    const moon = i % 2 ? 15 : 118
     const horizon = times(13, (k) => {
       const h = 8 + ((7 * k + 5 * i) % 17)
-      return rec(k * 12, 54 - h, 11, h, '#466886') + windows(k * 12 + 2, 57 - h, 2, 4, 2, 3)
+      return rec(k * 12, 54 - h, 11, h, '#476880') + windows(k * 12 + 2, 57 - h, 2, 4, 2, 3)
     })
     const flakes = times(37, (k) =>
       dot((k * 53 + i * 5) % 144, (k * k * 19 + i * 14) % 65, k % 5 === 0 ? 1.45 : 0.84, '#ffffffae'),
@@ -191,32 +190,43 @@ const { cityStart, cityAction, cityReveal } = (() => {
     return svg(
       144,
       76,
-      dot(moon, 14, 8.2, '#fff3ce') +
-        dot(moon - 3.8, 11.6, 7.8, '#284967') +
+      (i === 0 ? path('M130 2a10 10 0 1 0 8 13A11 11 0 0 1 130 2', '#ffedca') :
+        star([0,61,109,24,79][i], 12, 4, '#fff4d0', 4)) +
         horizon +
         landmarks[i]() +
+        tree(132, 68, 1.05) +
         path('M0 66Q22 64 59 72T144 64V76H0Z', snow) +
         path('M0 74Q46 69 78 73T144 71V76H0Z', ice) +
         flakes,
-      'xMidYMax slice',
+      'xMinYMax meet',
     )
+  }
+
+  // Snow spills past the landmark into the right-hand margin of each scene.
+  function snowbank(i) {
+    const curves = [
+      'Q30 9 66 8T157 7T245 5', 'Q38 3 82 7T147 6T245 7', 'Q56 11 98 6T161 8T245 4',
+      'Q44 7 61 6T117 8T245 6', 'Q15 6 81 9T185 7T245 7',
+    ]
+    return svg(245, 12, path('M0 5' + curves[i] + 'V12H0Z', '#d2e5e6') +
+      path('M0 9Q44 6 92 10T204 8T245 9V12H0Z', '#82aab9'))
   }
 
   function garlandArt() {
     return svg(
       180,
       19,
-      ln('M0 2Q45 22 90 2Q135 22 180 2', '#8ba5b6', 1.4) +
+      ln('M0 2Q45 22 90 2Q135 22 180 2', '#93acb2', 1.2) +
         times(14, (k) => {
           const x = ((k + 0.5) * 180) / 14,
             t = (x % 90) / 90,
             y = 5 + 40 * t * (1 - t)
-          const bulb = ['#ffcc64', '#ff9079', '#fbf7db', '#6ce0cc'][k % 4]
+          const bulb = ['#ffc054', '#ff9276', '#fff8cb', '#ffcf63'][k % 4]
           return (
             rec(x - 1.2, y - 3.5, 2.4, 3.5, '#8ba5b6') +
-            dot(x, y, 2.8, '#6d8ca5') +
+            dot(x, y, 2.8, '#7793a4') +
             group(
-              dot(x, y, 5.2, bulb, 'opacity=".18"') + dot(x, y, 2.7, bulb) + dot(x - 0.6, y - 0.7, 1, snow),
+              dot(x, y, 6, bulb, 'opacity=".24"') + dot(x, y, 3.6, bulb) + dot(x - 0.6, y - 0.7, 1, snow),
               'class="city-bulb" style="--delay:' + k * 18 + 'ms"',
             )
           )
@@ -233,12 +243,16 @@ const { cityStart, cityAction, cityReveal } = (() => {
       .map(
         ([name], i) =>
           `<button type="button" class="city-row" data-cmd="city_${i}" aria-pressed="${picks.includes(i)}">
+        <span class="city-bank" aria-hidden="true">${snowbank(i)}</span>
         <span class="city-art">${skyline(i)}</span>
         <span class="city-details">
-          <span class="city-label"><span class="city-name">${name}</span><b class="city-price"></b></span>
-          <span class="city-string" aria-hidden="true">${string}<i></i></span>
+          <span class="city-label">${name}</span>
+          <span class="city-string" aria-hidden="true">${string}</span>
         </span>
-        <span class="city-switch" aria-hidden="true"></span>
+        <span class="city-switch" aria-hidden="true">${svg(24,28,
+          path('M9 21C9 17 3 16 3 10a9 9 0 0 1 18 0c0 6-6 7-6 11Z','var(--lamp)','currentColor',1.7)
+          + ln('M9 24H15M11 27H13','currentColor',1.7)
+          + ln('M7.8 10.1 11 13.5 16.5 7','var(--mark)',2.1))}</span>
       </button>`,
       )
       .join('')
@@ -257,7 +271,7 @@ const { cityStart, cityAction, cityReveal } = (() => {
 
   function sync(prompt = '') {
     const count = game.picks.length
-    const instruction = count === 3 ? 'Проверь или измени выбор' : 'Зажги три города'
+    const instruction = count === 3 ? 'Нажми на город, чтобы погасить' : 'Зажги три города'
     box.querySelector('.city-hud span').textContent = prompt || instruction
     box.querySelector('.city-hud b').textContent = count + ' из 3'
     box.querySelector('[data-cmd="city_check"]').disabled = count !== 3
@@ -292,34 +306,32 @@ const { cityStart, cityAction, cityReveal } = (() => {
     if (!/^city_[0-4]$/.test(command)) return
     const index = Number(command.slice(-1))
     const picked = game.picks.includes(index)
-    if (!picked && game.picks.length === 3) return sync('Сначала погаси один из трех городов')
+    if (!picked && game.picks.length === 3) return sync('Сначала погаси один из огней')
     if (picked) game.picks = game.picks.filter((i) => i !== index)
     else game.picks.push(index)
     box.querySelector('[data-cmd="' + command + '"]').setAttribute('aria-pressed', String(!picked))
     sync()
   }
 
-  // The same five skyline cutouts lift off the snow. Only the facade beneath
-  // each cutout represents the sum, so every column starts at the same zero.
+  // Keep the five cutouts next to their data. All bars share the same origin.
   function cityReveal(r) {
     const order = towns11.map(([name, value, rank], index) =>
       ({name, value, rank, index, picked: r.picks?.includes(index)})).sort((a,b) => a.rank-b.rank)
     const max = order[0].value
-    const columns = order.map(({value, rank, index, picked}) =>
-      `<div class="city-column${picked ? ' mine' : ''}" style="--share:${value * 100 / max}%;--rise:${355+(rank-1)*65}ms">
-        <div class="city-tower">
-          <div class="city-roof"><b>${fmt(value)}</b>${skyline(index)}</div>
+    const columns = order.map(({name, value, rank, index, picked}) =>
+      `<li class="city-column${picked ? ' mine' : ''}" style="--share:${value * 100 / max}%;--rise:${290+(rank-1)*55}ms">
+        <div class="city-roof">${skyline(index)}</div>
+        <div class="city-measure">
+          <div class="city-caption">
+            <span>${name}${picked ? '<span class="city-check" role="img" aria-label="Твой выбор">✓</span>' : ''}</span>
+            <b>${fmt(value)}</b>
+          </div>
+          <div class="city-track" aria-hidden="true"><i></i></div>
         </div>
-        <span class="city-number">${rank}</span>
-      </div>`).join('')
-    const names = order.map(({name, value, rank, picked}) =>
-      `<li><span class="city-number">${rank}</span><span>${name}</span>
-        ${picked ? '<span class="city-check" aria-label="Твой выбор">✓</span>' : ''}
-        <b>${fmt(value)}</b></li>`).join('')
+      </li>`).join('')
     return `<div class="city-reveal">
       <div class="eyeUnits">Закупки, млн ₽ <span>✓ Твой выбор</span></div>
-      <div class="city-horizon" aria-hidden="true">${columns}</div>
-      <ol class="city-roll">${names}</ol>
+      <ol class="city-horizon" aria-label="Города по сумме объявленных закупок">${columns}</ol>
     </div>`
   }
 

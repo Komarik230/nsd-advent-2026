@@ -1,189 +1,193 @@
-.rank-question {
-  color: #193650;
-  font-size: clamp(14px, 2.1vh, 17px);
-  font-weight: 700;
-  line-height: 1.15;
-  margin: 6px 0;
-  text-wrap: pretty;
-}
-
-#box .rank14 {
-  grid-auto-rows: 1fr;
-  isolation: isolate;
-  touch-action: none;
-  -webkit-touch-callout: none;
-}
-
-#box .rank14 .row14 {
-  width: 100%;
-  min-width: 0;
-  min-height: clamp(50px, 25dvh - 154px, 65px);
-  padding: 0;
-  gap: 5px;
-  touch-action: none;
-  cursor: grab;
-  text-align: left;
-  background: transparent;
-  transform: none;
-}
-
-#box .rank14 .row14:active,
-#box .rank14 .row14:hover {
-  transform: none;
-  filter: none;
-}
-
-.rank14 .row14 > b {
-  flex: 0 0 27px;
-  line-height: 27px;
-  border-radius: 50%;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.rank14 .rank-card {
+/* Type on the page, with only the four paper illustrations moving. */
+#box .game6 .rank-count {
+  color: #0c3033;
   display: flex;
-  flex: 1 1 0;
-  min-width: 0;
-  align-items: center;
-  align-self: stretch;
-  gap: clamp(6px, 2.2vw, 10px);
-  padding: 3px 9px 3px 5px;
-  color: #fff4d9;
-  background: #29455f;
-  border-radius: 6px;
-  position: relative;
-  pointer-events: none;
+  align-items: baseline;
+  gap: .3em;
+  margin: 15px 0 7px;
+  font-size: 15px;
+  font-weight: 640;
 }
-
-.rank-card strong {
-  flex: 1;
+#box .game6 .rank-count b {font-weight:730; color:#a32b25}
+#box .game6 .clues14 {
+  display: grid;
+  gap: 5px;
+  font-size: clamp(14px, 3.8vw, 16px);
+  line-height: 1.2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #0c3033;
 }
-.rank-card i {
-  flex: 0 0 13px;
-  height: 20px;
-  background: radial-gradient(circle, #ffdb84 1.65px, transparent 2px) center / 6px 7px;
+.clues14 li {display:flex;align-items:flex-start;gap:8px}
+.clues14 li > span {
+  position:relative;
+  margin-top:.14em;
+  width:.85em;
+  height:.85em;
+  flex:none;
+  border:0;
 }
-.rank14 .done14 .rank-card {
-  background: #195854;
+.clues14 li:not(.yes) span::after {
+  content:'';
+  position:absolute;
+  left:0;
+  top:50%;
+  width:82%;
+  border-bottom:1px solid currentColor;
 }
-.rank14 .done14 i {
-  visibility: hidden;
+.clues14 .yes {color:#116449}
+.clues14 .yes span::after {
+  content:'';
+  position:absolute;
+  left:15%;
+  top:-5%;
+  width:98%;
+  height:50%;
+  border:solid currentColor;
+  border-width:0 0 2px 2px;
+  transform:rotate(-50deg);
 }
-
-.rank14:not(.rank-dragging) .row14[aria-pressed='true'] .rank-card,
-.rank14 .rank-held .rank-card {
-  background: #375c77;
-  box-shadow:
-    inset 0 0 0 2px #ffd776,
-    0 4px 10px #0f1c3699;
-  z-index: 3;
+body #box .game6 .clues14 + .cue {
+  margin:14px 0 10px;
+  min-height:2.5em;
+  line-height:1.25;
+  font-size:clamp(14px,3.8vw,16px);
+  color:#3e5653;
 }
-
-.rank14:not(.rank-dragging, .rank-chosen) .rank-hint .rank-card {
-  outline: 2px dashed #ffd776;
-  outline-offset: -2px;
+body #box .game6 .clues14 + .cue:has(+ .rank-chosen),
+body #box .game6 .clues14 + .cue:has(+ .rank14 .rank-hint) {color:#962b24}
+#box .game6 .rank14 {
+  display:grid;
+  grid-auto-rows:1fr;
+  gap:0;
+  isolation:isolate;
+  padding:0;
+  background:none;
+  border-block:1.5px solid #0c3033;
+  border-radius:0;
+  touch-action:none;
+  -webkit-touch-callout:none;
 }
-
-.rank14:not(.rank-dragging) .rank-goal > b,
-.rank14 .rank-drop > b {
-  background: #ffda7c;
-  color: #142e48;
+#box .rank14 .row14 {
+  gap: 5px;
+  width:100%;
+  min-width:0;
+  min-height:clamp(48px, 8dvh, 68px);
+  border-radius:0;
+  border:0;
+  padding:0;
+  touch-action:none;
+  cursor:grab;
+  text-align:left;
+  background:none;
+  transform:none;
+  box-shadow:none;
+  filter:none;
 }
-
-@media (hover: hover) {
-  .rank14:not(.rank-dragging) .row14:hover .rank-card {
-    background: #345976;
-  }
-  .rank14.rank-chosen .row14:hover > b {
-    background: #ffda7c;
-    color: #142e48;
-  }
+#box .rank14 .row14 + .row14 {box-shadow:inset 0 1px #0c303347}
+#box .rank14 .row14:focus-visible {outline:2px solid #a32b25;outline-offset:0}
+#box .rank14 .row14 > b {
+  flex:0 0 1.3em;
+  text-align:center;
+  font-size:clamp(17px,5vw,23px);
+  font-weight:710;
+  line-height:1.46;
+  font-variant-numeric:tabular-nums;
+  color:#a32b25;
 }
-
-#box .rank14.rank-dragging .row14 {
-  cursor: grabbing;
-}
-@media (prefers-reduced-motion: no-preference) {
-  body:not(.pause) .rank-dragging .row14:not(.rank-held) .rank-card {
-    transition: transform 125ms ease;
-  }
-}
-@media (max-height: 790px) {
-  #box .rank14 .row14 {
-    min-height: clamp(44px, 25dvh - 130px, 61px);
-  }
-}
-@media (max-height: 685px) {
-  #box .rank14 {
-    padding-block: 4px;
-    gap: 3px;
-  }
-  #box .game6:has(.rank14) .meter {
-    margin-block: 3px;
-  }
-  #box .game6:has(.rank14) .fine {
-    margin-top: 3px;
-  }
-}
-@media (max-width: 359px), (max-height: 630px) {
-  .rank14 .row14 > b {
-    font-size: 15px;
-    flex-basis: 21px;
-    line-height: 21px;
-  }
-  .rank14 .rank-card {
-    padding: 3px 6px 3px 4px;
-    gap: 6px;
-  }
-  .rank14 .rank-card svg {
-    width: 44px;
-  }
-  .rank14 .rank-card strong {
-    font-size: 13px;
-  }
-  #box .rank14 .row14 {
-    min-height: 44px;
-  }
-  .rank-question {
-    margin: 4px 0;
-  }
-}
-
-/* Raised paper tags, with a folded corner and a perforated grip. */
 #box .game6 .rank14 .rank-card {
-  border-radius: 4px 2px 4px 4px;
-  background: linear-gradient(225deg,#0b2a34 7px,#719689 7.5px 13px,transparent 13.5px),
-              linear-gradient(115deg,#23565a,#17474a);
-  box-shadow: inset 0 1px #fbf3d54a,inset 0 -2px #09292866,0 2px 3px #001721ac;
+  position:relative;
+  display:flex;
+  flex:1 1 0;
+  min-width:0;
+  align-items:center;
+  align-self:stretch;
+  gap:clamp(6px,2.7vw,12px);
+  margin:3px 0;
+  padding:0 7px 0 3px;
+  color:#0c3033;
+  background:transparent;
+  box-shadow:none;
+  border-radius:0;
+  pointer-events:none;
 }
-#box .game6 .rank14 .rank-card i {
-  position: relative;
-  margin-left: 6px;
+#box .rank14 .rank-card strong {
+  flex:1;
+  font-weight:615;
+  line-height:1.12;
+  font-size:clamp(15px,4.35vw,19px);
+  text-wrap:pretty;
 }
-.rank-card i::before {
-  content: '';
-  position: absolute;
-  inset: -5px auto -5px -7px;
-  border-left: 1px dashed #d0e7ce70;
+#box .game6 .rank14 .rank-card .paperProp {
+  width:clamp(38px, 6.7dvh, 57px);
+  border-radius:0;
+}
+/* Four hand-traced silhouettes on the original 418 × 418 paper tiles. */
+.rank-cut {display:block;flex:none;filter:drop-shadow(.8px 1.4px .9px #28190263)}
+[data-srv="0"] .rank-cut {
+  --cut:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 418 418'%3E%3Cpath d='M100 361V286Q100 271 81 260C32 231 17 173 43 133Q74 76 138 86Q170 47 217 50Q261 55 281 90Q334 77 363 126C408 191 376 239 327 263Q311 271 311 287V361C284 380 123 380 100 361Z'/%3E%3C/svg%3E");
+}
+[data-srv="1"] .rank-cut {
+  --cut:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 418 418'%3E%3Cpath d='M213 3L229 39L273 42L240 70L255 113L213 89L272 135L264 144Q272 155 262 160L321 211L285 218L346 282L313 289L371 353L312 365V370L238 374V406H177V377L110 379L114 366L106 370L50 355L98 303L70 295L125 230L100 217L154 157L159 157L161 154L137 145L171 109L185 70L154 42L197 39Z'/%3E%3C/svg%3E");
+}
+[data-srv="2"] .rank-cut {
+  --cut:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 418 418'%3E%3Cpath fill-rule='evenodd' d='M50 149L94 140Q48 114 76 71C115 9 166 28 198 101H232Q253 47 288 34Q312 24 326 35L355 77Q377 121 319 140L360 149V209L351 214Q357 240 335 271V304Q356 312 376 304L364 328L377 350Q356 351 335 344V383H69V311L30 318L44 296L36 273Q49 278 63 276V212H50ZM101 67Q110 112 198 135Q142 67 101 67M325 71Q270 74 230 137Q321 111 325 71'/%3E%3C/svg%3E");
+}
+[data-srv="3"] .rank-cut {
+  --cut:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 418 418'%3E%3Cpath d='M66 206Q62 192 69 187Q66 145 106 151Q95 103 154 116Q160 87 188 87Q210 90 215 116Q243 114 248 145L263 144L337 14Q352 9 356 27L288 153Q315 154 313 181C341 206 336 249 367 279L354 291L358 302L342 314L344 322L328 328L316 320L312 334L298 337L288 324L283 339L279 376C256 394 120 395 94 376L85 297Q68 266 65 239C48 239 49 211 66 206Z'/%3E%3C/svg%3E");
+}
+.rank-cut .paperProp {-webkit-mask:var(--cut) center / contain no-repeat;mask:var(--cut) center / contain no-repeat}
+#box .rank14 .rank-card svg {width:18px;height:24px;color:#516c68}
+#box .rank14 .done14 svg {visibility:hidden}
+#box .game6 .rank14:not(.rank-dragging, .rank-chosen) .rank-hint .rank-card {
+  outline: 1.5px dashed #a32b25;
+  outline-offset:-1px;
+}
+#box .game6 .rank14:not(.rank-dragging) .rank-goal > b,
+#box .game6 .rank14 .rank-drop > b {
+  background:#a32b25;
+  color:#fff7e6;
+}
+#box .game6 .rank14.rank-dragging .row14 {cursor:grabbing}
+@media (hover:hover) {
+  #box .game6 .rank14:not(.rank-dragging) .row14:hover .rank-card {background:#e8e4cb}
 }
 #box .game6 .rank14 .rank-held .rank-card,
 #box .game6 .rank14:not(.rank-dragging) [aria-pressed=true] .rank-card {
-  background-color: #376762;
-  box-shadow: inset 0 0 0 2px #ffd17a,0 2px 1px #080f1666,0 9px 14px #000d18ad;
-  z-index: 4;
+  color:#fff7e6;
+  background:#0c3033;
+  box-shadow:0 3px 6px #362a1b40;
+  z-index:4;
 }
-#box .game6 .rank14 .rank-drop > b {
-  color: #093639;
-  background: #ffcd79;
+#box .rank14 .rank-held .rank-card svg,
+#box .rank14 [aria-pressed=true] .rank-card svg {color:#ffcf74}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.pause) .rank-dragging .row14:not(.rank-held) .rank-card {
+    transition:transform 125ms ease;
+  }
+}
+@media (max-height:710px) {
+  #box .game6 .rank-count {margin:8px 0 5px}
+  #box .game6 .clues14 {gap:3px}
+  body #box .game6 .clues14 + .cue {margin:8px 0}
+  body #box .game6 .rank14 + .control {margin:3px auto 0}
+}
+@media (max-height:620px), (max-width:349px) {
+  #box .game6 .rank-count {font-size:14px}
+  #box .game6 .clues14 {font-size:13px}
+  #box .game6 .rank14 .rank-card {padding-right:3px;gap:7px}
+  #box .game6 .rank14 .rank-card .paperProp {width:38px}
+  #box .rank14 .row14 {min-height:44px}
+  #box .rank14 .rank-card strong {font-size:14px}
 }
 #box .rank-reveal {
   --icon: clamp(32px, 9.5vw, 42px);
   --indent: calc(var(--icon) + 8px);
   font-variant-numeric: tabular-nums;
 }
-#box .rank-reveal .paperProp {width: var(--icon)}
-#box .rank-reveal .eyeUnits {color:#dae9dd;margin-bottom:15px}
+#box .rank-reveal .paperProp {width: var(--icon);border-radius:0}
+#box .rank-reveal .eyeUnits {color:#dae9dd;margin-bottom:15px;text-wrap:balance}
 #box .rank-label {
   display:flex;
   justify-content:space-between;
@@ -203,6 +207,7 @@
   color:#e4efdf;
 }
 #box .rank-fact + .rank-fact {margin-top:11px}
+#box .rank-reveal .eyeTrack i {box-shadow:none}
 #box .rank-fact .eyeTrack i {background:#94b1ac}
 #box .rank-mine + .rank-fact {color:var(--answer);font-weight:680}
 #box .rank-mine + .rank-fact > div {position:relative}

@@ -447,34 +447,13 @@ const sc = $('#scape'),
   box = $('#box'),
   todayEl = $('#date')
 const captions = [
-  [
-    'Первый дубль',
-    'Лена решила снять короткое кино про соседей. На первой записи Мандарин стащил звезду, наступил на клавиатуру и убежал к Зое на кухню',
-  ],
-  [
-    'Почти пряник',
-    'Зоя потянулась за пряником в форме звезды. А он пополз к краю стола. Из-под скатерти торчали кошачьи усы',
-  ],
-  [
-    'Выше, Костя!',
-    'Костя решил снять гирлянду на фоне телевизора. Мандарина в кадре интересовало другое – звезда на башне. Потом он посмотрел на потолок',
-  ],
-  [
-    'Лишний багаж',
-    'Зоя и ее внук Костя уехали навестить родных. Лена пересмотрела запись и остановила кадр на чемодане. Что за золотая ленточка?',
-  ],
-  [
-    'Междугородний',
-    'Лена обзвонила родню. Пока все проверяли багаж, из-под телефонного столика высунулся Мандарин. Со звездой в зубах',
-  ],
-  [
-    'Следы на лестнице',
-    'Костя привез мандарины. Один выскользнул из пакета и укатился к лестнице. Там, на снегу, Костя разглядел цепочку следов до самой крыши',
-  ],
-  [
-    'Елка на весь двор',
-    'Соседи вышли смотреть фильм и увидели, что задумал Мандарин. Этажи стали ветками, окна – игрушками. Такую елку видно из каждого подъезда',
-  ],
+  ['Первый дубль', 'Лена включила камеру. Мандарин стащил звезду с елки, пробежался по клавиатуре и был таков. Весь рейтинг у Лены на экране перемешался.'],
+  ['Почти пряник', 'Зоя уже потянулась за пряником в форме звезды, а он вдруг пополз к краю стола. Из-под скатерти торчали усы.'],
+  ['Выше, Костя!', 'Костя снимал гирлянду на фоне телевизора. На экране горела звезда на башне. Мандарин посмотрел на нее, потом на потолок. И снова на звезду.'],
+  ['Лишний багаж', 'Зоя с внуком Костей уже уехали к родным. Лена пересмотрела запись. А что это за золотая ленточка торчит из чемодана?'],
+  ['Междугородний', 'Лена дозвонилась до Зои. Пока та рылась в чемодане, из-под столика у Лены выглянул Мандарин. Звезду он все еще держал в зубах.'],
+  ['Следы на лестнице', 'Костя вернулся с пакетом мандаринов. Один укатился на лестницу. Там, на снегу, отпечатались кошачьи лапы. Следы вели на крышу.'],
+  ['Елка на весь двор', 'Соседи вышли во двор смотреть кино. А над крышей зажглась пропавшая звезда. Снизу дом с гирляндами и вправду был похож на елку.'],
 ]
 const changed = [
   'Лена успела сдать выпуск',
@@ -945,7 +924,7 @@ function drawHouse() {
     hunt === 6 ? '31 декабря   /   На крыше' : active + 25 + ' декабря    /    ' + (active + 1) + ' этаж из 7'
   $('#week').textContent = 'Альбом · ' + visibleCards() + '/7'
   $('#week').setAttribute('aria-label', 'Альбом. Карточек ' + visibleCards() + ', историй ' + photos().length)
-  $('#myType').textContent = persona.get() ? 'Мой типаж →' : 'Мой типаж · '+playedCount()+'/7'
+  $('#myType').textContent = persona.get() ? 'Мой типаж' : 'Мой типаж · '+playedCount()+'/7'
   outside()
   roofEvent()
 }
@@ -1124,7 +1103,7 @@ function followScroll() {
   if (!modal.hidden || hunt >= 0 || hiddenChapter() >= 0) return
   settleFloor = setTimeout(() => {
     const next = Math.min(day, Math.round(lightFloor))
-    if (!modal.hidden || hunt >= 0 || hiddenChapter() >= 0 || next < 0 || next === focusDay) return
+    if (!modal.hidden || adjustingSize || hunt >= 0 || hiddenChapter() >= 0 || next < 0 || next === focusDay) return
     focusDay = next
     firstVisit13 = false
     state.lastDay = next
@@ -1277,11 +1256,11 @@ const foodsDay = ['Услуги повара', 'Оформление новог�
 const cameos = [
   'Звезда? Какая звезда?',
   'А рыба точно вся для салата?',
-  'А если я сам засвечусь в кадре?',
-  'Я в чемодане. Билет тоже нужен?',
-  'Мяу! Звезда? Сейчас поищу',
-  'Выше, еще выше! Дотянусь до звезды?',
-  'А меня поздравишь первым?',
+  'Огоньки я люблю. Мигающие ловить проще.',
+  'Я бы в Мурманске выспался.',
+  'У меня под окном батарея. Переезжай.',
+  'На эту елку я бы залез. А слезать как?',
+  'Когда у нас полночь, я обычно уже на столе.',
 ]
 function petArt(trigger = -1, starred = true) {
   return winterCat(trigger, starred)
@@ -1292,7 +1271,6 @@ let petN = 0
 let friendTimer
 friend.onclick = () => {
   if (hunt >= 0 || !modal.hidden) return
-  if (dock13.classList.contains('catBubble')) dock13.hidden = true
   const t = [3, 2, 0, 5, 6, 4, 1][petN % 7]
   petN++
   friend.innerHTML =
@@ -1300,6 +1278,7 @@ friend.onclick = () => {
   clearTimeout(friendTimer)
   friendTimer = setTimeout(() => {
     friend.innerHTML = petArt()
+    if (modal.hidden) renderDock13()
   }, 1850)
   toast(
     petN % 3 === 1
@@ -1331,7 +1310,8 @@ function paw11() {
 }
 function gameTitle(j) {
   const pet = '<button class="pet11" data-cmd="pet" aria-label="Погладить Мандарина"><span class="miniCat">' + theatre.badge(j) + '</span></button>'
-  return '<div class="withPet">' + pet + '<h2>' + titles[j] + '</h2></div><div id="mew" role="status" hidden></div>'
+  const headline = j !== 1 ? titles[j] : game.checkout ? 'Сколько стоит стол?' : 'В холодильнике'
+  return '<div class="withPet"><h2>' + headline + '</h2>' + pet + '</div><div id="mew" role="status" hidden></div>'
 }
 let petTimer11
 function pingPet(btn) {
@@ -1487,8 +1467,8 @@ function score11(j) {
     extra = ['Оливье', 'Шуба', 'Бутерброды'][r.dish] + ' ≈ ' + Math.round((d.price / 11600) * 100) + '% чека'
     line = (n === r.min ? 'Без лишних ходов! ' : '') + d.name + ' – ' + fmt(d.price) + ' ₽'
   } else if (j === 2) {
-    metric = 'Угадано городов — ' + r.correct + ' из 3'
-    line = 'Гирлянда на фасаде зажглась. Лидер по сумме объявленных закупок — Санкт-Петербург'
+    metric = 'Города — ' + r.correct + ' из 3'
+    line = 'Больше всего на украшения заложил Петербург'
   }
   if (extra) metric += ' · ' + extra
   return { metric, line }
@@ -1508,8 +1488,8 @@ function summary() {
   let rows = dayResults11()
   const profile = persona.html()
   const next = Array.from({length:day+1},(_,i)=>i).find(i=>!Number.isInteger(state.runs?.[i]?.accuracy))
-  const progress = '<h2>Как у тебя с интуицией?</h2>' + eyeSummary(rows) +
-    '<p class="typeHint">Пройди семь игр и узнай свой новогодний типаж. У тебя '+playedCount()+' из 7.</p>' +
+  const progress = '<h2>' + (rows.length ? 'Мои ответы' : 'Кто ты в этом доме?') + '</h2>' + eyeSummary(rows) +
+    '<p class="typeHint">'+(rows.length ? 'Пройдено ' + playedCount() + ' из 7. ' : '') + 'Пройди все дни, и Мандарин нарисует твой новогодний портрет.</p>' +
     (next != null ? actions(ctl('Открыть '+(25+next)+' декабря', 'resumeType'+next)) : '')
   const contents = rows
     .map(
@@ -1528,13 +1508,12 @@ function summary() {
     .join('')
   display(
     '<div class="postcard sum11">' + (profile || progress) +
-      (rows.length ? '<p class="lastScore11">Учитываем последнее прохождение каждого дня</p>' : '') +
+      (rows.length ? '<p class="lastScore11">Если играешь повторно, засчитываем последний ответ.</p>' : '') +
       (contents ||
-        storyArt(0, true) +
-          '<p>Сыграй в любом открытом окне. Здесь появятся твои результаты и факты дня</p>') +
+        storyArt(0, true)) +
       '</div>' +
       actions(
-      rows.length ? ctl('Сохранить итоги ↓', 'mypng', 'alt') : '',
+      rows.length ? ctl('Сохранить ответы по дням', 'mypng', 'alt') : '',
         ctl('В альбом', 'album', 'alt'),
       ) +
       (day === 6 && unlocked(6) ? ctl('Смотреть салют', 'fire', 'mini') : ''),
@@ -1635,7 +1614,7 @@ const quiz = [
   },
 ]
 const act = (s, t, c = 'primary') => '<button class="' + c + '" data-act="' + t + '">' + s + '</button>'
-function show(content) {
+function show(content, keepSheetFocus = false) {
   box.classList.remove('justPlayed')
   if (!houseMenu.hidden) setHouseMenu(false)
   document.body.classList.add('inside13')
@@ -1654,12 +1633,27 @@ function show(content) {
   $('#premiere').inert = true
   $('#toast').hidden = true
   box.scrollLeft = 0
-  const closeIcon = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M5 5l14 14M19 5 5 19"/></svg>'
-  const back = '<button class="back" data-act="close" aria-label="К дому">' + closeIcon + '<span class="srOnly">К дому</span></button>'
-  const date = mode === 'game' ? '<span class="meta">' + (current + 25) + ' декабря</span>' : ''
-  box.innerHTML = (mode === 'intro' ? '' : '<div class="line">' + date + back + '</div>') + content
+  const arrow = '<svg aria-hidden="true" width="24" height="16" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 1 1 8l7 7M1 8h22"/></svg>'
+  const back = '<button class="back" data-act="close" aria-label="К дому">' + arrow + 'К дому</button>'
+  const dated = ['game', 'facts', 'story'].includes(mode)
+  const date = dated ? '<span class="issueDate"><b>' + (25+current) + '</b> декабря</span>' : '<span class="issueName">Новый год на глаз</span>'
+  box.dataset.sheet = dated ? 25 + current : ''
+  box.innerHTML = (mode === 'intro' ? '' : '<div class="line">' + back + date + '</div>') + content
+  // Put the date in the running head, keeping only the actual score by the chart.
+  const kicker = box.querySelector('.eyeKicker')
+  if (kicker) {
+    const points = state.runs?.[current]?.accuracy
+    if (mode === 'facts' && Number.isInteger(points)) {
+      kicker.textContent = points + ' из 100'
+      kicker.setAttribute('aria-label', 'За точность ответа ' + points + ' баллов из 100')
+      box.querySelector('.issueDate').before(kicker)
+    } else kicker.remove()
+  }
   modal.scrollTop = 0
-  box.querySelector('.back, .primary')?.focus({ preventScroll: true })
+  if (!keepSheetFocus || mode !== 'game') {
+    box.tabIndex = -1
+    box.focus({preventScroll:true})
+  }
   launch.back(true)
 }
 const suspended = { ...(state.drafts || {}) }
@@ -1761,11 +1755,11 @@ function display(code, keep = false) {
   let last = modal.scrollTop,
     old = keep ? document.activeElement?.dataset?.cmd : null,
     opened = keep && box.querySelector('details[open]')?.open
-  show(code)
+  show(code, !!old)
   if (keep) {
     if (opened && box.querySelector('details')) box.querySelector('details').open = true
     modal.scrollTop = last
-    if (old) box.querySelector('[data-cmd="' + old + '"]:not(:disabled)')?.focus({ preventScroll: true })
+    if (old) (box.querySelector('[data-cmd="' + old + '"]:not(:disabled)') || box).focus({ preventScroll: true })
   }
 }
 
@@ -1795,13 +1789,14 @@ function helpHome() {
   mode = 'help'
   current = day
   display(
-    '<p class="storyIntro">Насколько хорошо ты представляешь, как Россия встречает Новый год? Проверь интуицию в семи играх и узнай свой новогодний типаж.</p>' +
-      '<h2>Новый год на глаз</h2><div class="steps"><div><b>1</b><span>' +
-      (launch.free
-        ? 'Все семь окон открыты. Листай дом или выбери дату в меню. Чем выше этаж, тем темнее на улице.'
-        : 'С 25 по 31 декабря в доме загорается по окну в день. Листай дом и выбирай любую открытую дату.') +
-      '</span></div><div><b>2</b><span>Сыграй и попробуй угадать цифру. Сравни ответ с данными и вызови друга</span></div><div><b>3</b><span>Хочешь узнать, куда кот унес звезду? После игры загляни в окна без дат. Встретишь Мандарина – коснись его</span></div></div><p>Пройди игру за 31 декабря и закрой карточку, чтобы увидеть салют над домом.</p>' +
-      actions(ctl('К окну ' + (25 + focusDay) + ' декабря', 'goNow'), ctl('Альбом', 'album', 'alt')) +
+    '<h2>Как играть</h2>' +
+      '<p>Кот Мандарин стащил звезду с елки. Лена как раз снимала соседей и поймала в кадре кончик хвоста.</p>' +
+      '<div class="howStrip" aria-hidden="true">' + [0,1,6].map(j=>'<div>'+paperRoom(j)+'</div>').join('') + '</div>' +
+      '<p>' + (launch.free ? 'Открой любое окно с датой.' : 'С 25 по 31 декабря каждый день открывается новое окно.') +
+      ' В каждой комнате своя задача. После игры сравни свой ответ с данными.</p>' +
+      '<p>А теперь загляни в темные окна. Найдешь Мандарина — в альбоме появится кадр из фильма.</p>' +
+      '<p>Закроешь последнее окно 31 декабря — над крышей вспыхнет салют.</p>' +
+      actions(ctl((unlocked(focusDay) ? 'Ответ за ' : 'Открыть ') + (25 + focusDay) + ' декабря', 'goNow')) +
       (launch.preview
         ? actions(ctl('Пост дня', 'demoPost', 'mini'), ctl('Сбросить демо', 'fresh', 'mini'))
         : ''),
@@ -2023,14 +2018,14 @@ function fridge(msg = '') {
   let note =
     msg ||
     (p === -1
-      ? 'Двигай продукты, чтобы освободить выделенный квадрат.'
+      ? 'Сдвигай продукты, пока не освободишь квадрат в красной рамке.'
       : available.some(Boolean)
-        ? foods[p] + ' · сдвинь на одну клетку по стрелке'
-        : 'Тесно! Выбери продукт рядом со свободной клеткой')
+        ? foods[p] + '. Проведи пальцем или нажми на стрелку.'
+        : 'Здесь тесно. Попробуй сдвинуть соседний продукт.')
   panel(
     '<div class="bowl">' +
       glyph(5 + g.dish) +
-      '<b>Место для ' +
+      '<b>Нужно место для ' +
       dishes11[g.dish].for +
       '</b><span class="square4"></span><b>2 × 2</b></div>' +
       cue(k !== undefined ? 'Все поместилось!' : note) +
@@ -2072,6 +2067,21 @@ function fridge(msg = '') {
   if (p >= 0 && !msg) theatre.snack(p)
   let s = $('#shelf'),
     down = null
+  // Empty cells along the selected product are additional touch targets.
+  if (p >= 0 && p < 4) {
+    const currentCells = slots(p, g.s[p])
+    available.forEach((result,dir) => {
+      if (!result) return
+      const next = slots(p,result[p]).filter(c => !currentCells.includes(c))
+      next.forEach(cell => {
+        const node=s.children[cell]
+        node.className = 'stepHere' + (g.tip===dir ? ' showStep' : '')
+        node.textContent = dirs[dir]
+        node.setAttribute('aria-hidden','true')
+        node.onclick = () => moveShelf(dir)
+      })
+    })
+  }
   s.onpointerdown = (e) => {
     let b = e.target.closest('.piece')
     if (b && b.dataset.cmd.startsWith('pick')) {
@@ -2085,7 +2095,8 @@ function fridge(msg = '') {
     down = null
     let dx = e.clientX - x,
       dy = e.clientY - y
-    if (i === 4 || Math.max(Math.abs(dx), Math.abs(dy)) < 20) return
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return
+    if (i === 4) return fridge('Банка примерзла к полке. Попробуй сдвинуть что-нибудь еще.')
     g.pick = i
     g.suppress = performance.now() + 100
     moveShelf(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 0) : dy > 0 ? 3 : 2)
@@ -2098,7 +2109,8 @@ function moveShelf(k) {
   let g = game,
     s = slide(g.s, g.pick, dxy[k])
   g.tip = -1
-  if (!s) return fridge('Нет места. Выбери продукт у пустой клетки')
+  if (!s) return fridge('В эту сторону места нет. Попробуй другую.')
+  const from = box.querySelector('.pc'+g.pick)?.getBoundingClientRect()
   g.moves.push(g.s)
   g.s = s
   if (gap(g.s) !== undefined) {
@@ -2109,6 +2121,11 @@ function moveShelf(k) {
     return priceQuestion()
   }
   fridge()
+  const moved = box.querySelector('.pc'+g.pick)
+  if (from && moved?.animate && !paused) {
+    const to = moved.getBoundingClientRect()
+    moved.animate([{transform:'translate('+(from.x-to.x)+'px,'+(from.y-to.y)+'px)'},{transform:'translate(0,0)'}],{duration:165,easing:'ease-out'})
+  }
 }
 function coldHint() {
   game.used = true
@@ -2134,13 +2151,13 @@ function filmShow(n = 0) {
   let finished = state.cats.includes(6)
   game.frame13 = n
   const sub = [
-    'Лена снимала елку для фильма о соседях. В кадр попал хвост, и звезда пропала',
-    'Зоя приняла звезду за пряник. Пока из-под скатерти не показались усы',
-    'Костя заметил, как Мандарин смотрит на звезду на башне. И все время задирает голову',
-    'Зоя и Костя уже на вокзале, когда Лена замечает в записи золотую ленту на чемодане',
-    'Пока родные проверяли чемоданы, Лена заметила под столиком Мандарина. Со звездой в зубах',
-    'Костя вернулся с мандаринами. Один укатился на лестницу. На снегу остались следы лап',
-    finished ? 'Теперь звезду видно со всего двора!' : 'Мандарин ждет на крыше',
+    'Лена снимала елку. В кадре мелькнул хвост, и звезда пропала.',
+    'Зоя приняла звезду за пряник. Но у пряников вроде бы нет усов.',
+    'Костя заметил, что Мандарин то смотрит на звезду на башне, то задирает голову к потолку.',
+    'Зоя с Костей уже на вокзале. Лена ставит запись на паузу. Из чемодана торчит золотая лента.',
+    'Пока Зоя ищет звезду в чемодане, Мандарин выглядывает из-под столика у Лены. Вот же она, у него в зубах!',
+    'Костя идет за укатившимся мандарином и находит на лестнице следы лап.',
+    finished ? 'Вот зачем Мандарину понадобилась звезда. Теперь у нас елка высотой с дом!' : 'Мандарин ждет на крыше.',
   ]
   if (n === 6 && !finished) return openRoof()
   display(
@@ -2201,12 +2218,12 @@ function facts(justPlayed = false) {
   if (j === 1) shelfIndex = state.runs?.[1]?.dish ?? 0
 
   const complete = !!persona.get()
-  const primary = j === 6 ? actions(ctl('К салюту', 'home')) : ''
-  const typeLink = complete ? ctl('Мой типаж →', 'summary', 'getType') : ''
+  const primary = j === 6 ? actions(ctl('Смотреть салют', 'home')) : ''
+  const typeLink = complete && j !== 6 ? ctl('Мой типаж', 'summary', 'getType') : ''
   let save =
     j < 3
-      ? '<a download="NSD-' + (25 + j) + '.png" href="' + cards[j] + '">Сохранить PNG ↓</a>'
-      : ctl('Сохранить PNG ↓', 'cardpng', 'alt')
+      ? '<a download="NSD-' + (25 + j) + '.png" href="' + cards[j] + '">Скачать инфографику</a>'
+      : ctl('Скачать инфографику', 'cardpng', 'alt')
   let bonus =
     j === 1
       ? ctl(dishes11[(shelfIndex + 1) % 3].button, 'again', 'mini')
@@ -2219,9 +2236,9 @@ function facts(justPlayed = false) {
       primary + typeLink + duelActions(j) +
       '<details class="dataFull"><summary>Данные и источники</summary>' +
       article12(j) + actions(save) + revealExtra(j) + '</details>' +
-      '<details class="otherActions"><summary>Ещё</summary><div class="extras11 asks13">' +
-      (j === 0 ? ctl('Загадать другу ↓', 'friendcard13', 'mini') : '') +
-      (bonus || ctl(j === 0 ? 'Попробовать еще раз' : 'Еще одна партия', 'replay', 'mini')) +
+      '<details class="otherActions"><summary>Еще</summary><div class="extras11 asks13">' +
+      (j === 0 ? ctl('Скачать загадку', 'friendcard13', 'mini') : '') +
+      ctl('Сыграть еще раз', 'replay', 'mini') + bonus +
       (j === 6 ? ctl(has ? 'Смотреть фильм' : 'Смотреть премьеру', 'movie0', 'mini') : '') +
       '</div>' +
       foot +
@@ -2237,7 +2254,7 @@ function album() {
   current = day
   let n = photos().length
   display(
-    '<h2>Альбом дома</h2><p>Карточки открываются после игры. Снимки Мандарина – когда заметишь его в окне</p><div class="albumHead"><span>Дата</span><span>Карточки · ' +
+    '<h2>Альбом дома</h2><p>За каждую игру получаешь график. Найдешь Мандарина в темном окне — еще и снимок.</p><div class="albumHead"><span>Дата</span><span>Карточки · ' +
       visibleCards() +
       '/7</span><span>Истории · ' +
       n +
@@ -2251,13 +2268,13 @@ function album() {
           (j > day
             ? '<small>Откроется ' + (25 + j) + ' декабря</small>'
             : ctl(
-                unlocked(j) ? '✓ Карточка' : suspended[j] ? 'Продолжить' : 'К игре →',
+                unlocked(j) ? 'График' : suspended[j] ? 'Продолжить' : 'Играть',
                 'next' + j,
                 unlocked(j) ? 'collected' : 'play',
               ) +
               (unlocked(j)
                 ? state.cats.includes(j)
-                  ? ctl('✓ История', 'chapter' + j, 'collected')
+                  ? ctl('Снимок', 'chapter' + j, 'collected')
                   : j === 6
                     ? ctl('К премьере', 'hunt6', 'play')
                     : ctl('Кот в окне', 'look13_' + j, 'play')
@@ -2268,7 +2285,7 @@ function album() {
       (n > 1
         ? actions(ctl(n === 7 ? 'Прочитать всю историю' : 'Читать по порядку', 'chapter' + photos()[0]))
         : '') +
-      actions(ctl('К дому', 'close'), ctl('Мои итоги', 'summary', 'alt')) +
+      actions(ctl('Мои итоги', 'summary', 'alt')) +
       ctl('Как играть?', 'howhome', 'mini'),
   )
 }
@@ -2348,7 +2365,7 @@ box.addEventListener('click', (e) => {
     g.price = n
     return win()
   }
-  if (a.startsWith('resumeType')) return openDay(n,true)
+  if (a.startsWith('resumeType')) return openDay(n, unlocked(n))
   if (a === 'hintRank') {
     g.used = true
     g.tip = rankTip14(g.steps)
@@ -2398,7 +2415,7 @@ box.addEventListener('click', (e) => {
 
   if (a.startsWith('pick')) {
     if (performance.now() < g.suppress) return
-    if (n === 4) return fridge('Банка примерзла к полке. Двигай другие продукты')
+    if (n === 4) return fridge('Банка примерзла. Придется двигать остальное.')
     g.pick = n
     g.tip = -1
     return fridge()
@@ -2434,6 +2451,7 @@ box.addEventListener('click', (e) => {
     state = { seen: {}, cats: [], guess: {}, rec: {}, played: {} }
     petN = 0
     friend.innerHTML = petArt()
+    if (modal.hidden) renderDock13()
     shelfIndex = 0
     for (let k in suspended) delete suspended[k]
     chooseSpots(oldPath)
@@ -2469,11 +2487,11 @@ document.addEventListener('keydown', (e) => {
   if (!modal.hidden) {
     if (e.key === 'Escape') return leaveScreen()
     if (e.key === 'Tab') {
-      let btns = [...box.querySelectorAll('button,a,input,summary')].filter((b) => b.offsetParent)
+      let btns = [...box.querySelectorAll('button:not(:disabled),a,input,summary,[tabindex="0"]')].filter((b) => b.offsetParent)
       if (document.activeElement === btns.at(-1) && !e.shiftKey) {
         e.preventDefault()
         btns[0].focus()
-      } else if (document.activeElement === btns[0] && e.shiftKey) {
+      } else if ((document.activeElement === btns[0] || document.activeElement === box) && e.shiftKey) {
         e.preventDefault()
         btns.at(-1).focus()
       }
@@ -2493,7 +2511,7 @@ let firstVisit13 = !state.welcomed,
   completion13 = false
 const dock13 = $('#dock'),
   mystery13 = [
-    'Лена сдает выпуск',
+    'Лена готовит выпуск',
     'У Зои на кухне',
     'Костя снимает огни',
     'На Север за солнцем',
@@ -2619,12 +2637,14 @@ function renderDock13() {
     return
   }
   let hint = ''
-  if (!canSave13) hint = 'Прогресс сохранится только до закрытия игры'
-  else if (firstVisit13 && !unlocked(f)) hint = 'Как Россия встречает Новый год? Проверь чутье. Жми '+(25+f)
-  else if (!unlocked(f) && suspended[f]) hint = 'Продолжим? Нажми на окно ' + (25+f)
-  dock13.hidden = !hint
+  if (!canSave13) hint = 'После выхода прогресс пропадет'
+  else if (firstVisit13 && !unlocked(f)) hint = f === 0 ? 'Открой окно 25 или листай вверх' : 'Открой окно ' + (25+f)
+  else if (!unlocked(f) && suspended[f]) hint = (25+f) + ' декабря · Продолжить'
+  else hint = (25+f) + ' декабря' + (unlocked(f) ? ' · Посмотреть ответ' : ' · Открыть окно')
   dock13.className = 'catBubble'
-  dock13.textContent = hint
+  const title = firstVisit13 && !unlocked(f) ? 'Новый год на глаз' : titles[f]
+  dock13.innerHTML = '<button type="button" class="windowCaption"><b>'+title+'</b><span>'+hint+'</span></button>'
+  dock13.firstElementChild.onclick = () => openDay(f)
 }
 
 function postPreview13() {
@@ -2635,7 +2655,7 @@ function postPreview13() {
     [h, b, a] = posts13[j],
     art = j === 6 ? lastFrame10() : storyArt(j, j === 0)
   display(
-    '<div class="post13"><div class="postHead"><span>СЕМЬ ЭТАЖЕЙ<br>' +
+    '<div class="post13"><div class="postHead"><span>НОВЫЙ ГОД НА ГЛАЗ<br>' +
       (j + 25) +
       ' ДЕКАБРЯ</span>' +
       $('header>svg').outerHTML +
@@ -2819,7 +2839,7 @@ function sendCard13() {
     ctx.font = 'bold 30px "RS NEWS Sans Variable",Arial'
     ctx.fillText('НА САМОМ ДЕЛЕ', 765, 75, 272)
     ctx.font = 'bold 22px "RS NEWS Sans Variable",Arial'
-    ctx.fillText('СЕМЬ ЭТАЖЕЙ ДО НОВОГО ГОДА     /     31 ДЕКАБРЯ', 36, 1330)
+    ctx.fillText('НОВЫЙ ГОД НА ГЛАЗ     /     31 ДЕКАБРЯ', 36, 1330)
     ctx.fillText('t.me/infact_russia', 840, 1330, 200)
     let a = document.createElement('a')
     a.download = 'NSD-2027.png'
@@ -3026,18 +3046,34 @@ $('#audio').onclick = () => {
   togglePause()
   toast(paused ? 'Движение приостановлено' : 'Снег идет снова')
 }
-let resizer
-window.addEventListener('resize', () => {
+// Remeasure only the scenery. Keeping the sheet in place preserves every draft,
+// pointer handler and keyboard selection across rotation and Telegram resizes.
+let resizer, adjustingSize = false
+let geometry = ''
+function fitScreen() {
+  if (!$('#floor0')) return
+  const size = [sc.clientWidth, sc.clientHeight, building.clientWidth].join(':')
+  if (geometry === size) return
+  const first = !geometry
+  geometry = size
+  if (first) return
+  adjustingSize = true
+  clearTimeout(settleFloor)
   clearTimeout(resizer)
   resizer = setTimeout(() => {
-    const ratio = sc.scrollTop / Math.max(1, sc.scrollHeight - sc.clientHeight)
     outside()
     fitFx()
-    sc.scrollTop = ratio * Math.max(0, sc.scrollHeight - sc.clientHeight)
-    parallax()
-    if (day === 6) salute()
-  }, 130)
-})
+    seek(catFinal() || hunt === 6 ? 'top' : focusDay, true)
+    if (day === 6 && modal.hidden && catFinal()) salute()
+    adjustingSize = false
+  }, 70)
+}
+window.addEventListener('resize', fitScreen, {passive:true})
+if (typeof ResizeObserver === 'function') {
+  const sizeWatcher = new ResizeObserver(fitScreen)
+  sizeWatcher.observe(sc)
+  sizeWatcher.observe(building)
+}
 // Проверка интуиции после решения задачи с холодильником.
 function priceQuestion() {
   const q = quiz[1]
@@ -3050,7 +3086,7 @@ function priceQuestion() {
       q.q +
       '</h3><div class="prices">' +
       q.a.map((text, k) => ctl(text, 'price_' + k, 'price')).join('') +
-      '</div><p>Выбери сумму, чтобы открыть карточку.</p></div>',
+      '</div><p>Цены сравним с расчетом РИА Новости.</p></div>',
     false,
   )
 }
@@ -3121,6 +3157,7 @@ function initAdvent() {
     })
   }
   launch.connect()
+  fitScreen()
   if (!launch.free) {
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) refreshCalendar()

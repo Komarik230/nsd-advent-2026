@@ -1,0 +1,250 @@
+/* Полоса редакционного адвента. Светлая бумага, темная краска, киноварь. */
+body {
+  --inkprint: #0c3033;
+  --newsprint: #fff7e6;
+  --carmine: #a32b25;
+  --hairline: #15383949;
+  --bank: calc(clamp(52px,7.3dvh,69px) + var(--bottomInset));
+  --catSize: clamp(52px,min(18vw,8.5dvh),76px);
+  --edge: max(4.5%,calc(50% - 214px));
+  --gutter: clamp(14px,5.1vw,23px);
+}
+/* Нижний план закрывает край декорации. Зона прокрутки заканчивается над текстом. */
+body #scape {bottom:var(--bank);scroll-padding-top:56px;scroll-padding-bottom:16px}
+body #scape:after,body #scape:has(#railway:not(:empty)):after {height:11px}
+#snowbank {position:absolute;inset:auto 0 0;height:var(--bank);background:#f3f5ea;pointer-events:none;z-index:6}
+#snowbank svg {position:absolute;left:0;bottom:calc(100% - 11px)}
+body #friend {
+  left:var(--edge);bottom:calc(var(--bottomInset) - 2px);width:var(--catSize);
+  filter:drop-shadow(1px 2px 1px #163c4526);padding:0;
+}
+body main #dock.catBubble,body main #dock.clueBubble {
+  background:none;color:var(--inkprint);text-align:left;
+  bottom:var(--bottomInset);padding:0;box-shadow:none;border:0;border-radius:0;
+  inset-inline:calc(var(--edge) + var(--catSize) + 10px) var(--edge);
+  width:auto;max-width:none;transform:none;
+}
+body main #dock.catBubble {pointer-events:auto}
+#dock .windowCaption {
+  display:block;text-align:left;width:100%;padding:0;background:none;color:inherit;
+  min-height:46px;font:inherit;line-height:1.12;box-shadow:none;border:0;border-radius:0;
+}
+#dock .windowCaption b {display:block;letter-spacing:-.032em;font-size:clamp(18px,5.45vw,23px);font-weight:770}
+#dock .windowCaption span {display:block;margin-top:3px;color:#29474a;font-weight:470;font-size:clamp(13px,3.8vw,16px)}
+body main #dock.clueBubble {
+  inset-inline:var(--edge);min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;
+}
+body main #dock.clueBubble:before {content:'↟';font-size:24px;margin-right:8px;color:var(--carmine)}
+body main #dock.finalButtons:has(#filmReplay) {
+  bottom:var(--bottomInset);gap:0;max-width:100%;
+}
+body main #dock.finalButtons:has(#filmReplay) button:is(#finalType,#filmReplay,#launch13) {
+  background:transparent;border-radius:0;margin:0;
+  padding:0 clamp(11px,3vw,20px);color:var(--inkprint);font-weight:590;min-height:46px;
+}
+body main #dock.finalButtons:has(#filmReplay) button#finalType {color:var(--carmine);font-weight:740}
+body main #dock.finalButtons:has(#filmReplay) button+button {box-shadow:-1px 0 var(--hairline)}
+body #toast {bottom:calc(var(--bank) + 14px);border-radius:1px;box-shadow:0 2px 5px #172e3533}
+body>header #menuToggle {border-radius:2px;color:var(--inkprint);box-shadow:1px 2px #641f1b58;background:var(--newsprint)}
+body #menuShade,body.inside13 #modal {background:#081920bc;backdrop-filter:none}
+body #houseMenu {
+  color:var(--inkprint);background:var(--newsprint);border-radius:1px;
+  padding:21px 19px 9px;width:min(calc(100% - 28px),376px);box-shadow:2px 4px #bcae93,3px 8px 18px #01101744;
+}
+#houseMenu h1 {font-weight:775;font-size:clamp(23px,6.8vw,29px);letter-spacing:-.038em}
+body #houseMenu #premise {font-size:16px;font-weight:460;line-height:1.25;color:inherit;max-width:none;margin:9px 0 17px}
+body #houseMenu #date {font-variant-numeric:tabular-nums;color:#4f6262;font-size:14px}
+body #houseMenu #nav {border-block:1px solid var(--inkprint);gap:0;margin:6px 0 11px}
+body #houseMenu #nav button {border-radius:0;background:none;font-weight:640;font-size:17px}
+body #houseMenu #nav button[aria-current=true] {background:var(--carmine);color:var(--newsprint)}
+body #houseMenu #nav button[aria-current=true] span {background:var(--newsprint)}
+body #houseMenu #tools #myType {font-weight:650;color:var(--carmine)}
+body #houseMenu #tools button.utility {min-height:45px;padding:0}
+/* Одна страница на окно. На телефоне бумага занимает всю ширину. */
+body.inside13 #modal {
+  padding:0;scroll-padding:60px 0 12px;
+  padding-top:max(0px,env(safe-area-inset-top),var(--tg-content-safe-area-inset-top,0px));
+}
+body.inside13 #modal #box {
+  width:100%;max-width:490px;padding:0 var(--gutter) calc(12px + var(--bottomInset));
+  color:var(--inkprint);background-color:var(--newsprint);background-image:none;
+  margin:auto;overflow:visible;text-align:left;isolation:isolate;
+  border-radius:0;box-shadow:0 3px #bfac87,0 5px #f6e8cd,4px 12px 26px #03162266;
+}
+body #box:before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.062;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath d='M0 0H160V160H0Z' filter='url(%23grain)' opacity='1'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;
+}
+body.inside13 #modal #box>.line {
+  position:sticky;inset:0 0 auto;z-index:10;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:48px;padding:0;margin:0 0 clamp(10px,1.9dvh,18px);
+  color:var(--inkprint);background:var(--newsprint);border-bottom:1px solid var(--inkprint);
+}
+body.inside13 #modal #box .line .back {
+  display:flex;width:auto;height:44px;margin:0;align-items:center;gap:7px;line-height:1;
+  background:none;border-radius:0;letter-spacing:0;font-size:15px;font-weight:570;white-space:nowrap;
+}
+body #modal #box .line .back svg {width:20px;height:16px;flex-shrink:0}
+#box .line .issueDate {display:inline-flex;gap:5px;align-items:baseline;color:var(--carmine);font-size:16px;font-weight:620;letter-spacing:-.025em;white-space:nowrap}
+#box .line .issueDate b {font-weight:790;font-size:23px;letter-spacing:-.045em}
+#box .line .issueName {font-size:15px;font-weight:680;letter-spacing:-.02em;color:var(--carmine)}
+#box .line .eyeKicker {margin:0;color:#365757;letter-spacing:0;font-size:14px;font-weight:540;text-transform:none;font-variant-numeric:tabular-nums}
+body #modal #box .game6 >.withPet {margin:0 0 13px;gap:9px;min-height:44px;justify-content:space-between;align-items:center;position:relative}
+body #modal #box .game6 .pet11 {order:2;align-self:flex-end;background:none;width:48px;min-width:48px;height:46px}
+body #modal #box .game6 .miniCat {width:48px;height:46px;transform-origin:center bottom}
+body #modal #box .game6 .pet11:hover .miniCat {transform:rotate(5deg)}
+body #modal #box .withPet h2,body #modal #box .storyReveal h2,body #modal #box .eyeQuestion h2,
+body #modal #box>h2,body #modal #box .sum11>h2 {
+  padding:0;margin:0;color:var(--inkprint);font-size:clamp(28px,8.1vw,38px);
+  font-weight:770;line-height:1.01;letter-spacing:-.043em;text-align:left;text-wrap:pretty;
+}
+body #modal #box .storyReveal h2,body #modal #box .eyeQuestion h2 {margin-bottom:16px;font-size:clamp(25px,7.1vw,33px);line-height:1.04}
+body #modal #box .storyReveal .eyeDeck,body #modal #box .eyeQuestion .eyeDeck {
+  margin:12px 0;font-weight:450;font-size:clamp(16px,4.2vw,18px);line-height:1.31;letter-spacing:-.006em;
+}
+body #modal #box .eyePlot {border-radius:1px;background-color:var(--inkprint);box-shadow:none}
+body #modal #box .eyeVerdict {font-weight:640;font-size:16px}
+body #modal #box .catAside {
+  padding:0;margin:14px 0;gap:11px;font-size:16px;letter-spacing:-.012em;font-weight:535;line-height:1.2;
+}
+body #modal #box .catAside > span:first-child {flex-basis:45px}
+body #modal #box .game6 #mew {
+  position:absolute;top:108px;right:var(--gutter);left:var(--gutter);
+  padding:14px 15px;border-radius:0;box-shadow:2px 3px #0001;transform-origin:right top;
+  font-size:16px;font-weight:540;background:var(--inkprint);color:var(--newsprint);
+}
+body #modal #box :is(.primary,.alt,.actions a,.getType),body #modal #box .game6 button.primary {
+  min-height:48px;padding:11px 16px;line-height:1.17;border:0;border-radius:1px;
+  letter-spacing:-.012em;font-size:17px;font-weight:640;background:var(--carmine);color:#fff9ed;
+  box-shadow:none;text-decoration:none;
+}
+body #modal #box .game6 button.primary {width:100%;margin-top:14px}
+body #modal #box .game6 .actions button.primary {margin-top:0}
+body #modal #box :is(.primary,.alt):disabled,body #modal #box .game6 button.primary:disabled {
+  color:#566560;background:#e6e1d3;opacity:1;
+}
+body #modal #box :is(.alt,.actions a,.getType) {background:none;color:var(--inkprint);border:1px solid var(--inkprint)}
+body #modal #box .getType {color:var(--carmine);border-color:var(--carmine)}
+body #modal #box .actions {gap:9px;margin:14px 0 0}
+body #modal #box :is(.primary,.alt,.getType):not(:disabled):active {transform:translateY(1px)}
+body #modal #box :focus-visible,body #houseMenu :focus-visible {outline:3px solid #c05227;outline-offset:3px}
+body #modal #box .game6 .control .tip {
+  border-radius:0;background:none;padding:0 14px;
+  text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;font-weight:540;
+}
+body #modal #box .game6 .control button {border-radius:0;background:none}
+body #modal #box .dataFull>summary,body #modal #box .otherActions>summary {
+  color:var(--inkprint);font-size:15px;min-height:44px;font-weight:560;
+  list-style:none;text-align:left;padding:13px 0;
+}
+body #modal #box .otherActions>summary {text-align:right}
+body #modal #box summary::-webkit-details-marker {display:none}
+body #modal #box :is(.dataFull,.otherActions)>summary:after {content:"＋";margin-left:7px;color:var(--carmine)}
+body #modal #box :is(.dataFull,.otherActions)[open]>summary:after {content:"−"}
+body #modal #box .dataFull,body #modal #box .otherActions {border-top:1px solid var(--hairline);margin:0}
+body #modal #box .howStrip {display:flex;gap:12px;justify-content:center;margin:18px 0}
+#box .howStrip>div {position:relative;flex:1;aspect-ratio:3/3.7;border-radius:50% 50% 0 0 / 39% 39% 0 0}
+body #modal #box .howStrip~p,body #modal #box h2+p {font-size:16px;line-height:1.33;margin:14px 0}
+body #modal #box .album button {border-radius:0;font-weight:560;box-shadow:none}
+#box .sum11 .eyeTotal b {color:var(--carmine)}
+#box .sum11 .eyeTotal {color:var(--inkprint)}
+@media(max-width:500px){
+  body.inside13 #modal {background:var(--newsprint)}
+  body.inside13 #modal #box {
+    min-height:100%;box-shadow:none;margin:0 auto;
+  }
+}
+@media(max-width:350px) {
+  body {--gutter:14px}
+  body #modal #box .game6 .pet11,body #modal #box .game6 .miniCat {width:44px;min-width:44px;height:44px}
+  #box .line .issueDate {font-size:14px}
+  #box .line .issueDate b {font-size:20px}
+  #box .line .eyeKicker {font-size:13px}
+  body #modal #box .line .back {font-size:14px}
+}
+@media(max-height:725px){
+  body.inside13 #modal #box {padding-bottom:var(--bottomInset)}
+  body.inside13 #modal #box>.line {margin-bottom:9px;min-height:44px}
+  body #modal #box .game6>.withPet {margin-bottom:8px}
+  body #modal #box .withPet h2 {font-size:clamp(24px,6.75vw,30px)}
+  body #modal #box .game6 button.primary {margin-top:10px}
+}
+@media(min-width:501px){
+  body.inside13 #modal {padding:12px;scroll-padding-top:54px}
+}
+
+
+/* Магниты на полке. Маски очерчивают бумажные фигурки на общем листе props. */
+#modal #box:focus {outline:0}
+body #modal #box .pawShelf {width:min(100%,46dvh,385px);margin:14px auto 0}
+#box #shelf {background:#123d40;padding:7px;gap:4px;border-radius:1px;box-shadow:none}
+#box #shelf>div {background:#759697;box-shadow:inset 0 2px #0e484752;border-radius:1px}
+#box #shelf button.piece:not(.pc5) {
+  color:var(--inkprint);background:#eee5cc;border:none;box-shadow:0 2px 0 #976944;gap:2px;
+  padding:1px;border-radius:1px;font-weight:600;line-height:1.04;font-size:clamp(12px,3.55vw,15px);
+}
+#box #shelf .piece:not(.pc5) .paperProp {max-height:106px;max-width:90%;height:64%;border-radius:0;opacity:1}
+#box #shelf button.pc1:not(.pc5) {flex-direction:row;gap:13px}
+#box #shelf button.pc1 .paperProp {height:95%}
+#box #shelf button.pc4:not(.pc5) {background:#cfdee0;color:#173c42;cursor:default}
+#box #shelf .pc0 .paperProp {clip-path:polygon(57% 2%,65% 4%,69% 9%,67% 16%,58% 21%,57% 24%,60% 31%,58% 35%,54% 26%,50% 24%,50% 29%,55% 33%,55% 36%,73% 39%,81% 43%,81% 46%,87% 46%,91% 48%,91% 53%,85% 58%,79% 63%,77% 81%,73% 86%,63% 89%,48% 91%,29% 89%,20% 84%,18% 63%,11% 61%,5% 56%,5% 50%,11% 46%,15% 46%,15% 43%,23% 39%,41% 36%,40% 32%,43% 29%,50% 28%,50% 23%,51% 17%,59% 12%,61% 7%)}
+#box #shelf .pc1 .paperProp {clip-path:polygon(3% 45%,12% 38%,25% 30%,36% 28%,47% 21%,61% 20%,59% 33%,74% 43%,85% 33%,95% 29%,89% 49%,95% 68%,85% 64%,74% 55%,61% 64%,62% 70%,51% 67%,42% 68%,40% 75%,31% 66%,20% 63%,10% 58%,3% 49%,11% 50%)}
+#box #shelf .pc2 .paperProp {clip-path:polygon(23% 30%,35% 15%,35% 6%,69% 8%,69% 16%,79% 28%,79% 76%,59% 87.6%,23% 82%)}
+#box #shelf .pc3 .paperProp {clip-path:polygon(9% 51%,29% 31%,36% 31%,39% 27%,38% 25%,54% 11%,64% 15%,73% 22%,84% 31%,83% 67%,10% 84%,10% 76%,13% 73%,13% 70%,10% 68%)}
+#box #shelf .pc4 .paperProp {clip-path:polygon(22% 9%,28% 6%,43% 4%,68% 5%,75% 8%,75% 16%,82% 23%,77% 25%,82% 35%,82% 75%,78% 84%,69% 88%,41% 89%,23% 86%,16% 78%,15% 37%,21% 25%,16% 22%,22% 16%)}
+#box #shelf .piece.chosen:not(.pc5) {background:#ffd47d;outline:2px solid #fff4d7;outline-offset:-4px}
+#box #shelf .aim14 {border:3px dashed #bb2c1e;box-shadow:inset 0 0 0 1px #fff3da,0 0 0 1px #fff3da;border-radius:0}
+#box #shelf .stepHere {display:grid;place-items:center;cursor:pointer;background:#cbe1df;color:#163e40;font-size:23px}
+#box #shelf .stepHere.showStep {background:#ffcf74}
+body #modal #box .game6 .bowl {gap:8px;line-height:1.12}
+#modal #box .bowl b {font-weight:620;font-size:16px}
+#modal #box .pawShelf+.arrows button {background:none;border-radius:0;font:inherit;font-size:23px;color:var(--inkprint);padding:0 8px;min-width:44px;min-height:44px}
+#modal #box .pawShelf+.arrows button.hit {color:var(--carmine);background:#f8dfac}
+body #modal #box .game6 .checkout {padding:0;background:none;color:var(--inkprint);text-align:left}
+body #modal #box .checkout h3 {font-size:clamp(19px,5.6vw,23px);line-height:1.15;text-align:left;margin:18px 0}
+body #modal #box .game6 .prices {display:grid;grid-template-columns:1fr;margin:18px 0 12px;gap:0;border-top:1px solid var(--inkprint)}
+body #modal #box .game6 .prices .price {
+  display:flex;align-items:center;justify-content:space-between;line-height:1.15;letter-spacing:-.02em;
+  min-height:58px;background:transparent;color:var(--inkprint);border:0;border-bottom:1px solid var(--hairline);
+  padding:0 4px;box-shadow:none;border-radius:0;font-size:21px;text-align:left;font-weight:620;
+}
+body #modal #box .game6 .prices .price:after {content:"→";color:var(--carmine);font-weight:480}
+body #modal #box .game6 .prices .price:is(:hover,:focus) {background:#f7e5c4}
+body #modal #box .game6 .checkout p {text-align:left;color:#3e5757;font-weight:460}
+#modal #box .checkRow i {background:#c05620}
+#modal #box .checkRow.correct i {background:#096457}
+#modal #box .tableCheck {padding:18px 13px 26px}
+#modal #box .checkDish {font-size:17px}
+#modal #box .checkRow {font-size:16px;row-gap:8px}
+#modal #box .checkRow strong {font-size:21px}
+#modal #box .checkRow div {height:17px}
+#modal #box .checkRow.correct {margin-top:16px}
+body #modal #box .midnight-stage {border-radius:0;box-shadow:none;background:#132e45;padding:11px 0}
+body #modal #box .midnight-step button {border-radius:1px;background:none;border-color:#acc4c4a8}
+#modal #box .midnight-legend {font-size:15px;font-weight:610}
+#modal #box .midnight-axis {display:flex;align-items:center;justify-content:space-between;gap:6px;color:#c5ddda;font-size:13px;margin:6px 0}
+#box .midnight-axis span+span {border-left:3px solid #ffcd79;color:#ffcd79;padding-left:5px}
+body main #dock.finalButtons:has(#filmReplay) button:is(#finalType,#filmReplay,#launch13) {box-shadow:none}
+body main #dock.finalButtons:has(#filmReplay) button:is(#finalType,#filmReplay) {position:relative}
+body main #dock.finalButtons:has(#filmReplay) button:is(#finalType,#filmReplay):before {position:absolute;content:"";top:23%;left:0;bottom:23%;width:1px;background:#133e4059}
+@media(min-height:780px) {
+  body.inside13 #modal #box>.line {min-height:54px;margin-bottom:20px}
+  body #modal #box .game6>.withPet {margin-bottom:20px}
+  body #modal #box .game6 .cue {font-size:16px;line-height:1.3}
+  body #modal #box .game6 button.primary {margin-top:20px;min-height:51px}
+  body #modal #box .game6 .control {margin-top:16px}
+  body #modal #box .game6 :is(.midnight-question,.city-question) {font-size:19px}
+  body #modal #box .game6 :is(.midnight-guide,.city-hud) {font-size:16px;margin-block:12px 17px}
+}
+@media(max-height:700px){
+  body #modal #box .pawShelf {width:min(100%,39dvh,300px)}
+  #box #shelf .piece:not(.pc5) .paperProp {height:58%;max-height:70px}
+  #box #shelf button.piece:not(.pc5) {font-size:11px}
+  #modal #box .bowl b {font-size:14px}
+  #modal #box .checkRow strong {font-size:17px}
+  #modal #box .checkRow {font-size:14px}
+  #modal #box .midnight-building {width:min(90%,36dvh)}
+}
+

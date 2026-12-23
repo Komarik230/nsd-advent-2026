@@ -1,17 +1,25 @@
-#box .game6 .treeLead {font-size:clamp(16px,4.6vw,19px);font-weight:680;line-height:1.17;color:#093639;margin:3px 0 7px}
-#box .game6 .treeHint {font-size:15px;line-height:1.22;color:#364f50;margin:0 0 12px}
-#box .treeBoard {border-radius:11px;overflow:hidden;background:#0b353c;margin-bottom:12px}
-#treeHill {cursor:ns-resize;touch-action:none;width:min(100%,44dvh);margin:auto;aspect-ratio:320/335}
+#box .game6 .treeLead {font-size:clamp(17px,2.4dvh,20px);font-weight:650;line-height:1.16;color:#0c3033;letter-spacing:-.015em;margin:0 0 5px}
+#box .game6 .treeHint {font-size:15px;line-height:1.2;color:#365052;margin:0 0 12px}
+#box .treeBoard {overflow:hidden;container-type:inline-size;margin-bottom:12px}
+#treeHill {cursor:ns-resize;touch-action:none;user-select:none;height:min(104.6875cqw,max(235px,46dvh));width:100%;margin:auto}
 #treeHill svg {display:block;width:100%;height:100%;pointer-events:none}
 #treeHill:focus-visible {outline:3px solid #ffc96e;outline-offset:-3px}
-#box .treeControl {display:flex;align-items:center;justify-content:space-between;padding:8px 13px}
-#box .treeControl button {background:#214c4f;color:#fff4da;border:1px solid #feedd660;height:44px;width:44px;font-size:23px;border-radius:50%;box-shadow:none;padding:0}
-#treeMeters {color:#ffd27b;font-weight:780;font-size:29px;font-variant-numeric:tabular-nums}
+#box .treeControl {display:flex;align-items:center;justify-content:center;gap:14px;padding-top:5px}
+#box .treeControl button {background:transparent;color:#0c3033;border:1px solid #65817b;height:44px;width:52px;font-weight:540;font-size:27px;border-radius:0;box-shadow:none;padding:0}
+#box .treeControl button:active {background:#0c3033;color:#fff7e6}
+#treeMeters {color:#a32b25;font-weight:730;font-size:29px;font-variant-numeric:tabular-nums;min-width:80px;text-align:center}
 #box #treeConfirm {width:100%;min-height:48px}
-@media (max-height:680px) {#treeHill {width:min(100%,37dvh)}}
-#box .eyePlot:has(.treeReveal) {padding:0 0 12px;overflow:hidden;background:#0b353c}
-#box .treeReveal svg {display:block;width:min(100%,43dvh);height:auto;margin:auto}
-#box .treeReveal + .eyeVerdict {margin:10px 0 0;text-align:center}
+@media (max-height:680px) {
+  #treeHill {height:min(104.6875cqw,max(232px,44dvh))}
+  #treeHill .treeTick {font-size:16px}
+  #box .game6 .treeLead {font-size:16px}
+  #box .game6 .treeHint {font-size:14px;margin-bottom:8px}
+  #box .treeBoard {margin-bottom:8px}
+}
+#box .eyePlot:has(.treeReveal) {padding:0;overflow:hidden;background:#0c3033;border-radius:0;box-shadow:none}
+#box .treeReveal {container-type:inline-size}
+#box .treeReveal svg {display:block;width:100%;height:min(104.6875cqw,max(282px,45dvh));margin:auto}
+#box .treeReveal + .eyeVerdict {margin:0;padding:12px 14px;text-align:left;background:#fff3e0;color:#0c3033}
 .treeStretch {transform:scale(var(--w),var(--h))}
 .treeLevel {transform:translateY(calc(-252px * var(--h)))}
 .treeGuess .treeStretch {opacity:.55}
