@@ -18,24 +18,24 @@
   filter:drop-shadow(3px 4px 2px #011b23aa);
 }
 #box .midnight-roof {width:100%;height:auto;display:block;margin-bottom:-2px;position:relative;z-index:1}
-#midnightGrid {
+.midnight-windows {
   display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);
   margin:auto;width:93%;aspect-ratio:1.02;touch-action:none;user-select:none;cursor:crosshair;
   background:repeating-linear-gradient(#873536 0%,#9f4136 9%,#672237 9%,#672237 10%);
   box-shadow:0 0 0 3px #893333,0 3px 0 3px #f4d0a6,3px 4px 0 3px #512335;
 }
 #midnightGrid:focus-visible {outline:3px solid #a2e8cf;outline-offset:3px}
-#midnightGrid span {position:relative;display:block}
-#midnightGrid i {
+.midnight-windows span {position:relative;display:block}
+.midnight-windows i {
   position:absolute;inset:8% 17% 21%;border-radius:52% 52% 0 0 / 41% 41% 0 0;
   background:#102f3a;box-shadow:inset 2px 2px 2px #151822b3,0 1.5px 0 #e79767;
 }
-#midnightGrid i:after {
+.midnight-windows i:after {
   content:"";position:absolute;inset:0;border-radius:inherit;
   background:linear-gradient(to right,transparent 46%,#491e28b8 46% 54%,transparent 54%),
     linear-gradient(transparent 35%,#491e28b8 35% 42%,transparent 42%);
 }
-#midnightGrid .is-lit i {
+.midnight-windows .is-lit i {
   background:linear-gradient(#ffab4b,#ffe695 55%,#fff5c3);
   box-shadow:0 0 9px 1px #ffb13c88,0 1.5px 0 #ffda84,inset 1px 1px 2px #b33a1166;
 }
@@ -62,10 +62,32 @@ body #box .midnight-step button:disabled {opacity:.42}
 }
 body #box #midnightConfirm {width:100%;margin:12px 0 0;min-height:46px;font-size:17px}
 #box .midnight-chart {font-variant-numeric:tabular-nums;text-align:left}
-#box .midnight-pick {display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}
-#box .midnight-pick span:first-child {color:#ffcd79}
-#box .midnight-pick span:last-child {color:#a2e8cf}
+#box .midnight-pick {display:grid;grid-template-columns:30% auto;align-items:center;gap:6%;font-size:14px}
+#box .midnight-info {font-size:clamp(13px,3.8vw,16px);line-height:1.26}
+#box .midnight-info span {display:flex;align-items:baseline;justify-content:space-between;gap:5px;color:#ffcd79}
+#box .midnight-info span+span {color:#a2e8cf}
 #box .midnight-pick b {font-weight:760;font-size:1.15em;color:inherit;white-space:nowrap}
+#box .midnight-mini .midnight-windows {box-shadow:0 2px 0 #f4d0a6;pointer-events:none;touch-action:auto}
+#box .midnight-mini .midnight-roof {margin-bottom:0}
+#box .midnight-mini .midnight-windows i {box-shadow:none;background:#172e37}
+#box .midnight-mini .is-lit i {background:#ffe27d;box-shadow:0 0 3px #ffd176a3}
+#box .midnight-mini i:after {display:none}
+.midnight-info small {color:#ddf0e2;font-weight:510;font-size:13px}
+.midnight-zones {display:flex;flex-direction:row-reverse;gap:3px;margin:12px 0 4px}
+.midnight-zones i {flex:1;background:#54767a;height:9px}
+.midnight-zones .midnight-on {background:#a2e8cf}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.pause) .justPlayed .midnight-zones .midnight-on {animation:zoneLit .24s ease var(--delay) backwards}
+  body:not(.pause) .justPlayed .midnight-mini .now-lit i {animation:windowLit .26s ease var(--delay) backwards}
+  body:not(.pause) .justPlayed .midnight-mini .was-lit i {animation:windowOff .22s ease var(--delay) backwards}
+  body:not(.pause) .justPlayed .midnight-row i {transform-origin:left center;animation:zoneBar .45s ease var(--delay) backwards}
+  body:not(.pause) .justPlayed .midnight-row b {animation:zoneNumber .25s ease var(--delay) backwards}
+}
+@keyframes zoneLit {from {background:#54767a} 60% {background:#ffcd79}}
+@keyframes windowLit {from {background:#172e37;box-shadow:none}}
+@keyframes windowOff {from {background:#ffe27d;box-shadow:0 0 3px #ffd176a3}}
+@keyframes zoneBar {from {transform:scaleX(0)}}
+@keyframes zoneNumber {from {opacity:0}}
 #box .midnight-legend,#box .midnight-leap {font-size:14px;line-height:1.23;color:#fff4d8;margin:13px 0 9px}
 #box .midnight-row {
   display:grid;grid-template-columns:3.1em 1fr 4em;align-items:center;column-gap:5px;

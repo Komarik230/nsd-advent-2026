@@ -64,6 +64,9 @@ def play(page, args):
         # A long card can scroll vertically. A narrow board must fit across.
         assert bounds[1] <= bounds[0] + 2, (label, bounds)
         if args.images:
+            if label.endswith("-result"):
+                page.locator("#box").evaluate("""e => Promise.allSettled(e.getAnimations({subtree:true})
+                    .filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished)).then(()=>true)""")
             page.screenshot(path=str(Path.cwd().joinpath(f"week-{args.width}-{label}.png")))
 
     def day(n):
@@ -208,11 +211,10 @@ def play(page, args):
     assert page.evaluate("game.picks.length") == 3
     tap("city_check")
     assert page.evaluate("game.correct") == 2
-    shares = page.locator(".cities-result .city-row").evaluate_all(
+    shares = page.locator(".city-reveal .city-column").evaluate_all(
         "(els)=>els.map(x=>parseFloat(x.style.getPropertyValue('--share')))")
     assert len(shares) == 5
     assert all(abs(q-z/1047*100)<0.001 for q,z in zip(shares,[1047,397,315,111,84]))
-    tap("city_open")
     done(27)
     page.locator('[data-duel="toggle"]').tap()
     telegram = page.locator('.duelLinks a').get_attribute('href')
@@ -314,7 +316,25 @@ def play(page, args):
     tap("summary")
     page.wait_for_selector("#box .sum11")
     assert page.locator("#box .entry11").count() == 7
+    assert page.evaluate("persona.get()?.total") == 651
+    assert page.locator("#house .earnedTrim, #house .new-deco").count() == 7
     check_layout("summary")
+    if args.downloads:
+        with page.expect_download() as downloaded:
+            page.locator('[data-persona="save"]').tap()
+        header = downloaded.value.path().read_bytes()[:24]
+        assert int.from_bytes(header[16:20], 'big') == 1080
+        assert int.from_bytes(header[20:24], 'big') == 1920
+    # Compare only the scores passed deliberately in the invitation.
+    url = url_for_day(args.url, 27) + "&duel=80&chain=25.67.100"
+    page.goto(url, wait_until='domcontentloaded')
+    page.wait_for_selector('.relayGraph')
+    assert page.locator('.relayGraph .them').count() == 4
+    assert page.locator('.relayGraph .you').count() == 1
+    page.locator('[data-duel="toggle"]').tap()
+    link = parse_qs(urlsplit(page.locator('.duelLinks a').get_attribute('href')).query)['url'][0]
+    assert parse_qs(urlsplit(link).query) == {'day':['27'],'duel':['67'],'chain':['25.67.100.80']}
+    check_layout("relay")
     print("PASS: 25, 26, 27, 28, 29, 30, 31, film, roof, fireworks, totals", flush=True)
 
 

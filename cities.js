@@ -1,5 +1,5 @@
 // 27 декабря. Названия, суммы и места берём из тех же данных, что и карточка.
-const { cityStart, cityAction } = (() => {
+const { cityStart, cityAction, cityReveal } = (() => {
   const snow = '#f2fbff',
     shadow = '#1d3453',
     ice = '#a4cce1'
@@ -247,12 +247,11 @@ const { cityStart, cityAction } = (() => {
       <div class="city-question">${quiz[2].q}</div>
       <div class="city-hud" role="status" aria-atomic="true"><span></span><b></b></div>
       <div class="city-list">${rows}</div>
-      <div class="city-note" hidden></div>
       <button type="button" class="primary" data-cmd="city_check" disabled>Проверить</button>
     </section>`,
       false,
     )
-    if (game.confirmed) reveal(false)
+    if (game.confirmed) reveal()
     else sync()
   }
 
@@ -265,85 +264,29 @@ const { cityStart, cityAction } = (() => {
     storeGame13()
   }
 
-  function reveal(animate) {
-    const city = box.querySelector('.cities')
-    const list = city.querySelector('.city-list')
-    const rows = [...list.children]
-    const before = rows.map((r) => r.offsetTop)
-    const order = towns11.map((_, i) => i).sort((a, b) => towns11[a][2] - towns11[b][2])
-    const max = Math.max(...towns11.map((row) => row[1]))
-    game.confirmed = true
-    game.correct = game.picks.filter((i) => towns11[i][2] <= 3).length
-    city.classList.add('cities-result')
-    city.querySelector('.city-question').textContent = 'Закупки на новогоднее оформление'
-    city.querySelector('.city-hud span').textContent = 'Угадано ' + game.correct + ' из 3'
-    city.querySelector('.city-hud b').textContent = 'млн ₽'
-    const note = city.querySelector('.city-note')
-    note.textContent =
-      'Галочкой отмечен твой выбор. Указаны начальные суммы закупок, объявленных к 1 декабря 2026 года. Фактические расходы могут отличаться.'
-    note.hidden = false
-    list.setAttribute('role', 'list')
-    for (const i of order) {
-      const row = rows[i],
-        [name, value, rank] = towns11[i]
-      const picked = game.picks.includes(i)
-      const result = document.createElement('div')
-      result.className = 'city-row' + (rank <= 3 ? ' city-lit' : '') + (picked ? ' city-picked' : '')
-      result.setAttribute('role', 'listitem')
-      result.setAttribute(
-        'aria-label',
-        rank + '. ' + name + ', ' + fmt(value) + ' млн рублей' + (picked ? ', твой выбор' : ''),
-      )
-      result.style.setProperty('--share', (value / max) * 100 + '%')
-      result.append(...row.childNodes)
-      result.querySelector('.city-name').textContent = rank + '. ' + name
-      result.querySelector('.city-price').textContent = fmt(value)
-      rows[i] = result
-      row.remove()
-      list.append(result)
+  function reveal() {
+    // Animate the original skyline silhouettes into one proportional chart.
+    const from = paused ? [] : Array.from(box.querySelectorAll('.city-art svg'), el=>el.getBoundingClientRect())
+    game.correct = game.picks.filter(i => towns11[i][2] <= 3).length
+    win()
+    if (!from.length) return
+    const columns = [...box.querySelectorAll('.city-roof svg')]
+    const to = columns.map(el => el.getBoundingClientRect())
+    for (let i=0;i<towns11.length;i++) {
+      const col = towns11[i][2]-1, start=from[i], end=to[col]
+      if (!start || !end?.width || !columns[col].animate) continue
+      const x = (start.x + start.width/2) - (end.x + end.width/2)
+      const y = (start.y + start.height/2) - (end.y + end.height/2)
+      columns[col].animate([
+        {transform:'translate('+x+'px,'+y+'px) scale('+start.width/end.width+')'},
+        {transform:'none'}
+      ], {duration:395, easing:'cubic-bezier(.27,.76,.23,1)', fill:'backwards'})
     }
-    const button = city.querySelector('[data-cmd="city_check"]')
-    button.dataset.cmd = 'city_open'
-    button.textContent = 'Открыть инфографику'
-    button.disabled = false
-    if (animate) button.focus({ preventScroll: true })
-    if (animate && !paused && !matchMedia('(prefers-reduced-motion: reduce)').matches && list.animate) {
-      rows.forEach((row, i) => {
-        const delta = before[i] - row.offsetTop
-        row.animate([{ transform: 'translateY(' + delta + 'px)' }, { transform: 'translateY(0)' }], {
-          duration: 610,
-          easing: 'cubic-bezier(.24,.76,.22,1)',
-        })
-        row.querySelector('.city-string svg').animate(
-          [
-            { opacity: 1, transform: 'scaleY(1)' },
-            { opacity: 0, transform: 'scaleY(.04)' },
-          ],
-          { duration: 400, delay: 340, fill: 'backwards' },
-        )
-        row.querySelector('.city-string i').animate(
-          [
-            { width: '100%', transform: 'scaleY(0)' },
-            { width: '100%', transform: 'scaleY(1)', offset: 0.28 },
-            { width: row.style.getPropertyValue('--share'), transform: 'scaleY(1)' },
-          ],
-          { duration: 620, delay: 505, fill: 'backwards', easing: 'ease-out' },
-        )
-        row
-          .querySelector('.city-price')
-          .animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, delay: 780, fill: 'backwards' })
-      })
-    }
-    storeGame13()
   }
 
   function cityAction(command) {
-    if (game.confirmed) {
-      if (command === 'city_open') win()
-      return
-    }
     if (command === 'city_check') {
-      if (game.picks.length === 3) reveal(true)
+      if (game.picks.length === 3) reveal()
       return
     }
     if (!/^city_[0-4]$/.test(command)) return
@@ -356,5 +299,29 @@ const { cityStart, cityAction } = (() => {
     sync()
   }
 
-  return { cityStart, cityAction }
+  // The same five skyline cutouts lift off the snow. Only the facade beneath
+  // each cutout represents the sum, so every column starts at the same zero.
+  function cityReveal(r) {
+    const order = towns11.map(([name, value, rank], index) =>
+      ({name, value, rank, index, picked: r.picks?.includes(index)})).sort((a,b) => a.rank-b.rank)
+    const max = order[0].value
+    const columns = order.map(({value, rank, index, picked}) =>
+      `<div class="city-column${picked ? ' mine' : ''}" style="--share:${value * 100 / max}%;--rise:${355+(rank-1)*65}ms">
+        <div class="city-tower">
+          <div class="city-roof"><b>${fmt(value)}</b>${skyline(index)}</div>
+        </div>
+        <span class="city-number">${rank}</span>
+      </div>`).join('')
+    const names = order.map(({name, value, rank, picked}) =>
+      `<li><span class="city-number">${rank}</span><span>${name}</span>
+        ${picked ? '<span class="city-check" aria-label="Твой выбор">✓</span>' : ''}
+        <b>${fmt(value)}</b></li>`).join('')
+    return `<div class="city-reveal">
+      <div class="eyeUnits">Закупки, млн ₽ <span>✓ Твой выбор</span></div>
+      <div class="city-horizon" aria-hidden="true">${columns}</div>
+      <ol class="city-roll">${names}</ol>
+    </div>`
+  }
+
+  return { cityStart, cityAction, cityReveal }
 })()

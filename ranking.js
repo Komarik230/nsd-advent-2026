@@ -97,11 +97,18 @@ function bindRank14(board, msg) {
   const cards = rows.map((row) => row.querySelector('.rank-card'))
   const note = board.previousElementSibling
   const rowIndex = (event) => rows.indexOf(event.target.closest('.row14'))
+  const moving = !paused && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  function tick() {
+    if (!moving || !launch.inside) return
+    const app = window.Telegram?.WebApp
+    if (app?.isVersionAtLeast?.('6.1')) app.HapticFeedback?.selectionChanged?.()
+  }
   let selected = -1,
     drag = null,
     suppressClick = false
 
   function select(index) {
+    if (index >= 0) tick()
     selected = index
     board.classList.toggle('rank-chosen', index >= 0)
     rows.forEach((row, i) => {
@@ -120,27 +127,36 @@ function bindRank14(board, msg) {
       index < 0 ? msg : `Строка ${index + 1} выбрана. Нажми на новое место или повторно на строку.`
   }
 
-  function place(from, to, animate) {
+  function place(from, to) {
     if (from === to || completion13 || !board.isConnected) return
     const previous = game.steps
+    // Measure the paper itself. A dragged card can be halfway between two slots.
+    const before = moving && cards.map(card => card.getBoundingClientRect())
     game.moves.push([from, to])
     game.steps = reorderedRank(previous, from, to)
     game.tip = -1
-    const stride = rows[1].offsetTop - rows[0].offsetTop
+    if (!drag?.active) tick()
     lift()
     const updated = box.querySelectorAll('.rank14 .row14')
     updated[to]?.focus({ preventScroll: true })
-    if (!animate || paused) return
+    if (!moving) return
     updated.forEach((row, i) => {
-      const delta = previous.indexOf(+row.dataset.srv) - i
-      if (!delta) return
-      row.querySelector('.rank-card').animate?.(
-        [
-          { transform: `translateY(${delta * stride}px)`, zIndex: i === to ? 2 : 1 },
-          { transform: 'translateY(0)', zIndex: i === to ? 2 : 1 },
-        ],
-        { duration: 220, easing: 'ease-out' },
-      )
+      const card = row.querySelector('.rank-card')
+      const old = before[previous.indexOf(+row.dataset.srv)]
+      const rect = card.getBoundingClientRect()
+      const y = old.top + old.height / 2 - rect.top - rect.height / 2
+      if (i !== to && Math.abs(y) < .5) return
+      const start = `translateY(${y}px)`
+      const hand = i === to
+      const frames = hand ? [
+        { transform: start + ' scale(1.025) rotate(-1deg)', zIndex: 4 },
+        { transform: 'translateY(1px) scale(.99)', zIndex: 4, offset: .78 },
+        { transform: 'none', zIndex: 4 },
+      ] : [{ transform: start }, { transform: 'none' }]
+      card.animate?.(frames, {
+        duration: hand ? (drag?.active ? 185 : 300) : 180,
+        easing: 'cubic-bezier(.22,.74,.29,1)',
+      })
     })
   }
 
@@ -148,7 +164,7 @@ function bindRank14(board, msg) {
     const i = rowIndex(e)
     if (i < 0 || drag || (suppressClick && e.detail)) return
     if (selected < 0 || selected === i) select(selected === i ? -1 : i)
-    else place(selected, i, true)
+    else place(selected, i)
   }
 
   board.onkeydown = (e) => {
@@ -189,12 +205,15 @@ function bindRank14(board, msg) {
     drag.active = suppressClick = true
     const { from, stride, first } = drag
     const shift = Math.max(first, Math.min(first + stride * (rows.length - 1), dy))
-    const to = (drag.to = from + Math.round(shift / stride))
+    const to = from + Math.round(shift / stride)
+    if (drag.to !== to) tick()
+    drag.to = to
     board.classList.add('rank-dragging')
     rows[from].classList.add('rank-held')
     cards.forEach((card, i) => {
       const offset = i === from ? shift : i > from && i <= to ? -stride : i < from && i >= to ? stride : 0
-      card.style.transform = `translateY(${offset}px)`
+      const lift = i === from && moving ? ' scale(1.025) rotate(-1deg)' : ''
+      card.style.transform = `translateY(${offset}px)` + lift
       rows[i].classList.toggle('rank-drop', i === to)
     })
   }
@@ -214,10 +233,30 @@ function bindRank14(board, msg) {
     if (drag?.id !== e.pointerId) return
     preview(e)
     const { from, to, active } = drag
+    if (active) place(from, to)
     clearDrag()
-    if (active) place(from, to, false)
   }
   board.onpointercancel = board.onlostpointercapture = (e) => {
     if (drag?.id === e.pointerId) clearDrag()
   }
+}
+
+// The forecast and the four facts share the slider's scale, from 0 to ×10.
+function rankReveal(r) {
+  const max = eyeQuestions[0].max
+  const facts = [eyeTarget(0), 4.9, 1.8, 1.4]
+  const bar = value => '<div class="eyeTrack" aria-hidden="true"><i style="width:' +
+    100 * value / max + '%"></i></div>'
+  const rows = services11.map((service, i) => {
+    const value = facts[i]
+    return `<div class="rank-fact" style="--arrival:${i * 85 + 160}ms">
+      ${service13(service)}<div><div class="rank-label"><span>${foodsDay[service]}</span>
+      <b>${eyeLabel(0, value)}</b></div>${bar(value)}</div>
+    </div>`
+  }).join('')
+  return `<div class="rank-reveal" style="--prediction:${r.estimate / facts[0]}">
+    <div class="eyeUnits">Спрос в ноябре 2026 года к ноябрю 2025-го</div>
+    <div class="rank-mine"><div class="rank-label"><span>Твоя оценка для елки</span>
+      <b>${eyeLabel(0, r.estimate)}</b></div>${bar(r.estimate)}</div>
+    ${rows}</div>`
 }

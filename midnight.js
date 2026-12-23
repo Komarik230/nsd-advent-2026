@@ -46,17 +46,28 @@ const midnightGame = (() => {
     ${[0,1].map(side => `<g transform="${side ? 'translate(300 0) scale(-1 1)' : ''}">${[32,36,39,39,37,33].map((y,i) => `<circle cx="${33+i*17}" cy="${y}" r="2.8" fill="${['#f5c354','#9ce6c7','#fff8d5'][i%3]}"/>`).join('')}</g>`).join('')}
   </svg>`
 
+  // In the result a window represents one percentage point, just as in the
+  // question. Zone lights, separately, advance one per Moscow hour.
+  function panes(guess = null) {
+    return Array.from({length: 100}, (_, i) => {
+      const style = 'grid-row:'+(10-Math.floor(i/10))+';grid-column:'+(1+i%10)
+      if (guess == null) return `<span aria-hidden="true" data-window="${i+1}" style="${style}"><i></i></span>`
+      const zone = timeline.findIndex(t => Math.round(t.share)>i)
+      const was = i < guess, lit = i < answer
+      const change = lit===was ? '' : was ? 'was-lit' : 'now-lit'
+      const delay = was ? (guess-i)*7 : 100+zone*125
+      return `<span class="${lit?'is-lit ':''}${change}" style="${style};--delay:${delay}ms"><i></i></span>`
+    }).join('')
+  }
   function render(g) {
     g.guess = normalize(g.guess)
-    const panes = Array.from({length: 100}, (_, i) =>
-      `<span aria-hidden="true" data-window="${i+1}" style="grid-row:${10-Math.floor(i/10)};grid-column:${1+i%10}"><i></i></span>`)
     panel(`<div class="midnight-game">
       <div class="midnight-question">В Москве 23:00 31 декабря. У какой доли жителей России уже наступил Новый год?</div>
       <div class="midnight-guide">Коснись окна или проведи пальцем по дому. Одно окно — 1%.</div>
       <div class="midnight-stage">
         <div class="midnight-building">
           ${roof}
-          <div id="midnightGrid" role="slider" aria-label="Доля жителей, у которых уже наступил Новый год" aria-valuemin="0" aria-valuemax="100" tabindex="0">${panes.join('')}</div>
+          <div id="midnightGrid" class="midnight-windows" role="slider" aria-label="Доля жителей, у которых уже наступил Новый год" aria-valuemin="0" aria-valuemax="100" tabindex="0">${panes()}</div>
         </div>
         <div class="midnight-step">
           <button type="button" id="midnightLess" aria-label="Погасить одно окно">−</button>
@@ -131,10 +142,19 @@ const midnightGame = (() => {
   function chart(r) {
     const guess = normalize(r.guess ?? r.estimate)
     return `<div class="midnight-chart">
-      <div class="midnight-pick"><span>Твой ответ <b>${guess}%</b></span><span>В 23:00 <b>≈ 37%</b></span></div>
+      <div class="midnight-pick">
+        <div class="midnight-mini" aria-hidden="true">${roof}<div class="midnight-windows">${panes(guess)}</div></div>
+        <div class="midnight-info">
+          <span>Твой ответ <b>${guess}%</b></span><span>В 23:00 <b>≈ ${answer}%</b></span>
+          <div class="midnight-zones" aria-hidden="true">
+            ${timeline.map((_,i)=>`<i class="${i<9?'midnight-on':''}" style="--delay:${i*125}ms"></i>`).join('')}
+          </div>
+          <small>Полночь в 9 из 11 зон</small>
+        </div>
+      </div>
       <div class="midnight-legend">Время в Москве и доля жителей, у которых уже наступил Новый год</div>
       ${timeline.map(({time,share}, i) =>
-        `<div class="midnight-row ${i === 8 ? 'chosen-time' : ''}" data-share="${share}">
+        `<div class="midnight-row ${i === 8 ? 'chosen-time' : ''}" data-share="${share}" style="--delay:${i*125+290}ms">
           <span>${time}</span>
           <div aria-hidden="true"><i style="width:${share}%"></i>${i===8 ? `<em style="left:${guess}%"></em>` : ''}</div>
           <b>${pct(share)}</b>

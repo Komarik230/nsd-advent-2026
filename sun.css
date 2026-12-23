@@ -5,6 +5,7 @@
   color: #28494a;
 }
 .sunBoard {
+  position:relative;
   --night: #47656f;
   --twilight: #9cddc7;
   --day: #ffcd79;
@@ -137,3 +138,26 @@
   .sunScale {font-size: 11px; margin-bottom: 3px}
   #box .sunFooter {padding: 5px 0}
 }
+.sunSceneCaption {position:absolute;top:8px;left:9px;padding:4px 8px;font-size:12px;background:#08242ede;color:#fff4d8;font-weight:600;border-radius:4px}
+.sunSceneCaption:empty {display:none}
+.sunBoard .sunShade {opacity:0}
+.sunBoard[data-light=moscow] .sunDisc {transform:translateY(-13px)}
+.sunBoard[data-light=arkhangelsk] .sunDisc {transform:translateY(12px)}
+.sunBoard[data-light=arkhangelsk] .sunShade {opacity:.25}
+.sunBoard[data-light=murmansk] .sunDisc {transform:translateY(52px)}
+.sunBoard[data-light=murmansk] .sunShade {opacity:.73}
+.sunBoard[data-light=murmansk] .sunGlow {filter:drop-shadow(0 0 3px #ffd385)}
+.sunFocus .sunBand {outline:1px solid #ffd486;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.pause) .sunBoard :is(.sunDisc,.sunShade) {transition:transform .55s ease,opacity .55s ease}
+  body:not(.pause) .justPlayed .sunResult .sunTwilight {animation:sunRevealTwilight .8s ease var(--rowDelay) backwards}
+  body:not(.pause) .justPlayed .sunResult .sunDay {animation:sunRevealDay .8s ease var(--rowDelay) backwards}
+  body:not(.pause) .justPlayed .sunResult .sunDisc {animation:sunDusk 1.15s ease backwards}
+  body:not(.pause) .justPlayed .sunResult .sunShade {animation:sunNight 1.15s ease backwards}
+  body:not(.pause) .justPlayed .sunResult :is(.sunName,.sunReadout,.sunPicked) {animation:sunLabel .37s ease calc(.3s + var(--rowDelay)) backwards}
+}
+@keyframes sunRevealTwilight {from {left:var(--startTwilight);width:var(--spanTwilight)}}
+@keyframes sunRevealDay {from {left:var(--startSun);width:var(--spanSun)}}
+@keyframes sunDusk {from {transform:translateY(-9px)}}
+@keyframes sunNight {from {opacity:0}}
+@keyframes sunLabel {from {opacity:0;transform:translateY(4px)}}

@@ -731,6 +731,7 @@ function parallax() {
   translate(distantLayer, Math.min(0.3 * h, 0.19 * travel) * pct)
   translate(streetLayer, Math.min(0.55 * h, 0.38 * travel) * pct)
   snowShift = travel * pct
+  building.style.setProperty('--room-depth', ((pct - .5) * 6).toFixed(2) + 'px')
   const nearTrain = day >= 3 && state.seen[3] && lift < 145
   $('#toast').style.bottom = nearTrain || hunt >= 0 ? 'auto' : ''
   $('#toast').style.top = nearTrain || hunt >= 0 ? '62px' : ''
@@ -831,7 +832,7 @@ function outside() {
   }
   drawRailway(w)
   parallax()
-  let roof = paperRoof()
+  let roof = theatre.smoke(65,13) + theatre.smoke(335,31) + paperRoof()
   if (day === 6) roof += times(20, (i) => led(i * 20 + 8, 98, [Y, '#fd655e', F][i % 3], i))
   if (catFinal() && hiddenChapter() < 0)
     roof +=
@@ -888,7 +889,8 @@ function drawHouse() {
       (hunt >= 0 ? 'aria-disabled="true" tabindex="-1"' : '') +
       ' aria-label="' + (25 + j) + ' декабря. ' +
       (on ? titles[j] : 'Откроется позднее') + '">' +
-      paperRoom(j, on) +
+      paperRoom(j === 5 && on ? 7 : j, on) +
+      (on ? theatre.detail(j) : '') +
       '<span class="date">' +
       (25 + j) +
       (state.seen[j] && on ? ' ✓' : '') +
@@ -912,6 +914,7 @@ function drawHouse() {
       j +
       '">' +
       (j % 2 ? inside1 + other : other + inside1) +
+      (on && state.seen[j] ? theatre.reward(j) : '') +
       (j === 2 && on && state.seen[2]
         ? '<div class="new-deco" role="img" aria-label="Гирлянда за игру «Зажги город»">' +
           svg(300, 24, garland(1, 11) + pos(150, 0, garland(1, 11))) +
@@ -942,6 +945,7 @@ function drawHouse() {
     hunt === 6 ? '31 декабря   /   На крыше' : active + 25 + ' декабря    /    ' + (active + 1) + ' этаж из 7'
   $('#week').textContent = 'Альбом · ' + visibleCards() + '/7'
   $('#week').setAttribute('aria-label', 'Альбом. Карточек ' + visibleCards() + ', историй ' + photos().length)
+  $('#myType').textContent = persona.get() ? 'Мой типаж →' : 'Мой типаж · '+playedCount()+'/7'
   outside()
   roofEvent()
 }
@@ -1241,13 +1245,12 @@ sc.addEventListener('click', (e) => {
     return
   }
   let k = +b.dataset.level
-  doorEffect(b)
-
   if (k > day) {
     toast('Свет зажжется ' + (25 + k) + ' декабря')
     return
   }
   openDay(k)
+  theatre.zoom(b)
 })
 // Мандарин возвращается во двор после каждой главы
 const fmt = (n) =>
@@ -1327,22 +1330,21 @@ function paw11() {
   )
 }
 function gameTitle(j) {
-  const pet = '<button class="pet11" data-cmd="pet" aria-label="Погладить Мандарина"><span class="miniCat">' + petArt(-1, false) + '</span></button>'
+  const pet = '<button class="pet11" data-cmd="pet" aria-label="Погладить Мандарина"><span class="miniCat">' + theatre.badge(j) + '</span></button>'
   return '<div class="withPet">' + pet + '<h2>' + titles[j] + '</h2></div><div id="mew" role="status" hidden></div>'
 }
 let petTimer11
 function pingPet(btn) {
-  const pose = (petN++ + current) % 7
+  petN++
   let msg = $('#mew')
-  btn.querySelector('.miniCat').innerHTML = petArt(paused ? -1 : pose, false)
+  btn.querySelector('.miniCat').innerHTML = theatre.badge(current, 'pet')
   msg.hidden = false
-  msg.innerHTML = ((current === 1 && game.dish) || petN % 2 === 0)
-    ? '♥  ' + cameos[current] : say14(current)
+  msg.innerHTML = petN % 2 ? cameos[current] : say14(current)
   clearTimeout(petTimer11)
   petTimer11 = setTimeout(() => {
     msg.hidden = true
     if (mode !== 'game' || msg !== $('#mew')) return
-    if (btn.isConnected) btn.querySelector('.miniCat').innerHTML = petArt(-1, false)
+    if (btn.isConnected) btn.querySelector('.miniCat').innerHTML = theatre.badge(current)
   }, 3200)
 }
 function revealExtra(j) {
@@ -1462,11 +1464,11 @@ function win(ms = 0) {
     mode = 'complete'
     later(() => {
       completion13 = false
-      facts()
+      facts(true)
     }, ms)
   } else {
     completion13 = false
-    facts()
+    facts(true)
   }
 }
 function score11(j) {
@@ -1496,11 +1498,19 @@ function dayResults11() {
     .filter(unlocked)
     .map((j) => ({ j, ...score11(j) }))
 }
+function playedCount() {
+  return Array.from({length:7},(_,i)=>i).filter(i=>Number.isInteger(state.runs?.[i]?.accuracy)).length
+}
 function summary() {
   stopAll()
   current = day
   mode = 'summary'
   let rows = dayResults11()
+  const profile = persona.html()
+  const next = Array.from({length:day+1},(_,i)=>i).find(i=>!Number.isInteger(state.runs?.[i]?.accuracy))
+  const progress = '<h2>Как у тебя с интуицией?</h2>' + eyeSummary(rows) +
+    '<p class="typeHint">Пройди семь игр и узнай свой новогодний типаж. У тебя '+playedCount()+' из 7.</p>' +
+    (next != null ? actions(ctl('Открыть '+(25+next)+' декабря', 'resumeType'+next)) : '')
   const contents = rows
     .map(
       (s) =>
@@ -1517,19 +1527,14 @@ function summary() {
     )
     .join('')
   display(
-    '<div class="postcard sum11"><small>НА САМОМ ДЕЛЕ  /  25–31 ДЕКАБРЯ</small><h2>Новый год на глаз</h2><div class="scoreMeta11">Карточки · ' +
-      rows.length +
-      '/7 &nbsp; Истории кота · ' +
-      photos().length +
-      '/7</div>' +
-      eyeSummary(rows) +
+    '<div class="postcard sum11">' + (profile || progress) +
       (rows.length ? '<p class="lastScore11">Учитываем последнее прохождение каждого дня</p>' : '') +
       (contents ||
         storyArt(0, true) +
           '<p>Сыграй в любом открытом окне. Здесь появятся твои результаты и факты дня</p>') +
       '</div>' +
       actions(
-        rows.length ? ctl('Сохранить итоги ↓', 'mypng') : ctl('К игре', 'goNow'),
+      rows.length ? ctl('Сохранить итоги ↓', 'mypng', 'alt') : '',
         ctl('В альбом', 'album', 'alt'),
       ) +
       (day === 6 && unlocked(6) ? ctl('Смотреть салют', 'fire', 'mini') : ''),
@@ -1631,6 +1636,7 @@ const quiz = [
 ]
 const act = (s, t, c = 'primary') => '<button class="' + c + '" data-act="' + t + '">' + s + '</button>'
 function show(content) {
+  box.classList.remove('justPlayed')
   if (!houseMenu.hidden) setHouseMenu(false)
   document.body.classList.add('inside13')
   document.body.dataset.screen = mode
@@ -1783,12 +1789,13 @@ function welcome() {
   renderDock13()
   seek(focusDay, true)
 }
+$('#myType').onclick = summary
 function helpHome() {
   stopAll()
   mode = 'help'
   current = day
   display(
-    '<p class="storyIntro">Лена снимает фильм о соседях. Мандарин утащил с елки звезду. А ты можешь разобраться, как страна готовится к Новому году.</p>' +
+    '<p class="storyIntro">Насколько хорошо ты представляешь, как Россия встречает Новый год? Проверь интуицию в семи играх и узнай свой новогодний типаж.</p>' +
       '<h2>Новый год на глаз</h2><div class="steps"><div><b>1</b><span>' +
       (launch.free
         ? 'Все семь окон открыты. Листай дом или выбери дату в меню. Чем выше этаж, тем темнее на улице.'
@@ -2062,6 +2069,7 @@ function fridge(msg = '') {
           '</div>') +
       toolBar('unSlide', 'coldhint', 'shelfReset', !g.moves.length),
   )
+  if (p >= 0 && !msg) theatre.snack(p)
   let s = $('#shelf'),
     down = null
   s.onpointerdown = (e) => {
@@ -2180,7 +2188,7 @@ function post(j) {
 function article12(j) {
   return post(j)
 }
-function facts() {
+function facts(justPlayed = false) {
   if (!unlocked(current)) return
   stopAll()
   mode = 'facts'
@@ -2192,7 +2200,9 @@ function facts() {
     has = state.cats.includes(j)
   if (j === 1) shelfIndex = state.runs?.[1]?.dish ?? 0
 
-  let primary = j === 6 ? actions(ctl('К салюту', 'home')) : ''
+  const complete = !!persona.get()
+  const primary = j === 6 ? actions(ctl('К салюту', 'home')) : ''
+  const typeLink = complete ? ctl('Мой типаж →', 'summary', 'getType') : ''
   let save =
     j < 3
       ? '<a download="NSD-' + (25 + j) + '.png" href="' + cards[j] + '">Сохранить PNG ↓</a>'
@@ -2201,17 +2211,13 @@ function facts() {
     j === 1
       ? ctl(dishes11[(shelfIndex + 1) % 3].button, 'again', 'mini')
       : ''
-  let foot =
-    j === 6
-      ? ctl('Мои итоги', 'summary', 'mini')
-      : !launch.free && j < day
-        ? ctl('К окну ' + (25 + day) + ' декабря', 'today', 'mini')
-        : ''
+  let foot = !launch.free && j < day
+    ? ctl('К окну ' + (25 + day) + ' декабря', 'today', 'mini') : ''
   display(
     eyeExplain(j, state.runs?.[j]) +
-      duelCompare(j) + primary +
-      duelActions(j) +
-      '<details class="dataFull"><summary>Вся инфографика</summary>' +
+      duelCompare(j) + audienceStats(j) + theatre.reaction(j, state.runs?.[j]) +
+      primary + typeLink + duelActions(j) +
+      '<details class="dataFull"><summary>Данные и источники</summary>' +
       article12(j) + actions(save) + revealExtra(j) + '</details>' +
       '<details class="otherActions"><summary>Ещё</summary><div class="extras11 asks13">' +
       (j === 0 ? ctl('Загадать другу ↓', 'friendcard13', 'mini') : '') +
@@ -2221,6 +2227,9 @@ function facts() {
       foot +
       channelLink() + '</details>',
   )
+  if (justPlayed && !paused) box.classList.add('justPlayed')
+  const sources=box.querySelector('.dataFull')
+  for(const el of box.querySelectorAll('.eyeCredits,.midnight-method')) sources.insertBefore(el,sources.querySelector('img'))
 }
 function album() {
   stopAll()
@@ -2339,6 +2348,7 @@ box.addEventListener('click', (e) => {
     g.price = n
     return win()
   }
+  if (a.startsWith('resumeType')) return openDay(n,true)
   if (a === 'hintRank') {
     g.used = true
     g.tip = rankTip14(g.steps)
@@ -2593,7 +2603,8 @@ function renderDock13() {
   if (top) return
   if (finale) {
     dock13.className = 'finalButtons'
-    dock13.innerHTML = '<button id="launch13">Открытка</button><button id="filmReplay">Смотреть фильм</button>'
+    dock13.innerHTML = '<button id="launch13">Открытка</button><button id="finalType">'+(persona.get()?'Мой типаж':'Мои итоги')+'</button><button id="filmReplay">Фильм</button>'
+    $('#finalType').onclick = summary
     $('#launch13').onclick = celebration13
     $('#filmReplay').onclick = () => {
       current = 6
@@ -2609,7 +2620,7 @@ function renderDock13() {
   }
   let hint = ''
   if (!canSave13) hint = 'Прогресс сохранится только до закрытия игры'
-  else if (firstVisit13 && !unlocked(f)) hint = eyeHooks[f].join(' ') + ' Жми ' + (25 + f)
+  else if (firstVisit13 && !unlocked(f)) hint = 'Как Россия встречает Новый год? Проверь чутье. Жми '+(25+f)
   else if (!unlocked(f) && suspended[f]) hint = 'Продолжим? Нажми на окно ' + (25+f)
   dock13.hidden = !hint
   dock13.className = 'catBubble'
@@ -2892,7 +2903,7 @@ function fitFx() {
   }
   flakes = Array.from({ length: Math.floor((W * H) / 1900) + 40 }, () => {
     let z = Math.random() ** 2
-    return { x: Math.random() * W, y: Math.random() * H, z, r: 0.55 + z * 1.9, phase: Math.random() * 6.28 }
+    return { x: Math.random() * W, y: Math.random() * H, z, r: 0.42 + z * 2.45, phase: Math.random() * 6.28 }
   })
   sparks = []
   queue = []
@@ -2910,7 +2921,7 @@ function paintSnow(t, dt) {
     }
     if (f.x > W + 4) f.x = -3
     if (f.x < -4) f.x = W + 3
-    snow.globalAlpha = 0.46 + f.z * 0.5
+    snow.globalAlpha = 0.45 + f.z * 0.37
     snow.beginPath()
     snow.arc(f.x, ((f.y + 4 + snowShift * (0.07 + 0.48 * f.z)) % (H + 8)) - 4, f.r, 0, Math.PI * 2)
     snow.fill()

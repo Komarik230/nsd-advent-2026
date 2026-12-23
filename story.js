@@ -116,17 +116,6 @@ function eyeKicker(j, title) {
   return '<div class="eyeKicker">' + (25 + j) + ' декабря · ' + title + '</div>'
 }
 
-function eyeCities(r) {
-  const selected = r.picks ?? []
-  const ordered = towns11.map(([name, value, rank], index) => ({name, value, rank, index})).sort((a,b) => a.rank-b.rank)
-  return '<div class="eyeCities"><div class="eyeUnits">Закупки, млн ₽ <span>✓ Твой выбор</span></div>' +
-    ordered.map(({name, value, rank, index}) =>
-      '<div class="eyeCity ' + (rank <= 3 ? 'topThree' : '') + '">' +
-        '<span>' + (selected.includes(index) ? '✓ ' : '') + name + '</span><div><i style="width:' +
-        (100 * value / ordered[0].value) + '%"></i></div><b>' + fmt(value) + '</b></div>'
-    ).join('') + '</div>'
-}
-
 function eyeOutcome(j, r) {
   const a = eyeTarget(j), v = r.estimate
   if (j === 2) return 'Угадано городов — ' + v + ' из 3'
@@ -145,7 +134,7 @@ function eyeExplain(j, r) {
   ][j]
   const {source:name, url} = quiz[j]
   const score = Number.isInteger(r?.accuracy)
-  const chart = !score ? "" : j === 2 ? eyeCities(r) : eyeBars(j, r.estimate, true)
+  const chart = !score ? '' : j === 2 ? cityReveal(r) : j === 0 ? rankReveal(r) : theatre.receipt(r)
   const displayScore = score ? r.accuracy + ' из 100' : 'В альбоме'
   const note = j === 2 ? 'За каждый верно выбранный город даем треть от 100 баллов. Итог округляем.' :
     'Берем разницу между оценкой и ответом по модулю. Делим на ответ, умножаем на 100 и вычитаем из 100. Минимум — 0 баллов. Результат округляем.'

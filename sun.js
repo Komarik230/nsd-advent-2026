@@ -41,10 +41,13 @@ const sunGame = (() => {
         </radialGradient>
       </defs>
       <path fill="url(#sunHorizon)" d="M0 0H360V76H0Z"/>
+      <path class="sunShade" fill="#22234b" d="M0 0H360V76H0Z"/>
+      <g class="sunDisc">
       <circle cx="206" cy="45" r="52" fill="url(#sunCorona)"/>
       <circle cx="206" cy="45" r="25" fill="#be744f" opacity=".36"/>
       <circle cx="204" cy="43" r="25" fill="#ffcd79"/>
       <path d="M179 43A25 25 0 0 1 229 43Q207 40 179 43" fill="#ffe2a1"/>
+      </g>
       <path d="M97 13l1.5 4L103 18l-4.5 1L97 23l-1.5-4L91 18l4.5-1ZM285 6l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="#fff3ce"/>
       <path d="M0 31L45 18L91 40L132 21L180 48L222 43L284 23L315 35L360 21V76H0Z" fill="#558484"/>
       <path d="M76 46L132 21L174 44L141 34L129 36L121 30ZM252 34L284 23L303 31L282 27Z" fill="#b9dac8"/>
@@ -63,6 +66,8 @@ const sunGame = (() => {
       <path d="M0 58Q75 43 159 62Q244 47 360 58V76H0Z" fill="#f5f2d8"/>
       <path d="M0 55Q59 50 185 70Q238 58 360 63V76H0Z" fill="#699f99"/>
       ${pine(65, 72, 1.16)}${pine(93, 73, .62)}${pine(341, 72, 1.32)}
+      <path class="sunShade" opacity=".8" fill="#143050" d="M0 31L45 18L91 40L132 21L180 48L222 43L284 23L315 35L360 21V76H0Z"/>
+      <path class="sunGlow" d="M269 43H275V50H269ZM285 44H291V51H285ZM295 44H301V51H295Z" fill="#ffce76"/>
       <path d="M0 58Q51 56 135 71Q203 77 264 67Q320 58 360 61V76H0Z" fill="#093639"/>
     </svg>`
   }
@@ -71,13 +76,16 @@ const sunGame = (() => {
     return `<div class="sunKey"><span><i></i>Ночь</span><span><i></i>Сумерки</span><span><i></i>День</span></div>`
   }
 
-  function strip(c) {
+  function strip(c, guess) {
     const segment = (a, b, cls) => `<i class="${cls}" style="left:${a / 14.4}%;width:${(b - a) / 14.4}%"></i>`
     const label = c.rise == null ? interval(c)
       : 'Сумерки ' + period(c.dawn, c.rise) + ', день ' + period(c.rise, c.set) + ', сумерки ' + period(c.set, c.dusk)
-    return `<div class="sunHours" role="img" aria-label="${label}">
+    // Both layers use a complete 24-hour scale. Morph guessed city into the real one.
+    const old = guess ? `--startTwilight:${guess.dawn/14.4}%;--spanTwilight:${(guess.dusk-guess.dawn)/14.4}%;--startSun:${(guess.rise??(guess.dawn+guess.dusk)/2)/14.4}%;--spanSun:${guess.rise==null?0:(guess.set-guess.rise)/14.4}%` : ''
+    const noon = (c.dawn+c.dusk)/2
+    return `<div class="sunHours" role="img" aria-label="${label}" style="${old}">
       <div class="sunScale" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
-      <div class="sunBand">${segment(c.dawn, c.dusk, 'sunTwilight')}${c.rise == null ? '' : segment(c.rise, c.set, 'sunDay')}</div>
+      <div class="sunBand">${segment(c.dawn, c.dusk, 'sunTwilight')}${c.rise == null ? (guess ? segment(noon,noon,'sunDay') : '') : segment(c.rise, c.set, 'sunDay')}</div>
     </div>`
   }
 
@@ -87,7 +95,7 @@ const sunGame = (() => {
       <div class="sunOptions">${[2, 0, 1].map(i => `<button type="button" class="sunChoice" data-row="${row}" data-city="${i}">${cities[i].name}</button>`).join('')}</div>
     </div>`).join('')
     panel(`<div class="sunTask">Угадай города по длине дня. Нажми на город в другой строке, чтобы поменять ответы местами.</div>
-      <div class="sunBoard">${landscape()}${legend()}${rows}</div>
+      <div class="sunBoard">${landscape()}<div class="sunSceneCaption" aria-live="polite"></div>${legend()}${rows}</div>
       <div class="sunFooter"><span>28 декабря 2026 года · местное время</span><b role="status" aria-live="polite"></b></div>
       <button type="button" class="primary sunCheck" disabled>Проверить</button>`)
     const board = document.querySelector('.game6 .sunBoard')
@@ -95,6 +103,12 @@ const sunGame = (() => {
     const submit = document.querySelector('.game6 .sunCheck')
     const counter = document.querySelector('.game6 .sunFooter b')
     function sync() {
+      // Preview the selected strip, never the correct city behind that strip.
+      if (!(g.answers[g.focus] >= 0)) g.focus = g.answers.findIndex(i => i !== -1)
+      const active = g.answers[g.focus]
+      board.dataset.light = cities[g.order[g.focus]]?.slug || ''
+      board.querySelector('.sunSceneCaption').textContent = active == null ? '' : 'Твоя версия · ' + cities[active].name
+      board.querySelectorAll('.sunRow').forEach((el,i) => el.classList.toggle('sunFocus', g.focus === i))
       choices.forEach(button => {
         const {row, city} = button.dataset
         button.setAttribute('aria-pressed', String(g.answers[+row] === +city))
@@ -110,6 +124,7 @@ const sunGame = (() => {
       const old = g.answers.indexOf(city)
       if (old !== -1 && old !== row) g.answers[old] = g.answers[row]
       g.answers[row] = old === row ? -1 : city
+      g.focus = row
       sync()
       storeGame13()
     }
@@ -132,14 +147,14 @@ const sunGame = (() => {
   function chart(r) {
     const rows = r.order.map((id, row) => {
       const city = cities[id], pick = r.answers[row], right = id === pick
-      return `<div class="sunRow">
+      return `<div class="sunRow" style="--rowDelay:${row*160}ms">
         <div class="sunName"><strong>${city.name}</strong><b>День · ${city.length}</b></div>
-        ${strip(city)}
+        ${strip(city,cities[pick])}
         <div class="sunReadout">${interval(city)}</div>
         <div class="sunPicked${right ? ' sunRight' : ''}">${right ? '✓ Верно' : 'Твой выбор — ' + cities[pick].name}</div>
       </div>`
     }).join('')
-    return `<div class="sunBoard sunResult">${landscape()}${legend()}${rows}
+    return `<div class="sunBoard sunResult" data-light="murmansk">${landscape()}<div class="sunSceneCaption">Мурманск · 12:00</div>${legend()}${rows}
       <div class="sunFootnote">28 декабря 2026 года · местное время<br>На лентах показаны гражданские сумерки. Длина дня округлена до минуты.</div></div>`
   }
 

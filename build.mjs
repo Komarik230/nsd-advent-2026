@@ -11,7 +11,7 @@ let html = read('index.html')
   .replace(/<script[^>]+telegram\.org[^>]*><\/script>/g, '')
   .replace(/<link[^>]+rel="preload"[^>]*>/g, '')
   .replace(
-    /<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"[^>]*>/g,
+    /<link[^>]+rel="stylesheet"[^>]+href="([^"?]+)(?:\?v=[a-z0-9-]+)?"[^>]*>/g,
     (_, src) => '<style>' + read(src) + '</style>',
   )
   .replace(

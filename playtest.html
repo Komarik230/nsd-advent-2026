@@ -5484,6 +5484,100 @@ body.pause * {
     margin: 4px 0;
   }
 }
+
+/* Raised paper tags, with a folded corner and a perforated grip. */
+#box .game6 .rank14 .rank-card {
+  border-radius: 4px 2px 4px 4px;
+  background: linear-gradient(225deg,#0b2a34 7px,#719689 7.5px 13px,transparent 13.5px),
+              linear-gradient(115deg,#23565a,#17474a);
+  box-shadow: inset 0 1px #fbf3d54a,inset 0 -2px #09292866,0 2px 3px #001721ac;
+}
+#box .game6 .rank14 .rank-card i {
+  position: relative;
+  margin-left: 6px;
+}
+.rank-card i::before {
+  content: '';
+  position: absolute;
+  inset: -5px auto -5px -7px;
+  border-left: 1px dashed #d0e7ce70;
+}
+#box .game6 .rank14 .rank-held .rank-card,
+#box .game6 .rank14:not(.rank-dragging) [aria-pressed=true] .rank-card {
+  background-color: #376762;
+  box-shadow: inset 0 0 0 2px #ffd17a,0 2px 1px #080f1666,0 9px 14px #000d18ad;
+  z-index: 4;
+}
+#box .game6 .rank14 .rank-drop > b {
+  color: #093639;
+  background: #ffcd79;
+}
+#box .rank-reveal {
+  --icon: clamp(32px, 9.5vw, 42px);
+  --indent: calc(var(--icon) + 8px);
+  font-variant-numeric: tabular-nums;
+}
+#box .rank-reveal .paperProp {width: var(--icon)}
+#box .rank-reveal .eyeUnits {color:#dae9dd;margin-bottom:15px}
+#box .rank-label {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:5px;
+  line-height:1.13;
+  font-size:clamp(13px, 3.8vw, 16px);
+  margin-bottom:5px;
+}
+#box .rank-label b {color:inherit;font-weight:770;font-size:1.12em;white-space:nowrap}
+#box .rank-mine {margin:0 0 14px var(--indent);color:var(--guess)}
+#box .rank-fact {
+  display:grid;
+  grid-template-columns:var(--icon) minmax(0,1fr);
+  gap:8px;
+  align-items:center;
+  color:#e4efdf;
+}
+#box .rank-fact + .rank-fact {margin-top:11px}
+#box .rank-fact .eyeTrack i {background:#94b1ac}
+#box .rank-mine + .rank-fact {color:var(--answer);font-weight:680}
+#box .rank-mine + .rank-fact > div {position:relative}
+#box .rank-mine + .rank-fact .eyeTrack {position:static}
+#box .rank-mine + .rank-fact .eyeTrack i {
+  position:absolute;
+  left:0;
+  bottom:0;
+  height:13px;
+  background:var(--answer);
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.pause) #box .rank14:not(.rank-dragging) .row14[aria-pressed=true] .rank-card {
+    transform: translateY(-2px) scale(1.025) rotate(-1deg);
+    transition:transform .15s, box-shadow .15s;
+  }
+  body:not(.pause) #box .rank14 .rank-drop > b {
+    animation:rank-drop .18s ease-out;
+  }
+  body:not(.pause) .justPlayed .rank-fact .eyeTrack i {
+    transform-origin:left;
+    animation:rank-unfold .56s var(--arrival) cubic-bezier(.27,.68,.26,1) both;
+  }
+  body:not(.pause) .justPlayed .rank-mine + .rank-fact .eyeTrack i {
+    animation-name:rank-prediction;
+  }
+  body:not(.pause) .justPlayed .rank-fact .paperProp,
+  body:not(.pause) .justPlayed .rank-fact .rank-label {
+    animation:rank-label .35s var(--arrival) both;
+  }
+}
+@keyframes rank-drop {from{transform:scale(.8)} 60%{transform:scale(1.1)}}
+@keyframes rank-label {from{opacity:0;transform:translateY(-5px)}}
+@keyframes rank-unfold {from{transform:scaleX(0)}}
+/* Clone the guess at its original width and baseline, then change its length. */
+@keyframes rank-prediction {
+  from{bottom:calc(100% + 14px);transform:scaleX(var(--prediction));background:var(--guess)}
+  32%{bottom:0;transform:scaleX(var(--prediction));background:var(--guess)}
+  to{bottom:0;transform:scaleX(1);background:var(--answer)}
+}
 </style>
 <style>/* 27 декабря. Панорама и рейтинг используют одни и те же пять строк. */
 .cities {
@@ -5773,6 +5867,91 @@ body.pause * {
 .pause .city-art svg {
   transition: none !important;
 }
+
+/* Roof silhouettes are labels, not part of the measured heights. */
+#box .city-reveal {container-type:inline-size;font-variant-numeric:tabular-nums}
+#box .city-reveal .eyeUnits {margin-bottom:2px}
+#box .city-reveal .eyeUnits span,
+#box .city-reveal .city-check {color:var(--guess)}
+.city-horizon {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  column-gap:2.4%;
+  padding:0 1.5%;
+  position:relative;
+  height:clamp(97px, 15dvh, 149px);
+  margin:calc(10cqw + 33px) 0 35px;
+  border-bottom:1px solid #fff9dbb8;
+}
+.city-column {
+  position:relative;
+  --city-window:#889da4;
+  --city-gold:#d1b188;
+}
+.city-column.mine {--city-window:#ffe296;--city-gold:#ffbe50}
+.city-tower {
+  position:absolute;
+  bottom:0;
+  width:100%;
+  height:var(--share);
+  background:#96b9b9;
+  box-shadow:2px 0 4px #041e2655;
+}
+.city-column:nth-child(-n+3) .city-tower {background:var(--answer)}
+.city-tower::after {
+  content:'';
+  position:absolute;
+  inset:1px 5% 0;
+  background:linear-gradient(to bottom,transparent 58%,#103a3c2b 58%) 0 0/100% 11px,
+    repeating-linear-gradient(90deg,transparent 0 12%,#103a3c28 12% 20%);
+  mask-image:linear-gradient(transparent 15%,#000);
+}
+.city-roof {
+  position:absolute;
+  bottom:100%;
+  left:0;
+  width:100%;
+  text-align:center;
+  line-height:1;
+}
+#box .city-roof b {display:block;color:#ffefcf;font-size:clamp(13px,5.1cqw,17px);margin-bottom:4px}
+#box .city-roof svg {width:100%;height:auto;aspect-ratio:144/76;display:block}
+#box .city-reveal .city-number {
+  display:inline-grid;
+  place-items:center;
+  width:19px;
+  height:19px;
+  border-radius:50%;
+  background:#2b585b;
+  color:#e7f2ef;
+  font-size:12px;
+  font-weight:680;
+  line-height:1;
+}
+#box .city-column .city-number {position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%)}
+#box .city-column:nth-child(-n+3) .city-number,
+#box .city-roll li:nth-child(-n+3) .city-number {background:var(--answer);color:#093639}
+#box .city-roll {list-style:none;padding:0;margin:0}
+#box .city-roll li {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:clamp(13px,4.7cqw,16px);
+  line-height:1.16;
+  min-height:24px;
+}
+#box .city-roll .city-check {font-weight:720}
+#box .city-roll b {margin-left:auto;color:inherit;font-weight:690}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.pause) .justPlayed .city-tower {
+    animation:city-rise .85s var(--rise) cubic-bezier(.27,.75,.22,1) both;
+  }
+  body:not(.pause) .justPlayed .city-roof b {
+    animation:city-show-label .28s calc(.48s + var(--rise)) both;
+  }
+}
+@keyframes city-rise {from{height:0}}
+@keyframes city-show-label {from{opacity:0;transform:translateY(4px)}}
 </style>
 <style>/* Цвета обложки и типографика НСД. */
 @font-face {
@@ -7133,6 +7312,29 @@ body > header > svg {
 }
 #box .duelIntro {margin: 3px 0 9px; font-weight: 540}
 #box .duelCompare {margin: 1px 0 10px}
+#box .audienceTrial {font-size:14px;line-height:1.28;margin:10px 0;color:#40585b}
+#box .audienceTrial button {color:var(--nsd-green);font:inherit;font-weight:650;min-height:44px;background:transparent;text-decoration:underline;text-underline-offset:3px;padding:0}
+#box .audienceTrial strong {display:block;font-size:17px;margin-bottom:4px;color:var(--nsd-green)}
+#box .audienceBars {display:flex;gap:3px;height:68px;margin:32px 0 29px;border-bottom:1px solid #07333777}
+#box .audienceBars>div {position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;flex:1;min-width:0;font-size:12px}
+#box .audienceBars i {display:block;background:#207065;width:100%;flex-shrink:0}
+#box .audienceBars span {position:absolute;top:calc(100% + 4px);white-space:nowrap}
+#box .audienceBars .mine {font-weight:750;color:#a52a28}
+#box .audienceBars .mine i {background:#ae322d}
+#box .relayGraph {
+  display:flex;align-items:end;justify-content:center;gap:3px;height:53px;margin:12px 0 6px;
+  background:linear-gradient(to bottom,#123a392b 0 1px,transparent 1px 49%,#123a391c 49% 51%,transparent 51%);
+  border-bottom:1px solid #123a396e;
+}
+#box .relayGraph i {height:100%;flex:1;max-width:29%;display:flex;align-items:end}
+#box .relayGraph b {display:block;width:100%;height:var(--pct);background:#207065;position:relative}
+#box .relayGraph .zero b:after {content:"";position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);height:5px;width:5px;border-radius:50%;background:inherit}
+#box .relayGraph .you b {background:#ae322d}
+#box .relayLegend {display:flex;align-items:center;font-size:13px;font-weight:560;gap:13px;margin:6px 0}
+#box .relayLegend span:not(:last-child):before {content:"";display:inline-block;width:9px;height:9px;background:#207065;margin-right:5px}
+#box .relayLegend span:first-child:before {background:#ae322d}
+#box .relayLegend span:last-child {margin-left:auto;font-weight:460}
+#box .relayNote {font-size:13px;line-height:1.26;text-align:center;color:#3a5957;margin:2px auto 10px;max-width:34ch}
 #box .duelCompare strong {
   display: block;
   color: var(--nsd-green);
@@ -7294,6 +7496,7 @@ body #box:has(.storyReveal) .line {position:absolute;top:10px;right:9px;margin:0
   color: #28494a;
 }
 .sunBoard {
+  position:relative;
   --night: #47656f;
   --twilight: #9cddc7;
   --day: #ffcd79;
@@ -7426,6 +7629,29 @@ body #box:has(.storyReveal) .line {position:absolute;top:10px;right:9px;margin:0
   .sunScale {font-size: 11px; margin-bottom: 3px}
   #box .sunFooter {padding: 5px 0}
 }
+.sunSceneCaption {position:absolute;top:8px;left:9px;padding:4px 8px;font-size:12px;background:#08242ede;color:#fff4d8;font-weight:600;border-radius:4px}
+.sunSceneCaption:empty {display:none}
+.sunBoard .sunShade {opacity:0}
+.sunBoard[data-light=moscow] .sunDisc {transform:translateY(-13px)}
+.sunBoard[data-light=arkhangelsk] .sunDisc {transform:translateY(12px)}
+.sunBoard[data-light=arkhangelsk] .sunShade {opacity:.25}
+.sunBoard[data-light=murmansk] .sunDisc {transform:translateY(52px)}
+.sunBoard[data-light=murmansk] .sunShade {opacity:.73}
+.sunBoard[data-light=murmansk] .sunGlow {filter:drop-shadow(0 0 3px #ffd385)}
+.sunFocus .sunBand {outline:1px solid #ffd486;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.pause) .sunBoard :is(.sunDisc,.sunShade) {transition:transform .55s ease,opacity .55s ease}
+  body:not(.pause) .justPlayed .sunResult .sunTwilight {animation:sunRevealTwilight .8s ease var(--rowDelay) backwards}
+  body:not(.pause) .justPlayed .sunResult .sunDay {animation:sunRevealDay .8s ease var(--rowDelay) backwards}
+  body:not(.pause) .justPlayed .sunResult .sunDisc {animation:sunDusk 1.15s ease backwards}
+  body:not(.pause) .justPlayed .sunResult .sunShade {animation:sunNight 1.15s ease backwards}
+  body:not(.pause) .justPlayed .sunResult :is(.sunName,.sunReadout,.sunPicked) {animation:sunLabel .37s ease calc(.3s + var(--rowDelay)) backwards}
+}
+@keyframes sunRevealTwilight {from {left:var(--startTwilight);width:var(--spanTwilight)}}
+@keyframes sunRevealDay {from {left:var(--startSun);width:var(--spanSun)}}
+@keyframes sunDusk {from {transform:translateY(-9px)}}
+@keyframes sunNight {from {opacity:0}}
+@keyframes sunLabel {from {opacity:0;transform:translateY(4px)}}
 </style>
 <style>.frost-game {text-align:left}
 .frost-ask {font-size:clamp(17px,2.4dvh,21px);line-height:1.13;font-weight:780;letter-spacing:-.02em}
@@ -7453,10 +7679,9 @@ body #box:has(.storyReveal) .line {position:absolute;top:10px;right:9px;margin:0
   box-shadow:inset 5px 0 1px #fff3,inset -4px 0 3px #fff2,0 -7px 0 0 #305760,0 -7px 0 2px #b4e1d8,0 0 0 2px #b4e1d8,5px 2px 8px #03192199;
   border-radius:12px 12px 0 0;
 }
-.frost-liquid {
-  position:absolute;inset:0 3px 0;border-radius:10px;
-  background:linear-gradient(to top,#51d5bd 0,#51d5bd var(--low),#ff8660 var(--low),#ffbd68 var(--high),transparent var(--high));
-}
+.frost-liquid {position:absolute;inset:0 3px 0;border-radius:10px;overflow:hidden}
+.frost-liquid i {display:block;position:absolute;bottom:0;width:100%;height:var(--high);background:linear-gradient(#ffbd68,#ff8660)}
+.frost-liquid i+i {height:var(--low);background:#51d5bd}
 .frost-glass:after {content:"";position:absolute;left:5px;width:3px;top:-2px;bottom:0;background:#ffffff8c;border-radius:4px}
 .frost-bulb {
   position:absolute;bottom:-36px;left:66%;margin-left:-22px;width:44px;height:44px;
@@ -7487,19 +7712,28 @@ body #box:has(.storyReveal) .line {position:absolute;top:10px;right:9px;margin:0
   color:#0a3436;background:var(--ice);border-radius:8px;box-shadow:inset 0 2px #fff5,0 3px #05282f;
 }
 #box #frostCheck {width:100%;margin-top:11px;min-height:46px}
-.frost-results {padding:16px 18px;font-size:16px;text-align:left}
-.frost-reading+.frost-reading {margin-top:15px;padding-top:12px;border-top:1px solid #fffae533}
-.frost-reading>div:first-child,.frost-axis {display:flex;align-items:center;justify-content:space-between}
-.frost-reading strong {font-size:25px;color:var(--ice);line-height:1}
-.frost-line {position:relative;height:5px;background:#ffffff42;margin:21px 5px 8px}
-.frost-line i {position:absolute;top:0;height:100%;background:var(--ice)}
-.frost-line span,.frost-line em {position:absolute;top:50%;transform:translate(-50%,-50%)}
-.frost-line span {width:15px;height:15px;background:var(--ice);border-radius:50%}
-.frost-line em {top:-8px;width:0;height:0;border-top:9px solid #fff2d6;border-inline:6px solid transparent}
-.frost-axis {position:relative;font-size:13px;color:#d4ede6}
-.frost-axis span:nth-child(2) {position:absolute;left:71.43%;transform:translateX(-50%)}
-.frost-guess {font-size:15px;margin-top:5px}
-.frost-guess:before {content:"▼";font-size:12px;margin-right:6px}
+.frost-pane {position:absolute;inset:0;pointer-events:none;z-index:-1;width:100%;height:100%;opacity:calc(var(--rimIce) * .76)}
+.frost-pane>g:nth-child(odd) {opacity:.72}
+.frost-ticks i:not(:empty) {text-shadow:0 0 3px #093639,0 0 6px #093639}
+#box .eyePlot:has(.frost-results) {padding:0}
+.frost-stage.frost-results {min-height:clamp(280px,38dvh,350px)}
+.frost-results .frost-pad {touch-action:auto;cursor:auto}
+.frost-results .frost-marker {position:absolute;left:66%;height:6px;width:42px;margin:0 0 -3px -21px;background:var(--ice);box-shadow:0 2px 2px #0629328c}
+.frost-shadow {position:absolute;left:calc(66% + 24px);width:0;height:0;border-right:11px solid var(--ice);border-block:6px solid transparent;margin-bottom:-6px}
+.frost-results strong {font-size:clamp(25px,7.6vw,34px);color:var(--ice);line-height:1.07;letter-spacing:-.03em;margin:4px 0}
+.frost-guess {font-size:14px;line-height:1.18;color:#fffbeb;text-align:center}
+.frost-guess:before {content:"◀";font-size:10px;margin-right:5px;color:var(--ice)}
+@media(prefers-reduced-motion:no-preference) {
+  body:not(.pause) .frost-pane {transition:opacity .55s}
+  body:not(.pause) .justPlayed .frost-results .frost-marker {animation:frostSlide 1.1s ease backwards}
+  body:not(.pause) .justPlayed .frost-results .frost-liquid i {animation:frostSlideHigh 1.1s ease backwards}
+  body:not(.pause) .justPlayed .frost-results .frost-liquid i+i {animation-name:frostSlideLow}
+  body:not(.pause) .justPlayed .frost-results :is(strong,.frost-pane) {animation:frostAppear .8s ease .3s backwards}
+}
+@keyframes frostSlide {from {bottom:var(--start)}}
+@keyframes frostSlideHigh {from {height:var(--from-high)}}
+@keyframes frostSlideLow {from {height:var(--from-low)}}
+@keyframes frostAppear {from {opacity:0}}
 @media(max-height:700px),(max-width:355px) {
   .frost-stage {min-height:287px}
   .frost-ask {font-size:16px}
@@ -7523,6 +7757,29 @@ body #box:has(.storyReveal) .line {position:absolute;top:10px;right:9px;margin:0
 #treeMeters {color:#ffd27b;font-weight:780;font-size:29px;font-variant-numeric:tabular-nums}
 #box #treeConfirm {width:100%;min-height:48px}
 @media (max-height:680px) {#treeHill {width:min(100%,37dvh)}}
+#box .eyePlot:has(.treeReveal) {padding:0 0 12px;overflow:hidden;background:#0b353c}
+#box .treeReveal svg {display:block;width:min(100%,43dvh);height:auto;margin:auto}
+#box .treeReveal + .eyeVerdict {margin:10px 0 0;text-align:center}
+.treeStretch {transform:scale(var(--w),var(--h))}
+.treeLevel {transform:translateY(calc(-252px * var(--h)))}
+.treeGuess .treeStretch {opacity:.55}
+.treeGuess .treeStretch path {fill:#745645}
+.treeGuess .treeStretch g path:nth-child(2) {stroke:#ffcf80;stroke-width:2}
+.treeGuess .treeStretch g path:nth-child(5) {stroke:#ffcf80;stroke-width:1.4;fill:none}
+.treeGuess .treeStretch circle {fill:#ffcd79}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.pause) .justPlayed .treeReveal .treeStretch {animation:treeCompare 1.15s cubic-bezier(.16,.76,.35,1) both}
+  body:not(.pause) .justPlayed .treeReveal .treeLevel {animation:treeMeasuring 1.15s cubic-bezier(.16,.76,.35,1) both}
+  body:not(.pause) .justPlayed .treeReveal + .eyeVerdict {animation:treeRead .32s ease 880ms backwards}
+}
+@keyframes treeCompare {
+  from {transform:translateX(var(--dx)) scale(var(--startW),var(--startH))}
+}
+@keyframes treeMeasuring {
+  from {opacity:0;transform:translate(var(--dx),calc(-252px * var(--startH)))}
+  28% {opacity:0}
+}
+@keyframes treeRead {from {opacity:0;transform:translateY(4px)}}
 
 </style>
 <style>/* The window grid remains aligned with the pointer at every aspect ratio. */
@@ -7545,24 +7802,24 @@ body #box:has(.storyReveal) .line {position:absolute;top:10px;right:9px;margin:0
   filter:drop-shadow(3px 4px 2px #011b23aa);
 }
 #box .midnight-roof {width:100%;height:auto;display:block;margin-bottom:-2px;position:relative;z-index:1}
-#midnightGrid {
+.midnight-windows {
   display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);
   margin:auto;width:93%;aspect-ratio:1.02;touch-action:none;user-select:none;cursor:crosshair;
   background:repeating-linear-gradient(#873536 0%,#9f4136 9%,#672237 9%,#672237 10%);
   box-shadow:0 0 0 3px #893333,0 3px 0 3px #f4d0a6,3px 4px 0 3px #512335;
 }
 #midnightGrid:focus-visible {outline:3px solid #a2e8cf;outline-offset:3px}
-#midnightGrid span {position:relative;display:block}
-#midnightGrid i {
+.midnight-windows span {position:relative;display:block}
+.midnight-windows i {
   position:absolute;inset:8% 17% 21%;border-radius:52% 52% 0 0 / 41% 41% 0 0;
   background:#102f3a;box-shadow:inset 2px 2px 2px #151822b3,0 1.5px 0 #e79767;
 }
-#midnightGrid i:after {
+.midnight-windows i:after {
   content:"";position:absolute;inset:0;border-radius:inherit;
   background:linear-gradient(to right,transparent 46%,#491e28b8 46% 54%,transparent 54%),
     linear-gradient(transparent 35%,#491e28b8 35% 42%,transparent 42%);
 }
-#midnightGrid .is-lit i {
+.midnight-windows .is-lit i {
   background:linear-gradient(#ffab4b,#ffe695 55%,#fff5c3);
   box-shadow:0 0 9px 1px #ffb13c88,0 1.5px 0 #ffda84,inset 1px 1px 2px #b33a1166;
 }
@@ -7589,10 +7846,32 @@ body #box .midnight-step button:disabled {opacity:.42}
 }
 body #box #midnightConfirm {width:100%;margin:12px 0 0;min-height:46px;font-size:17px}
 #box .midnight-chart {font-variant-numeric:tabular-nums;text-align:left}
-#box .midnight-pick {display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}
-#box .midnight-pick span:first-child {color:#ffcd79}
-#box .midnight-pick span:last-child {color:#a2e8cf}
+#box .midnight-pick {display:grid;grid-template-columns:30% auto;align-items:center;gap:6%;font-size:14px}
+#box .midnight-info {font-size:clamp(13px,3.8vw,16px);line-height:1.26}
+#box .midnight-info span {display:flex;align-items:baseline;justify-content:space-between;gap:5px;color:#ffcd79}
+#box .midnight-info span+span {color:#a2e8cf}
 #box .midnight-pick b {font-weight:760;font-size:1.15em;color:inherit;white-space:nowrap}
+#box .midnight-mini .midnight-windows {box-shadow:0 2px 0 #f4d0a6;pointer-events:none;touch-action:auto}
+#box .midnight-mini .midnight-roof {margin-bottom:0}
+#box .midnight-mini .midnight-windows i {box-shadow:none;background:#172e37}
+#box .midnight-mini .is-lit i {background:#ffe27d;box-shadow:0 0 3px #ffd176a3}
+#box .midnight-mini i:after {display:none}
+.midnight-info small {color:#ddf0e2;font-weight:510;font-size:13px}
+.midnight-zones {display:flex;flex-direction:row-reverse;gap:3px;margin:12px 0 4px}
+.midnight-zones i {flex:1;background:#54767a;height:9px}
+.midnight-zones .midnight-on {background:#a2e8cf}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.pause) .justPlayed .midnight-zones .midnight-on {animation:zoneLit .24s ease var(--delay) backwards}
+  body:not(.pause) .justPlayed .midnight-mini .now-lit i {animation:windowLit .26s ease var(--delay) backwards}
+  body:not(.pause) .justPlayed .midnight-mini .was-lit i {animation:windowOff .22s ease var(--delay) backwards}
+  body:not(.pause) .justPlayed .midnight-row i {transform-origin:left center;animation:zoneBar .45s ease var(--delay) backwards}
+  body:not(.pause) .justPlayed .midnight-row b {animation:zoneNumber .25s ease var(--delay) backwards}
+}
+@keyframes zoneLit {from {background:#54767a} 60% {background:#ffcd79}}
+@keyframes windowLit {from {background:#172e37;box-shadow:none}}
+@keyframes windowOff {from {background:#ffe27d;box-shadow:0 0 3px #ffd176a3}}
+@keyframes zoneBar {from {transform:scaleX(0)}}
+@keyframes zoneNumber {from {opacity:0}}
 #box .midnight-legend,#box .midnight-leap {font-size:14px;line-height:1.23;color:#fff4d8;margin:13px 0 9px}
 #box .midnight-row {
   display:grid;grid-template-columns:3.1em 1fr 4em;align-items:center;column-gap:5px;
@@ -7626,6 +7905,174 @@ body #box #midnightConfirm {width:100%;margin:12px 0 0;min-height:46px;font-size
 #box .winterCredits summary {text-align:left}
 
 </style>
+<style>#box .sum11:has(.persona) {
+  background:#073337; color:#fff4d8; border:none; border-radius:12px;
+  padding:16px; margin:4px 0 12px;
+}
+#box .persona {
+  text-align:center; color:#fff4d8; padding-top:3px;
+  font-variant-numeric:tabular-nums; container-type:inline-size;
+}
+#box .personaTag {
+  text-transform:uppercase; font-weight:720; letter-spacing:.065em;
+  font-size:clamp(11px,3.15vw,13px); color:var(--persona);
+}
+#box .persona h2 {
+  font-size:clamp(25px,9.3cqw,38px); line-height:1.04; letter-spacing:-.03em;
+  font-weight:780; text-wrap:balance; margin:10px auto 16px; color:inherit; text-align:center;
+}
+#box .persona > svg {display:block;width:100%;height:auto;margin:0 auto}
+#box .persona .cat-face {animation:none;transform:none}
+#box .persona > p {
+  margin:12px auto 15px; font-size:clamp(15px,4.2vw,17px); text-align:center;
+  text-wrap:balance; font-weight:480; line-height:1.24; color:inherit;
+}
+#box .personaScore {
+  display:flex; justify-content:space-between; align-items:baseline;
+  color:var(--persona); padding:12px 0 9px; border-top:1px solid #fff4d839;
+}
+#box .personaScore b {font-weight:770;font-size:clamp(21px,7.7cqw,28px);line-height:1.1}
+#box .personaScore span {font-size:14px;color:#c5dfd9}
+#box .persona ol {
+  margin:0 0 14px; padding:0; list-style:none; display:grid;
+  grid-template-columns:repeat(7,1fr); gap:5px;
+}
+#box .persona li {
+  margin:0; padding:0; display:grid; gap:4px; justify-items:stretch;
+  font-size:clamp(12px,4.1cqw,15px); line-height:1.1; font-weight:680;
+}
+#box .persona li span:last-child {color:#c5dfd9; font-weight:510}
+#box .persona li i {position:relative;display:block;background:#235055;height:42px}
+#box .persona li u {position:absolute;inset:auto 0 0;display:block;background:var(--persona)}
+#box .personaBtns {display:grid;grid-template-columns:1.24fr 1fr;gap:6px}
+#box .personaBtns button,
+#box #personaOptions :is(button,a) {
+  padding:8px 4px; font-size:clamp(13px,4.6cqw,16px); min-height:46px;
+  color:#073337; font-weight:680; line-height:1.12; border:none; box-shadow:none;
+  background:var(--persona); border-radius:24px;
+}
+#box .personaBtns [data-persona="share"] {color:#fff4d8; background:#275456}
+#box #personaOptions:not([hidden]) {display:flex;justify-content:space-around;align-items:center;margin-top:3px}
+#box #personaOptions :is(button,a) {
+  display:flex; align-items:center; background:none; color:var(--persona);
+  text-decoration:underline; text-underline-offset:3px; font-size:14px;
+}
+#box .persona textarea {width:100%;font-size:15px;resize:none;padding:7px;box-sizing:border-box}
+#box .personaMsg:not(:empty) {font-size:13px;margin:6px 0;line-height:1.24}
+#box .persona details {background:none;border:none;padding:0;margin:6px 0}
+#box .persona summary {font-size:13px;text-align:center;padding:11px 0;cursor:pointer;font-weight:510;color:#c5dfd9}
+#box .persona details p {color:#fff4d8;font-size:14px;margin:2px 0 14px;line-height:1.32;text-align:left}
+
+</style>
+<style>/* Передний план, свет и бумажные фигурки живут отдельно от здания. */
+#house .level::before {box-shadow:inset 5px 0 2px #350d2440,inset -5px 0 3px #260b2161}
+#house .window .cutScene {
+  background-size:307% 311%;
+  background-position:var(--tile-x) calc(var(--tile-y) + var(--room-depth,0px));
+  box-shadow:inset 0 6px 9px #0f172783,inset 3px 1px 5px #140b1985;
+}
+#house .window .cutScene.warm {
+  box-shadow:inset 3px 6px 7px #3f171986,inset -4px 2px 6px #32151645;
+}
+#house .window .roomAir {position:absolute;inset:0;pointer-events:none;border-radius:inherit;overflow:hidden}
+#house .window .roomAir svg {height:100%;width:100%;display:block}
+#house .window .roomAir:after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(117deg,transparent 11%,#fff5cd26 11.5% 19%,transparent 19.5% 23%,#fff5cd12 23% 25%,transparent 25.5%);
+  mix-blend-mode:screen
+}
+#house .window.on .roomAir:before {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 58% 27%,#ffd26840,transparent 68%);
+  animation:candleFlick 5s ease-in-out infinite alternate
+}
+#house .level:nth-child(odd) .roomAir:before {animation-delay:-2.7s}
+#house .level .earnedTrim {
+  position:absolute;display:block;left:42.5%;top:0;width:15%;pointer-events:none;
+  filter:drop-shadow(1px 3px 1px #320e2280);transform-origin:50% 0;
+  animation:softPendulum 4.7s ease-in-out infinite alternate
+}
+#house .level:nth-child(odd) .earnedTrim {animation-delay:-2.3s}
+#house .earnedTrim svg {display:block;width:100%;height:auto}
+#house .level .new-deco {animation:danceLights 4.9s ease-in-out infinite alternate;transform-origin:50% 0}
+#top .plume {opacity:0;animation:chimneyRise 6.25s linear infinite}
+#house .starFlick {transform-origin:center;transform-box:fill-box;animation:sparkleShort 4s ease-in-out infinite}
+#house .starFlick:nth-child(2) {animation-delay:-2.5s}
+#house .starFlick:nth-child(3) {animation-delay:-1.3s}
+#house .teaSteam {opacity:0;animation:teaCloud 2.58s ease-in infinite}
+#house .projectLight {animation:candleFlick 2s linear infinite alternate}
+@keyframes softPendulum {from{transform:rotate(-4deg)} to{transform:rotate(5deg)}}
+@keyframes danceLights {from{transform:scaleY(.9)}to{transform:scaleY(1.1)}}
+@keyframes chimneyRise {0%{opacity:0;transform:translate(0,0) scale(.3)}15%{opacity:.52}50%{transform:translate(12px,-39px) scale(.91)}100%{opacity:0;transform:translate(45px,-87px) scale(1.47)}}
+@keyframes teaCloud {0%{opacity:0;transform:translate(var(--dx),6px)}25%{opacity:.8}100%{opacity:0;transform:translate(calc(var(--dx) - 5px),-18px)}}
+@keyframes candleFlick {0%,45%{opacity:.2}26%{opacity:.9}100%{opacity:.9}}
+@keyframes sparkleShort {0%,45%,100%{opacity:0;transform:scale(.3)}62%{opacity:.97;transform:scale(1.1) rotate(24deg)}78%{opacity:0;transform:scale(.3)}}
+.flyRoom {position:fixed;z-index:999;display:block;pointer-events:none;border-radius:50% 50% 1px 1px / 38% 38% 1px 1px;box-shadow:0 0 28px #ffae5366;overflow:hidden}
+.flyRoom .cutScene {box-shadow:inset 0 0 14px #3208117a}
+body.inside13 #house *,body.inside13 #top * {animation-play-state:paused!important}
+body.inside13 #modal {background:#081c28b8;backdrop-filter:blur(5px)}
+body.inside13 #modal #box {
+  border-radius:9px 10px 8px 11px;
+  background-color:#fff8e7;
+  background-image:linear-gradient(116deg,#fffdf060,transparent 45%,#eacfa11c);
+  box-shadow:0 2px #fff3d4,0 4px #b7875c,0 5px #eedbb0,0 21px 39px #09111b70;
+  margin-bottom:5px;
+}
+#box .game6 .withPet .pet11 svg,.catAside svg {overflow:visible}
+#box .game6 .withPet .pet11:active {transform:rotate(-6deg)}
+#box .game6 .withPet .pet11 {background:transparent}
+#box .game6 .withPet .miniCat {transition:transform .23s}
+#box .game6:has(.chosen) .miniCat {transform:translateY(-3px) rotate(8deg)}
+#box .game6 #mew {animation:whiskers .25s ease-out;pointer-events:none;z-index:4}
+#box .game6 .bowl b:first-of-type {text-align:left}
+#box .game6 .prices button {border-radius:8px;box-shadow:0 3px 0 #09293245}
+#box .game6 .prices button:active {transform:translateY(2px);box-shadow:none}
+#box .eyeKicker {font-variant-numeric:tabular-nums;letter-spacing:.025em}
+#box .catAside {display:flex;align-items:center;text-align:left;gap:10px;font-size:15px;line-height:1.16;font-weight:570;color:#153a3d;margin:9px 0 12px}
+#box .catAside>span:first-child {flex:0 0 43px}
+#box .catAside svg {display:block;width:100%;height:auto}
+#box.justPlayed .catAside {animation:whiskers .36s .58s both ease-out}
+@keyframes whiskers {from{opacity:0;transform:translateY(7px)}}
+#box .dataFull[open] {margin-bottom:14px}
+#box .dataFull .eyeCredits {text-align:left;margin-bottom:7px;gap:0 7px}
+#box .dataFull .eyeCredits>details[open] {flex-basis:100%}
+#box .dataFull .eyeCredits summary {font-weight:600;cursor:pointer}
+#box .dataFull .midnight-method {text-align:left}
+#box .dataFull:not([open]) {display:inline-block;width:69%;vertical-align:top;margin:4px 0 0}
+#box .dataFull:not([open])+.otherActions:not([open]) {width:31%;display:inline-block;vertical-align:top;margin:4px 0 0}
+#box .dataFull>summary,body #box .otherActions>summary {font-weight:540;line-height:1.2;font-size:14px;padding:13px 0;cursor:pointer}
+#box .tableCheck {background:#fff7e1;color:#093639;padding:13px 14px 21px;margin:0 0 11px;position:relative;overflow:hidden}
+#box .tableCheck:after {content:"";position:absolute;bottom:-1px;left:0;right:0;height:7px;background:linear-gradient(135deg,transparent 50%,#093639 51%) 0 0/14px 8px,linear-gradient(225deg,transparent 50%,#093639 51%) 0 0/14px 8px}
+#box .checkDish {display:flex;align-items:center;gap:7px;padding:0 0 9px;margin:0 0 12px;border-bottom:1px dashed #b39161;font-size:15px}
+#box .checkDish svg {width:36px;flex-shrink:0;height:30px}
+#box .checkDish b {margin-left:auto;white-space:nowrap}
+#box .checkRow {display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px;font-size:14px;line-height:1.1}
+#box .checkRow strong {font-variant-numeric:tabular-nums;font-size:18px}
+#box .checkRow div {grid-column:span 2;height:13px;background:#e9dfc9}
+#box .checkRow i {display:block;height:100%;background:#c56026}
+#box .checkRow.correct {margin-top:11px}
+#box .checkRow.correct i {background:#127360}
+#box.justPlayed .checkRow.correct i {animation:receiptValue .8s .28s cubic-bezier(.15,.82,.22,1) both}
+#box.justPlayed .tableCheck {animation:printCheck .5s ease-out both}
+@keyframes printCheck {from{clip-path:inset(0 0 82% 0)} to{clip-path:inset(0)}}
+@keyframes receiptValue {from{width:var(--begin)}}
+#houseMenu #premise {font-size:15px;margin:7px 0 12px;line-height:1.23;color:#153e41;font-weight:540;max-width:31ch}
+#houseMenu #tools #myType {font-weight:740;color:#992b33}
+body #dock.finalButtons:has(#filmReplay) {display:flex;flex-flow:row nowrap;justify-content:center;gap:6px;max-width:96%;width:max-content}
+body #dock.finalButtons:has(#filmReplay) button:is(#finalType,#filmReplay,#launch13) {
+  flex:0 0 auto;min-height:44px;width:auto;white-space:nowrap;box-shadow:0 3px 6px #0316225e;
+  padding:10px clamp(8px,2.65vw,22px);font-size:clamp(14px,4vw,16px);
+  margin:0;border:0;border-radius:25px;line-height:1.1;background:var(--paper);color:var(--nsd-green)
+}
+body #dock.finalButtons:has(#filmReplay) button#finalType {background:#ffc955;color:#39251c;font-weight:720}
+body #box .getType {display:block;min-height:44px;margin:0 auto;width:100%;background:#ffcf74;color:#2f251c;border-radius:30px;box-shadow:none}
+body #box .sum11 .typeHint {font-size:16px;line-height:1.31;color:inherit;margin:10px 0 17px}
+#box .sum11:not(:has(.entry11)) .lastScore11 {display:none}
+@media (max-width:350px) {#box .catAside {font-size:14px}#box .checkRow {font-size:13px}#box .checkRow strong {font-size:16px}}
+@media (prefers-reduced-motion:reduce) {.flyRoom {display:none} #house *,#top *,#box *{animation:none!important;transition:none!important}}
+body.pause #house *,body.pause #top *,body.pause #box * {animation:none!important;transition:none!important}
+
+</style>
 
 </head>
 <body>
@@ -7650,9 +8097,11 @@ body #box #midnightConfirm {width:100%;margin:12px 0 0;min-height:46px;font-size
 <div id="menuShade" hidden></div>
 <footer id="houseMenu" aria-label="Меню адвента" hidden>
   <h1>Новый год на глаз</h1>
+  <p id="premise">Насколько хорошо ты представляешь, как Россия встречает Новый год?</p>
   <span id="date">Новогодний адвент</span>
   <nav id="nav" aria-label="Окна декабря"></nav>
   <div id="tools">
+    <button class="utility" id="myType">Мой типаж</button>
     <button class="utility" id="week">Альбом</button>
     <button class="utility" id="goUp">На крышу ↑</button>
     <button class="utility" id="cats" hidden>К дому</button>
@@ -7852,11 +8301,18 @@ function bindRank14(board, msg) {
   const cards = rows.map((row) => row.querySelector('.rank-card'))
   const note = board.previousElementSibling
   const rowIndex = (event) => rows.indexOf(event.target.closest('.row14'))
+  const moving = !paused && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  function tick() {
+    if (!moving || !launch.inside) return
+    const app = window.Telegram?.WebApp
+    if (app?.isVersionAtLeast?.('6.1')) app.HapticFeedback?.selectionChanged?.()
+  }
   let selected = -1,
     drag = null,
     suppressClick = false
 
   function select(index) {
+    if (index >= 0) tick()
     selected = index
     board.classList.toggle('rank-chosen', index >= 0)
     rows.forEach((row, i) => {
@@ -7875,27 +8331,36 @@ function bindRank14(board, msg) {
       index < 0 ? msg : `Строка ${index + 1} выбрана. Нажми на новое место или повторно на строку.`
   }
 
-  function place(from, to, animate) {
+  function place(from, to) {
     if (from === to || completion13 || !board.isConnected) return
     const previous = game.steps
+    // Measure the paper itself. A dragged card can be halfway between two slots.
+    const before = moving && cards.map(card => card.getBoundingClientRect())
     game.moves.push([from, to])
     game.steps = reorderedRank(previous, from, to)
     game.tip = -1
-    const stride = rows[1].offsetTop - rows[0].offsetTop
+    if (!drag?.active) tick()
     lift()
     const updated = box.querySelectorAll('.rank14 .row14')
     updated[to]?.focus({ preventScroll: true })
-    if (!animate || paused) return
+    if (!moving) return
     updated.forEach((row, i) => {
-      const delta = previous.indexOf(+row.dataset.srv) - i
-      if (!delta) return
-      row.querySelector('.rank-card').animate?.(
-        [
-          { transform: `translateY(${delta * stride}px)`, zIndex: i === to ? 2 : 1 },
-          { transform: 'translateY(0)', zIndex: i === to ? 2 : 1 },
-        ],
-        { duration: 220, easing: 'ease-out' },
-      )
+      const card = row.querySelector('.rank-card')
+      const old = before[previous.indexOf(+row.dataset.srv)]
+      const rect = card.getBoundingClientRect()
+      const y = old.top + old.height / 2 - rect.top - rect.height / 2
+      if (i !== to && Math.abs(y) < .5) return
+      const start = `translateY(${y}px)`
+      const hand = i === to
+      const frames = hand ? [
+        { transform: start + ' scale(1.025) rotate(-1deg)', zIndex: 4 },
+        { transform: 'translateY(1px) scale(.99)', zIndex: 4, offset: .78 },
+        { transform: 'none', zIndex: 4 },
+      ] : [{ transform: start }, { transform: 'none' }]
+      card.animate?.(frames, {
+        duration: hand ? (drag?.active ? 185 : 300) : 180,
+        easing: 'cubic-bezier(.22,.74,.29,1)',
+      })
     })
   }
 
@@ -7903,7 +8368,7 @@ function bindRank14(board, msg) {
     const i = rowIndex(e)
     if (i < 0 || drag || (suppressClick && e.detail)) return
     if (selected < 0 || selected === i) select(selected === i ? -1 : i)
-    else place(selected, i, true)
+    else place(selected, i)
   }
 
   board.onkeydown = (e) => {
@@ -7944,12 +8409,15 @@ function bindRank14(board, msg) {
     drag.active = suppressClick = true
     const { from, stride, first } = drag
     const shift = Math.max(first, Math.min(first + stride * (rows.length - 1), dy))
-    const to = (drag.to = from + Math.round(shift / stride))
+    const to = from + Math.round(shift / stride)
+    if (drag.to !== to) tick()
+    drag.to = to
     board.classList.add('rank-dragging')
     rows[from].classList.add('rank-held')
     cards.forEach((card, i) => {
       const offset = i === from ? shift : i > from && i <= to ? -stride : i < from && i >= to ? stride : 0
-      card.style.transform = `translateY(${offset}px)`
+      const lift = i === from && moving ? ' scale(1.025) rotate(-1deg)' : ''
+      card.style.transform = `translateY(${offset}px)` + lift
       rows[i].classList.toggle('rank-drop', i === to)
     })
   }
@@ -7969,16 +8437,36 @@ function bindRank14(board, msg) {
     if (drag?.id !== e.pointerId) return
     preview(e)
     const { from, to, active } = drag
+    if (active) place(from, to)
     clearDrag()
-    if (active) place(from, to, false)
   }
   board.onpointercancel = board.onlostpointercapture = (e) => {
     if (drag?.id === e.pointerId) clearDrag()
   }
 }
+
+// The forecast and the four facts share the slider's scale, from 0 to ×10.
+function rankReveal(r) {
+  const max = eyeQuestions[0].max
+  const facts = [eyeTarget(0), 4.9, 1.8, 1.4]
+  const bar = value => '<div class="eyeTrack" aria-hidden="true"><i style="width:' +
+    100 * value / max + '%"></i></div>'
+  const rows = services11.map((service, i) => {
+    const value = facts[i]
+    return `<div class="rank-fact" style="--arrival:${i * 85 + 160}ms">
+      ${service13(service)}<div><div class="rank-label"><span>${foodsDay[service]}</span>
+      <b>${eyeLabel(0, value)}</b></div>${bar(value)}</div>
+    </div>`
+  }).join('')
+  return `<div class="rank-reveal" style="--prediction:${r.estimate / facts[0]}">
+    <div class="eyeUnits">Спрос в ноябре 2026 года к ноябрю 2025-го</div>
+    <div class="rank-mine"><div class="rank-label"><span>Твоя оценка для елки</span>
+      <b>${eyeLabel(0, r.estimate)}</b></div>${bar(r.estimate)}</div>
+    ${rows}</div>`
+}
 </script>
 <script>// 27 декабря. Названия, суммы и места берём из тех же данных, что и карточка.
-const { cityStart, cityAction } = (() => {
+const { cityStart, cityAction, cityReveal } = (() => {
   const snow = '#f2fbff',
     shadow = '#1d3453',
     ice = '#a4cce1'
@@ -8226,12 +8714,11 @@ const { cityStart, cityAction } = (() => {
       <div class="city-question">${quiz[2].q}</div>
       <div class="city-hud" role="status" aria-atomic="true"><span></span><b></b></div>
       <div class="city-list">${rows}</div>
-      <div class="city-note" hidden></div>
       <button type="button" class="primary" data-cmd="city_check" disabled>Проверить</button>
     </section>`,
       false,
     )
-    if (game.confirmed) reveal(false)
+    if (game.confirmed) reveal()
     else sync()
   }
 
@@ -8244,85 +8731,29 @@ const { cityStart, cityAction } = (() => {
     storeGame13()
   }
 
-  function reveal(animate) {
-    const city = box.querySelector('.cities')
-    const list = city.querySelector('.city-list')
-    const rows = [...list.children]
-    const before = rows.map((r) => r.offsetTop)
-    const order = towns11.map((_, i) => i).sort((a, b) => towns11[a][2] - towns11[b][2])
-    const max = Math.max(...towns11.map((row) => row[1]))
-    game.confirmed = true
-    game.correct = game.picks.filter((i) => towns11[i][2] <= 3).length
-    city.classList.add('cities-result')
-    city.querySelector('.city-question').textContent = 'Закупки на новогоднее оформление'
-    city.querySelector('.city-hud span').textContent = 'Угадано ' + game.correct + ' из 3'
-    city.querySelector('.city-hud b').textContent = 'млн ₽'
-    const note = city.querySelector('.city-note')
-    note.textContent =
-      'Галочкой отмечен твой выбор. Указаны начальные суммы закупок, объявленных к 1 декабря 2026 года. Фактические расходы могут отличаться.'
-    note.hidden = false
-    list.setAttribute('role', 'list')
-    for (const i of order) {
-      const row = rows[i],
-        [name, value, rank] = towns11[i]
-      const picked = game.picks.includes(i)
-      const result = document.createElement('div')
-      result.className = 'city-row' + (rank <= 3 ? ' city-lit' : '') + (picked ? ' city-picked' : '')
-      result.setAttribute('role', 'listitem')
-      result.setAttribute(
-        'aria-label',
-        rank + '. ' + name + ', ' + fmt(value) + ' млн рублей' + (picked ? ', твой выбор' : ''),
-      )
-      result.style.setProperty('--share', (value / max) * 100 + '%')
-      result.append(...row.childNodes)
-      result.querySelector('.city-name').textContent = rank + '. ' + name
-      result.querySelector('.city-price').textContent = fmt(value)
-      rows[i] = result
-      row.remove()
-      list.append(result)
+  function reveal() {
+    // Animate the original skyline silhouettes into one proportional chart.
+    const from = paused ? [] : Array.from(box.querySelectorAll('.city-art svg'), el=>el.getBoundingClientRect())
+    game.correct = game.picks.filter(i => towns11[i][2] <= 3).length
+    win()
+    if (!from.length) return
+    const columns = [...box.querySelectorAll('.city-roof svg')]
+    const to = columns.map(el => el.getBoundingClientRect())
+    for (let i=0;i<towns11.length;i++) {
+      const col = towns11[i][2]-1, start=from[i], end=to[col]
+      if (!start || !end?.width || !columns[col].animate) continue
+      const x = (start.x + start.width/2) - (end.x + end.width/2)
+      const y = (start.y + start.height/2) - (end.y + end.height/2)
+      columns[col].animate([
+        {transform:'translate('+x+'px,'+y+'px) scale('+start.width/end.width+')'},
+        {transform:'none'}
+      ], {duration:395, easing:'cubic-bezier(.27,.76,.23,1)', fill:'backwards'})
     }
-    const button = city.querySelector('[data-cmd="city_check"]')
-    button.dataset.cmd = 'city_open'
-    button.textContent = 'Открыть инфографику'
-    button.disabled = false
-    if (animate) button.focus({ preventScroll: true })
-    if (animate && !paused && !matchMedia('(prefers-reduced-motion: reduce)').matches && list.animate) {
-      rows.forEach((row, i) => {
-        const delta = before[i] - row.offsetTop
-        row.animate([{ transform: 'translateY(' + delta + 'px)' }, { transform: 'translateY(0)' }], {
-          duration: 610,
-          easing: 'cubic-bezier(.24,.76,.22,1)',
-        })
-        row.querySelector('.city-string svg').animate(
-          [
-            { opacity: 1, transform: 'scaleY(1)' },
-            { opacity: 0, transform: 'scaleY(.04)' },
-          ],
-          { duration: 400, delay: 340, fill: 'backwards' },
-        )
-        row.querySelector('.city-string i').animate(
-          [
-            { width: '100%', transform: 'scaleY(0)' },
-            { width: '100%', transform: 'scaleY(1)', offset: 0.28 },
-            { width: row.style.getPropertyValue('--share'), transform: 'scaleY(1)' },
-          ],
-          { duration: 620, delay: 505, fill: 'backwards', easing: 'ease-out' },
-        )
-        row
-          .querySelector('.city-price')
-          .animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, delay: 780, fill: 'backwards' })
-      })
-    }
-    storeGame13()
   }
 
   function cityAction(command) {
-    if (game.confirmed) {
-      if (command === 'city_open') win()
-      return
-    }
     if (command === 'city_check') {
-      if (game.picks.length === 3) reveal(true)
+      if (game.picks.length === 3) reveal()
       return
     }
     if (!/^city_[0-4]$/.test(command)) return
@@ -8335,7 +8766,31 @@ const { cityStart, cityAction } = (() => {
     sync()
   }
 
-  return { cityStart, cityAction }
+  // The same five skyline cutouts lift off the snow. Only the facade beneath
+  // each cutout represents the sum, so every column starts at the same zero.
+  function cityReveal(r) {
+    const order = towns11.map(([name, value, rank], index) =>
+      ({name, value, rank, index, picked: r.picks?.includes(index)})).sort((a,b) => a.rank-b.rank)
+    const max = order[0].value
+    const columns = order.map(({value, rank, index, picked}) =>
+      `<div class="city-column${picked ? ' mine' : ''}" style="--share:${value * 100 / max}%;--rise:${355+(rank-1)*65}ms">
+        <div class="city-tower">
+          <div class="city-roof"><b>${fmt(value)}</b>${skyline(index)}</div>
+        </div>
+        <span class="city-number">${rank}</span>
+      </div>`).join('')
+    const names = order.map(({name, value, rank, picked}) =>
+      `<li><span class="city-number">${rank}</span><span>${name}</span>
+        ${picked ? '<span class="city-check" aria-label="Твой выбор">✓</span>' : ''}
+        <b>${fmt(value)}</b></li>`).join('')
+    return `<div class="city-reveal">
+      <div class="eyeUnits">Закупки, млн ₽ <span>✓ Твой выбор</span></div>
+      <div class="city-horizon" aria-hidden="true">${columns}</div>
+      <ol class="city-roll">${names}</ol>
+    </div>`
+  }
+
+  return { cityStart, cityAction, cityReveal }
 })()
 </script>
 <script>'use strict'
@@ -8492,14 +8947,6 @@ function facade() {
     strand.innerHTML = winterLights()
     document.querySelector('main').appendChild(strand)
   }
-}
-
-function doorEffect(button) {
-  if (paused || !button.animate || !button.classList.contains('on')) return
-  const glow = button.querySelector('.cutScene') || button
-  glow.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.35)' }, { filter: 'brightness(1)' }], {
-    duration: 420,
-  })
 }
 
 function setPreviewTools() {
@@ -11083,6 +11530,13 @@ const {duelIntro, duelCompare, duelActions} = (() => {
   const challenge = days.length === 1 && scores.length === 1 &&
     /^(?:2[5-9]|3[01])$/.test(days[0]) && /^(?:0|[1-9][0-9]?|100)$/.test(scores[0])
     ? {index: Number(days[0]) - 25, score: Number(scores[0])} : null
+  // Only prior scores travel with a challenge. No names, ids or Telegram launch data.
+  const history = params.getAll('chain')
+  const prior = history.length === 1 && /^(?:[0-9]|[1-9][0-9]|100)(?:\.(?:[0-9]|[1-9][0-9]|100)){0,18}$/.test(history[0])
+    ? history[0].split('.').map(Number) : []
+  function groupScores(j) {
+    return challenge?.index === j ? [...prior, challenge.score] : []
+  }
   const validDay = j => Number.isInteger(j) && j >= 0 && j < 7
   const points = j => {
     const n = validDay(j) && state.runs?.[j]?.accuracy
@@ -11096,16 +11550,18 @@ const {duelIntro, duelCompare, duelActions} = (() => {
       : 'https://komarik230.github.io/nsd-advent-2026/')
     url.searchParams.set('day', j + 25)
     url.searchParams.set('duel', score)
+    const chain = groupScores(j).slice(-19)
+    if (chain.length) url.searchParams.set('chain', chain.join('.'))
     const filled = Math.floor(score / 10)
     const strip = '🟩'.repeat(filled) + '⬜'.repeat(10 - filled)
-    const question = score === 100 ? 'Сможешь повторить?' : 'Попадешь точнее?'
+    const question = chain.length ? 'Продолжишь нашу эстафету?' : score === 100 ? 'Сможешь повторить?' : 'Попадешь точнее?'
     const text = `${eyeHooks[j].join(' ')}\nНовый год на глаз · ${25 + j} декабря\n${strip}\nУ меня ${score} из 100. ${question}`
     return {text, url: url.href}
   }
 
   function duelIntro(j) {
     if (!challenge || challenge.index !== j) return ''
-    return `<div class="duelIntro">Вызов друга · ${challenge.score} из 100 за точность</div>`
+    return `<div class="duelIntro">${prior.length ? 'Эстафета друзей' : 'Вызов друга'} · ${challenge.score} из 100 за точность</div>`
   }
 
   function duelCompare(j) {
@@ -11113,8 +11569,19 @@ const {duelIntro, duelCompare, duelActions} = (() => {
     const own = points(j), other = challenge.score
     if (own === null) return ''
     const verdict = own === other ? 'Ничья!' : own > other ? 'Твой прогноз точнее!' : 'Друг точнее!'
+    const group = groupScores(j)
+    const less = group.filter(v=>v<own).length
+    const tied = group.filter(v=>v===own).length
+    const places = [...group, own].map((score, i)=>({score, own:i === group.length})).sort((a,b)=>a.score-b.score)
+    const chart = places.map(p => '<i style="--pct:'+p.score+'%" class="'+(p.own?'you':'them')+(p.score===0?' zero':'')+
+      '" aria-label="'+(p.own?'Ты':'Из ссылки')+' · '+p.score+' из 100"><b></b></i>').join('')
+    const summary = group.length>1 ? 'Из '+group.length+' ответов в эстафете менее точных — '+less+
+      (tied ? ', таких же по точности — '+tied : '')+'.' : ''
     return `<div class="duelCompare" role="status"><strong>${verdict}</strong>
-      <span>У тебя ${own} из 100 · Результат из ссылки — ${other} из 100</span></div>`
+      <span>У тебя ${own} из 100 · Результат из ссылки — ${other} из 100</span>
+      <div class="relayGraph" role="img" aria-label="Баллы из ссылки: ${group.join(', ')}. Твой результат: ${own}.">${chart}</div>
+      <div class="relayLegend"><span>Ты</span><span>Из ссылки</span><span>Шкала 0–100</span></div>
+      ${summary}</div>`
   }
 
   function duelActions(j) {
@@ -11123,13 +11590,14 @@ const {duelIntro, duelCompare, duelActions} = (() => {
     const {url, text} = invitation(j, score)
     const telegram = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&amp;text=' + encodeURIComponent(text)
     return `<div class="duel" data-duel-day="${j}">
-      <button type="button" class="duelInvite" data-duel="toggle" aria-expanded="false" aria-controls="duelOptions${j}">Вызвать друга</button>
+      <button type="button" class="duelInvite" data-duel="toggle" aria-expanded="false" aria-controls="duelOptions${j}">${groupScores(j).length?'Передать эстафету':'Вызвать друга'}</button>
       <div class="duelOptions" id="duelOptions${j}" hidden>
         <div class="duelLinks">
           <a href="${telegram}" target="_blank" rel="noopener noreferrer">Telegram</a>
           <button type="button" data-duel="copy">Копировать</button>
           <button type="button" data-duel="story">Сторис ↓</button>
         </div>
+        <div class="relayNote">${groupScores(j).length?'В ссылке будут дата и баллы последних 20 прохождений этой эстафеты, включая твои. Без имен.':'Друг увидит твои баллы и сможет передать вызов дальше.'}</div>
         <div class="duelNotice" role="status" aria-live="polite"></div>
         <textarea readonly rows="4" aria-label="Приглашение со ссылкой для копирования" hidden></textarea>
       </div>
@@ -11187,6 +11655,95 @@ const {duelIntro, duelCompare, duelActions} = (() => {
   return {duelIntro, duelCompare, duelActions}
 })();
 </script>
+<script>'use strict'
+
+// Optional. Empty on GitHub Pages. Only an editor can set an endpoint, never a link.
+const audienceStats = (() => {
+  const endpoint = ''
+  if (!endpoint || launch.preview || location.protocol === 'file:') return () => ''
+
+  const cache = new Map()
+  const pending = new Set()
+  const key = day => 'nsd-2026-audience:' + endpoint + ':' + day
+  function saved(day) {
+    if (cache.has(day)) return cache.get(day)
+    try {
+      const item = localStorage.getItem(key(day))
+      if (item !== null && /^(?:[0-9]|[1-9][0-9]|100)$/.test(item)) return Number(item)
+    } catch {}
+    return null
+  }
+
+  function chart(data, score, day) {
+    const {count, bins} = data
+    if (data.day !== day || !Number.isSafeInteger(count) || count < 0) throw Error()
+    if (count < 10) return 'Получено ответов — ' + count + '. График появится, когда их будет хотя бы 10.'
+    if (!Array.isArray(bins) || bins.length !== 101 ||
+        !bins.every(n => Number.isSafeInteger(n) && n >= 0) ||
+        bins.reduce((total, n) => total + n, 0) !== count) throw Error()
+    const lower = bins.slice(0, score).reduce((a,b) => a+b, 0)
+    const groups = [0,0,0,0,0]
+    bins.forEach((v,i) => { groups[Math.min(4, Math.floor(i / 20))] += v })
+    const labels = ['0–19','20–39','40–59','60–79','80–100']
+    const bars = groups.map((n,i) => '<div' + (i===Math.min(4,Math.floor(score / 20))?' class="mine"':'') +
+      '><b>' + n.toLocaleString('ru-RU') + '</b><i style="height:' + n*100/Math.max(...groups) +
+      '%"></i><span>'+ labels[i] +'</span></div>').join('')
+    const share = (100*lower/count).toLocaleString('ru-RU', {maximumFractionDigits:1})
+    return '<strong>Менее точных ответов — ' + share + '%</strong>У тебя ' + score +
+      ' из 100. Всего ответов — ' + count.toLocaleString('ru-RU') + '. Твой диапазон баллов выделен красным.' +
+      '<div class="audienceBars">' + bars + '</div>Считаем ответы, включая твой. При равных баллах точность одинаковая.'
+  }
+
+  document.addEventListener('click', async event => {
+    const button = event.target.closest('button[data-compare-day]')
+    if (!button) return
+    const day = Number(button.dataset.compareDay)
+    if (pending.has(day) || current + 25 !== day) return
+    const previous = saved(day)
+    const score = previous ?? state.runs?.[day-25]?.accuracy
+    if (!Number.isInteger(score) || score<0 || score>100) return
+    const sending = previous === null
+    const note = button.nextElementSibling
+    pending.add(day)
+    button.disabled = true
+    note.textContent = 'Считаем ответы…'
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 6500)
+    try {
+      const request = sending ? {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({day, score}),
+      } : {}
+      const response = await fetch(endpoint + (sending ? '' : '?day=' + day), {
+        ...request, credentials:'omit', referrerPolicy:'no-referrer', cache:'no-store',
+        redirect:'error', signal:controller.signal,
+      })
+      if (!response.ok) throw Error()
+      const html = chart(await response.json(), score, day)
+      cache.set(day, score)
+      try { localStorage.setItem(key(day), String(score)) } catch {}
+      note.innerHTML = html
+      button.textContent = 'Обновить сравнение'
+    } catch {
+      note.textContent = 'Сравнение пока недоступно. Твой результат остался в игре.'
+    } finally {
+      clearTimeout(timeout)
+      pending.delete(day)
+      button.disabled = false
+    }
+  })
+  return j => {
+    const score = state.runs?.[j]?.accuracy
+    if (!Number.isInteger(score) || score < 0 || score > 100) return ''
+    const day = j + 25, prev = saved(day)
+    const prompt = prev === null
+      ? 'По нажатию отправим только дату задания и баллы. Без имени и Telegram ID.'
+      : 'В статистику вошел первый отправленный результат — ' + prev + ' из 100.'
+    return '<div class="audienceTrial"><button type="button" data-compare-day="' + day + '">' +
+      (prev === null ? 'Добавить свои баллы и сравнить' : 'Сравнить с другими') +
+      '</button><div role="status">' + prompt + '</div></div>'
+  }
+})()
+</script>
 <script>// 28 декабря 2026 года. Границы интервалов указаны в местных минутах от 00:00.
 // Длительность дня округлена отдельно, по колонке Daylength у Time and Date.
 const sunGame = (() => {
@@ -11230,10 +11787,13 @@ const sunGame = (() => {
         </radialGradient>
       </defs>
       <path fill="url(#sunHorizon)" d="M0 0H360V76H0Z"/>
+      <path class="sunShade" fill="#22234b" d="M0 0H360V76H0Z"/>
+      <g class="sunDisc">
       <circle cx="206" cy="45" r="52" fill="url(#sunCorona)"/>
       <circle cx="206" cy="45" r="25" fill="#be744f" opacity=".36"/>
       <circle cx="204" cy="43" r="25" fill="#ffcd79"/>
       <path d="M179 43A25 25 0 0 1 229 43Q207 40 179 43" fill="#ffe2a1"/>
+      </g>
       <path d="M97 13l1.5 4L103 18l-4.5 1L97 23l-1.5-4L91 18l4.5-1ZM285 6l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="#fff3ce"/>
       <path d="M0 31L45 18L91 40L132 21L180 48L222 43L284 23L315 35L360 21V76H0Z" fill="#558484"/>
       <path d="M76 46L132 21L174 44L141 34L129 36L121 30ZM252 34L284 23L303 31L282 27Z" fill="#b9dac8"/>
@@ -11252,6 +11812,8 @@ const sunGame = (() => {
       <path d="M0 58Q75 43 159 62Q244 47 360 58V76H0Z" fill="#f5f2d8"/>
       <path d="M0 55Q59 50 185 70Q238 58 360 63V76H0Z" fill="#699f99"/>
       ${pine(65, 72, 1.16)}${pine(93, 73, .62)}${pine(341, 72, 1.32)}
+      <path class="sunShade" opacity=".8" fill="#143050" d="M0 31L45 18L91 40L132 21L180 48L222 43L284 23L315 35L360 21V76H0Z"/>
+      <path class="sunGlow" d="M269 43H275V50H269ZM285 44H291V51H285ZM295 44H301V51H295Z" fill="#ffce76"/>
       <path d="M0 58Q51 56 135 71Q203 77 264 67Q320 58 360 61V76H0Z" fill="#093639"/>
     </svg>`
   }
@@ -11260,13 +11822,16 @@ const sunGame = (() => {
     return `<div class="sunKey"><span><i></i>Ночь</span><span><i></i>Сумерки</span><span><i></i>День</span></div>`
   }
 
-  function strip(c) {
+  function strip(c, guess) {
     const segment = (a, b, cls) => `<i class="${cls}" style="left:${a / 14.4}%;width:${(b - a) / 14.4}%"></i>`
     const label = c.rise == null ? interval(c)
       : 'Сумерки ' + period(c.dawn, c.rise) + ', день ' + period(c.rise, c.set) + ', сумерки ' + period(c.set, c.dusk)
-    return `<div class="sunHours" role="img" aria-label="${label}">
+    // Both layers use a complete 24-hour scale. Morph guessed city into the real one.
+    const old = guess ? `--startTwilight:${guess.dawn/14.4}%;--spanTwilight:${(guess.dusk-guess.dawn)/14.4}%;--startSun:${(guess.rise??(guess.dawn+guess.dusk)/2)/14.4}%;--spanSun:${guess.rise==null?0:(guess.set-guess.rise)/14.4}%` : ''
+    const noon = (c.dawn+c.dusk)/2
+    return `<div class="sunHours" role="img" aria-label="${label}" style="${old}">
       <div class="sunScale" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
-      <div class="sunBand">${segment(c.dawn, c.dusk, 'sunTwilight')}${c.rise == null ? '' : segment(c.rise, c.set, 'sunDay')}</div>
+      <div class="sunBand">${segment(c.dawn, c.dusk, 'sunTwilight')}${c.rise == null ? (guess ? segment(noon,noon,'sunDay') : '') : segment(c.rise, c.set, 'sunDay')}</div>
     </div>`
   }
 
@@ -11276,7 +11841,7 @@ const sunGame = (() => {
       <div class="sunOptions">${[2, 0, 1].map(i => `<button type="button" class="sunChoice" data-row="${row}" data-city="${i}">${cities[i].name}</button>`).join('')}</div>
     </div>`).join('')
     panel(`<div class="sunTask">Угадай города по длине дня. Нажми на город в другой строке, чтобы поменять ответы местами.</div>
-      <div class="sunBoard">${landscape()}${legend()}${rows}</div>
+      <div class="sunBoard">${landscape()}<div class="sunSceneCaption" aria-live="polite"></div>${legend()}${rows}</div>
       <div class="sunFooter"><span>28 декабря 2026 года · местное время</span><b role="status" aria-live="polite"></b></div>
       <button type="button" class="primary sunCheck" disabled>Проверить</button>`)
     const board = document.querySelector('.game6 .sunBoard')
@@ -11284,6 +11849,12 @@ const sunGame = (() => {
     const submit = document.querySelector('.game6 .sunCheck')
     const counter = document.querySelector('.game6 .sunFooter b')
     function sync() {
+      // Preview the selected strip, never the correct city behind that strip.
+      if (!(g.answers[g.focus] >= 0)) g.focus = g.answers.findIndex(i => i !== -1)
+      const active = g.answers[g.focus]
+      board.dataset.light = cities[g.order[g.focus]]?.slug || ''
+      board.querySelector('.sunSceneCaption').textContent = active == null ? '' : 'Твоя версия · ' + cities[active].name
+      board.querySelectorAll('.sunRow').forEach((el,i) => el.classList.toggle('sunFocus', g.focus === i))
       choices.forEach(button => {
         const {row, city} = button.dataset
         button.setAttribute('aria-pressed', String(g.answers[+row] === +city))
@@ -11299,6 +11870,7 @@ const sunGame = (() => {
       const old = g.answers.indexOf(city)
       if (old !== -1 && old !== row) g.answers[old] = g.answers[row]
       g.answers[row] = old === row ? -1 : city
+      g.focus = row
       sync()
       storeGame13()
     }
@@ -11321,14 +11893,14 @@ const sunGame = (() => {
   function chart(r) {
     const rows = r.order.map((id, row) => {
       const city = cities[id], pick = r.answers[row], right = id === pick
-      return `<div class="sunRow">
+      return `<div class="sunRow" style="--rowDelay:${row*160}ms">
         <div class="sunName"><strong>${city.name}</strong><b>День · ${city.length}</b></div>
-        ${strip(city)}
+        ${strip(city,cities[pick])}
         <div class="sunReadout">${interval(city)}</div>
         <div class="sunPicked${right ? ' sunRight' : ''}">${right ? '✓ Верно' : 'Твой выбор — ' + cities[pick].name}</div>
       </div>`
     }).join('')
-    return `<div class="sunBoard sunResult">${landscape()}${legend()}${rows}
+    return `<div class="sunBoard sunResult" data-light="murmansk">${landscape()}<div class="sunSceneCaption">Мурманск · 12:00</div>${legend()}${rows}
       <div class="sunFootnote">28 декабря 2026 года · местное время<br>На лентах показаны гражданские сумерки. Длина дня округлена до минуты.</div></div>`
   }
 
@@ -11363,11 +11935,31 @@ const frostGame = (() => {
       <path d="M0 -41L3 -32L2 -23L11 -29L10 -23L3 -16L3 -10L13 -15L11 -10L0 0Z" fill="#fff5da"/>
     </g>`).join('')}</svg>`
 
-  function render(g) {
-    const ticks = Array.from({length:15}, (_, i) => {
+  const ticks = Array.from({length:15}, (_, i) => {
       const n = -50 + i * 5
       return `<i style="bottom:${position(n)}">${i % 2 ? '' : temp(n)}</i>`
     }).join('')
+  const ice = value => Math.max(0, Math.min(1, (4 - value) / 42))
+  const crystals = `<svg class="frost-pane" aria-hidden="true" viewBox="0 0 300 325" preserveAspectRatio="none">
+    ${[0,1,2,3].map(i=>`<g transform="translate(${i%2?300:0} ${i>1?325:0}) scale(${i%2?-.88:.55} ${(i>1?-1:1)*(i%2?.88:.55)})">
+      <path d="M0 94L4 57 11 68 7 37 15 43 12 27 34 39 22 17 58 20 47 10 101 0H0Z" fill="#9adbd0" opacity=".3"/>
+      ${[8,30,58,80].map((a,j)=>`<g transform="rotate(${a}) scale(${j%2?.66:1})">
+        <path d="M0 -3L88 0 0 2Z" fill="#c8faf1"/>
+        ${Array.from({length:6},(_,n)=>`<path transform="translate(${10+n*10} 0) scale(${1-n*.125})" d="M0 0L23 -21 16 -12 23 -13 13 -9 4 0 17 10 26 10 20 12 28 20Z" fill="#d3fff2"/>`).join('')}
+      </g>`).join('')}
+    </g>`).join('')}
+  </svg>`
+
+  const thermometer = handles => `<div class="frost-pad">
+      <div class="frost-gauge">
+        <div class="frost-ticks">${ticks}</div>
+        <div class="frost-glass"><div class="frost-liquid"><i></i><i></i></div></div>
+        <div class="frost-bulb"></div>
+        ${handles}
+      </div>
+    </div>`
+
+  function render(g) {
     const controls = keys.map(k => `
       <div class="frost-choice frost-${k}">
         <span>${years[k]} год</span>
@@ -11379,16 +11971,8 @@ const frostGame = (() => {
       <div class="frost-ask">Какими были рекорды тепла и холода 31 декабря в Москве?</div>
       <div class="frost-instruction">Передвинь обе отметки или нажимай на&nbsp;−&nbsp;и&nbsp;+. Округляй до целых градусов.</div>
       <div class="frost-stage">
-        ${flake}
-        <div class="frost-pad">
-          <div class="frost-gauge">
-            <div class="frost-ticks">${ticks}</div>
-            <div class="frost-glass"><div class="frost-liquid"></div></div>
-            <div class="frost-bulb"></div>
-            <div class="frost-handle frost-high" id="frostHigh" role="slider" tabindex="0" aria-label="Максимум 31 декабря 1925 года" aria-orientation="vertical"></div>
-            <div class="frost-handle frost-low" id="frostLow" role="slider" tabindex="0" aria-label="Минимум 31 декабря 1978 года" aria-orientation="vertical"></div>
-          </div>
-        </div>
+        ${flake}${crystals}
+        ${thermometer(keys.map(k => `<div class="frost-handle frost-${k}" id="${k==='high'?'frostHigh':'frostLow'}" role="slider" tabindex="0" aria-label="${labels[k]} 31 декабря ${years[k]} года" aria-orientation="vertical"></div>`).join(''))}
         <div class="frost-controls">${controls}</div>
       </div>
       <button type="button" class="primary" id="frostCheck">Проверить</button>
@@ -11400,6 +11984,7 @@ const frostGame = (() => {
     const handles = {}
     const buttons = root.querySelectorAll('[data-frost-step]')
     function update() {
+      root.style.setProperty('--rimIce', ice(g[g.active || 'low']))
       for (const k of keys) {
         const [min, max] = bounds(k)
         const el = handles[k]
@@ -11420,7 +12005,8 @@ const frostGame = (() => {
     function change(k, value) {
       const [min, max] = bounds(k)
       const next = Math.max(min, Math.min(max, Math.round(value)))
-      if (next === g[k]) return
+      if (next === g[k] && g.active === k) return
+      g.active = k
       g[k] = next
       update()
       storeGame13()
@@ -11478,25 +12064,25 @@ const frostGame = (() => {
   }
 
   function chart(r) {
-    return `<div class="frost-results">
-      ${keys.map(k => `<div class="frost-reading frost-${k}">
-        <div><b>${years[k]} год</b><strong>${temp(actual[k])}C</strong></div>
-        <div class="frost-line">
-          <i style="left:${position(Math.min(actual[k],r[k]))};width:${Math.abs(actual[k]-r[k])*100/70}%"></i>
-          <span style="left:${position(actual[k])}"></span>
-          <em style="left:${position(r[k])}"></em>
-        </div>
-        <div class="frost-axis"><span>−50°</span><span>0°</span><span>+20°</span></div>
-        <div class="frost-guess">Твоя отметка ${temp(r[k])}C</div>
-      </div>`).join('')}
+    const readings = keys.map(k=>`
+      <div class="frost-marker frost-${k}" style="bottom:${position(actual[k])};--start:${position(r[k])}"></div>
+      <div class="frost-shadow frost-${k}" style="bottom:${position(r[k])}"></div>`).join('')
+    const style = keys.map(k => `--${k}:${position(actual[k])};--from-${k}:${position(r[k])}`).join(';')
+    return `<div class="frost-stage frost-results" style="${style};--rimIce:${ice(actual.low)}">
+      ${crystals}${thermometer(readings)}
+      <div class="frost-controls">${keys.map(k => `<div class="frost-choice frost-${k}">
+        <span>${years[k]} год</span><b>${labels[k]}</b>
+        <strong>${temp(actual[k])}C</strong>
+        <span class="frost-guess">Твоя отметка<br>${temp(r[k])}C</span>
+      </div>`).join('')}</div>
     </div>`
   }
 
   return {
     title:'Градус праздника',
     create:() => ({high:0,low:-20}), render, result, chart,
-    headline:'Между рекордами тепла и холода — 43 °C',
-    explanation:'31 декабря 1925 года в Москве была оттепель. А 53 года спустя в тот же день температура опустилась почти до −38 °C. Оба рекорда — за время наблюдений с 1879 года.',
+    headline:'Между рекордами тепла и холода — 43 °C',
+    explanation:'31 декабря 1925 года в Москве была оттепель. А 53 года спустя в тот же день температура опустилась почти до −38 °C. Оба рекорда — за время наблюдений с 1879 года.',
     scoring:'Сравниваем с округленными рекордами +5 и −38 °C. За каждый градус ошибки на любой отметке вычитаем 1 балл из 100. Минимум — 0.',
     sources:[['Центральное УГМС','https://cugms.ru/istoricheskaya-spravka-o-pogode-v-moskve-na-novyj-god/']],
     card:['43 °C','Разница между рекордами тепла и холода 31 декабря в Москве',
@@ -11507,12 +12093,14 @@ const frostGame = (() => {
 </script>
 <script>'use strict'
 
-// На одной шкале дом высотой 12 × 3 м и ель от основания до верхушки.
+// One common baseline. Every floor is 21 SVG units high, every metre is 7.
 const treeGame = (() => {
   const height = 27
-  const scene = () => {
-    const windows = times(12, floor => {
-      const y = 55 + 21 * floor
+  const treeScale = h => [Math.min(1.13, .33 + h/40), h/36]
+  const scene = (estimate = null) => {
+    const reveal = estimate !== null
+    const windows = times(8, floor => {
+      const y = 139 + 21 * floor
       return rec(20,y-2,91,2,'#682832') + rec(20,y,91,1,'#da8566') +
         times(4, i => {
           const x = 25 + i * 22, lit = (floor * 37 + i * 7) % 13 < 7
@@ -11537,23 +12125,39 @@ const treeGame = (() => {
     }
     const marks = times(7, n => {
       const y = 307 - n*42
-      return ln('M118 '+y+'h8','#ffe9b8',1) +
-        '<text x="135" y="'+(y+4)+'" fill="#ffefca" font-size="12" font-weight="570">'+n*6+'</text>'
+      return ln('M81 '+y+'h7','#ffe9b8',1) +
+        '<text x="92" y="'+(y+(n?4:-3))+'" fill="#ffefca" font-size="12" font-weight="570">'+n*6+'</text>'
     })
+    const tree = rec(-7,208,14,44,'#985342') + branches
+    const tower = rec(19,139,94,168,'#92313c') + rec(14,139,6,168,'#632233') + windows +
+      rec(31,124,14,15,'#99333c') + rec(29,122,18,4,'#ffeaca') +
+      rec(12,134,102,5,'#152c37') + path('M11 136Q26 126 46 131Q63 127 88 131Q107 128 115 136Z','#fff2dd')
+    const compare = (h, x, ghost) => {
+      const [w,s] = treeScale(h)
+      const [startW,startS] = treeScale(estimate)
+      const ink = ghost ? '#ffcd79' : '#a2e8cf'
+      const style = '--h:'+s+';--w:'+w*.64+';--startH:'+startS+';--startW:'+startW+';--dx:'+(215-x)+'px'
+      return '<g transform="translate('+x+' 307)" class="'+(ghost?'treeGuess':'treeActual')+'" style="'+style+'">' +
+        '<g class="treeStretch">'+pos(0,-252,tree)+'</g>' +
+        '<g class="treeLevel">'+star(0,0,9,ink) +
+        '<text y="-10" text-anchor="middle" fill="'+ink+'" font-size="15" font-weight="780">'+h+' м</text></g></g>'
+    }
+    const pair = reveal ? compare(estimate,159,true) + compare(height,259,false) :
+      '<g id="treeShape">' + tree + '</g>' +
+      '<g id="treeMarker">' + ln('M-80 0H-15M15 0H78','#ffe8a6',1.2) +
+      dot(0,0,15,'#975123') + dot(0,0,13.7,'#ffdea4') + star(0,0,11,'#aa2930') +
+      path('M-5 -19L0 -25L5 -19ZM-5 19L0 25L5 19Z','#ffe4aa') + '</g>'
     return svg(320,335,
       rec(0,0,320,335,'#0b353c') +
       times(42,k => dot(k*87%317,k*61%262, .6 + (k%4)*.26,'#d7e3dd99')) +
       dot(279,37,18,'#f9d992') + dot(287,31,16,'#0b353c') +
       path('M0 245L28 227L78 246L144 214L173 226L192 203L267 221L320 194V335H0Z','#1b4952') +
-      rec(19,55,94,252,'#92313c') + rec(14,55,6,252,'#632233') + windows +
-      rec(31,40,14,15,'#99333c') + rec(29,38,18,4,'#ffeaca') +
-      rec(12,50,102,5,'#152c37') + path('M11 52Q26 42 46 47Q63 43 88 47Q107 44 115 52Z','#fff2dd') +
-      marks + path('M0 310Q69 302 123 310Q230 297 320 308V335H0Z','#ccdee2') +
-      '<g id="treeShape">' + rec(-7,208,14,44,'#985342') + branches + '</g>' +
-      '<g id="treeMarker">' + ln('M-65 0H-15M15 0H62','#ffe8a6',1.2) +
-      dot(0,0,15,'#975123') + dot(0,0,13.7,'#ffdea4') + star(0,0,11,'#aa2930') +
-      path('M-5 -19L0 -25L5 -19ZM-5 19L0 25L5 19Z','#ffe4aa') + '</g>' +
-      path('M0 321Q93 306 153 319T320 316V335H0Z','#fff3e0'))
+      '<g transform="scale(.67 1)">'+tower+'</g>' +
+      path('M0 310Q69 306 123 310Q230 305 320 308V335H0Z','#ccdee2') +
+      ln('M81 307H308','#ffe9b8',1) + marks + pair +
+      path('M0 321Q93 306 153 319T320 316V335H0Z','#fff3e0') +
+      (reveal ? [[159,'Твоя оценка','#7e3227'],[259,'В Кремле','#094c48']].map(([x,t,c]) =>
+        '<text x="'+x+'" y="329" fill="'+c+'" font-size="13" font-weight="750" text-anchor="middle">'+t+'</text>').join('') : ''))
   }
   function render(g) {
     panel('<p class="treeLead">Какой высоты главная елка в Кремле в декабре 2026 года?</p>' +
@@ -11566,9 +12170,9 @@ const treeGame = (() => {
     const hill = $('#treeHill')
     function place(h) {
       g.meters = Math.max(3, Math.min(40, Math.round(h)))
-      const y = 307 - g.meters * 7, scale = g.meters * 7 / 252
-      $('#treeShape').setAttribute('transform','translate(231 '+y+') scale('+Math.min(1.08, .28 + scale*.88)+' '+scale+')')
-      $('#treeMarker').setAttribute('transform','translate(231 '+y+')')
+      const y = 307 - g.meters * 7
+      $('#treeShape').setAttribute('transform','translate(215 '+y+') scale('+treeScale(g.meters).join(' ')+')')
+      $('#treeMarker').setAttribute('transform','translate(215 '+y+')')
       $('#treeMeters').value = g.meters + ' м'
       hill.setAttribute('aria-valuenow',g.meters)
       hill.setAttribute('aria-valuetext',g.meters+' м')
@@ -11607,13 +12211,12 @@ const treeGame = (() => {
     },
     chart(r) {
       const delta = Math.abs(r.meters-height)
-      return [[r.meters,'Твоя оценка','myGuess'],[height,'Ель на Соборной площади','realValue']]
-        .map(([h,name,tone]) => '<div class="eyeRow '+tone+'"><div><span>'+name+'</span><b>'+h+' м</b></div>'+
-          '<div class="eyeTrack"><i style="width:'+100*h/40+'%"></i></div></div>').join('')+
-        '<div class="eyeVerdict">'+ (delta ? 'Разница — '+delta+' м' : 'Метр в метр!')+'</div>'
+      return '<div class="treeReveal" role="img" aria-label="Твоя оценка — '+r.meters+' м. Высота ели в Кремле — '+height+' м.">'+
+        scene(r.meters)+'</div><div class="eyeVerdict">'+
+        (delta ? 'Твоя елка на '+delta+' м '+(r.meters>height?'выше':'ниже') : 'Метр в метр!')+'</div>'
     },
     headline:'Елка высотой с девятиэтажку',
-    explanation:'На Соборную площадь Кремля привезли 95-летнюю ель из-под Клина. Ее высота — 27 м. Получается девять этажей, если считать по три метра на этаж.',
+    explanation:'На Соборную площадь Кремля привезли 95‑летнюю ель из-под Клина. Ее высота — 27 м. Получается девять этажей, если считать по три метра на этаж.',
     scoring:'За каждый метр разницы вычитаем 4 балла из 100. Минимум — 0.',
     sources:[['Управление делами Президента РФ','https://udprf.ru/content/glavnuyu-novogodnyuyu-yolku-strany-spilili-v-gorodskom-okruge-klin']],
     card:['27 м','высота главной новогодней ели России в декабре 2026 года',
@@ -11672,17 +12275,28 @@ const midnightGame = (() => {
     ${[0,1].map(side => `<g transform="${side ? 'translate(300 0) scale(-1 1)' : ''}">${[32,36,39,39,37,33].map((y,i) => `<circle cx="${33+i*17}" cy="${y}" r="2.8" fill="${['#f5c354','#9ce6c7','#fff8d5'][i%3]}"/>`).join('')}</g>`).join('')}
   </svg>`
 
+  // In the result a window represents one percentage point, just as in the
+  // question. Zone lights, separately, advance one per Moscow hour.
+  function panes(guess = null) {
+    return Array.from({length: 100}, (_, i) => {
+      const style = 'grid-row:'+(10-Math.floor(i/10))+';grid-column:'+(1+i%10)
+      if (guess == null) return `<span aria-hidden="true" data-window="${i+1}" style="${style}"><i></i></span>`
+      const zone = timeline.findIndex(t => Math.round(t.share)>i)
+      const was = i < guess, lit = i < answer
+      const change = lit===was ? '' : was ? 'was-lit' : 'now-lit'
+      const delay = was ? (guess-i)*7 : 100+zone*125
+      return `<span class="${lit?'is-lit ':''}${change}" style="${style};--delay:${delay}ms"><i></i></span>`
+    }).join('')
+  }
   function render(g) {
     g.guess = normalize(g.guess)
-    const panes = Array.from({length: 100}, (_, i) =>
-      `<span aria-hidden="true" data-window="${i+1}" style="grid-row:${10-Math.floor(i/10)};grid-column:${1+i%10}"><i></i></span>`)
     panel(`<div class="midnight-game">
       <div class="midnight-question">В Москве 23:00 31 декабря. У какой доли жителей России уже наступил Новый год?</div>
       <div class="midnight-guide">Коснись окна или проведи пальцем по дому. Одно окно — 1%.</div>
       <div class="midnight-stage">
         <div class="midnight-building">
           ${roof}
-          <div id="midnightGrid" role="slider" aria-label="Доля жителей, у которых уже наступил Новый год" aria-valuemin="0" aria-valuemax="100" tabindex="0">${panes.join('')}</div>
+          <div id="midnightGrid" class="midnight-windows" role="slider" aria-label="Доля жителей, у которых уже наступил Новый год" aria-valuemin="0" aria-valuemax="100" tabindex="0">${panes()}</div>
         </div>
         <div class="midnight-step">
           <button type="button" id="midnightLess" aria-label="Погасить одно окно">−</button>
@@ -11757,10 +12371,19 @@ const midnightGame = (() => {
   function chart(r) {
     const guess = normalize(r.guess ?? r.estimate)
     return `<div class="midnight-chart">
-      <div class="midnight-pick"><span>Твой ответ <b>${guess}%</b></span><span>В 23:00 <b>≈ 37%</b></span></div>
+      <div class="midnight-pick">
+        <div class="midnight-mini" aria-hidden="true">${roof}<div class="midnight-windows">${panes(guess)}</div></div>
+        <div class="midnight-info">
+          <span>Твой ответ <b>${guess}%</b></span><span>В 23:00 <b>≈ ${answer}%</b></span>
+          <div class="midnight-zones" aria-hidden="true">
+            ${timeline.map((_,i)=>`<i class="${i<9?'midnight-on':''}" style="--delay:${i*125}ms"></i>`).join('')}
+          </div>
+          <small>Полночь в 9 из 11 зон</small>
+        </div>
+      </div>
       <div class="midnight-legend">Время в Москве и доля жителей, у которых уже наступил Новый год</div>
       ${timeline.map(({time,share}, i) =>
-        `<div class="midnight-row ${i === 8 ? 'chosen-time' : ''}" data-share="${share}">
+        `<div class="midnight-row ${i === 8 ? 'chosen-time' : ''}" data-share="${share}" style="--delay:${i*125+290}ms">
           <span>${time}</span>
           <div aria-hidden="true"><i style="width:${share}%"></i>${i===8 ? `<em style="left:${guess}%"></em>` : ''}</div>
           <b>${pct(share)}</b>
@@ -11984,17 +12607,6 @@ function eyeKicker(j, title) {
   return '<div class="eyeKicker">' + (25 + j) + ' декабря · ' + title + '</div>'
 }
 
-function eyeCities(r) {
-  const selected = r.picks ?? []
-  const ordered = towns11.map(([name, value, rank], index) => ({name, value, rank, index})).sort((a,b) => a.rank-b.rank)
-  return '<div class="eyeCities"><div class="eyeUnits">Закупки, млн ₽ <span>✓ Твой выбор</span></div>' +
-    ordered.map(({name, value, rank, index}) =>
-      '<div class="eyeCity ' + (rank <= 3 ? 'topThree' : '') + '">' +
-        '<span>' + (selected.includes(index) ? '✓ ' : '') + name + '</span><div><i style="width:' +
-        (100 * value / ordered[0].value) + '%"></i></div><b>' + fmt(value) + '</b></div>'
-    ).join('') + '</div>'
-}
-
 function eyeOutcome(j, r) {
   const a = eyeTarget(j), v = r.estimate
   if (j === 2) return 'Угадано городов — ' + v + ' из 3'
@@ -12013,7 +12625,7 @@ function eyeExplain(j, r) {
   ][j]
   const {source:name, url} = quiz[j]
   const score = Number.isInteger(r?.accuracy)
-  const chart = !score ? "" : j === 2 ? eyeCities(r) : eyeBars(j, r.estimate, true)
+  const chart = !score ? '' : j === 2 ? cityReveal(r) : j === 0 ? rankReveal(r) : theatre.receipt(r)
   const displayScore = score ? r.accuracy + ' из 100' : 'В альбоме'
   const note = j === 2 ? 'За каждый верно выбранный город даем треть от 100 баллов. Итог округляем.' :
     'Берем разницу между оценкой и ответом по модулю. Делим на ответ, умножаем на 100 и вычитаем из 100. Минимум — 0 баллов. Результат округляем.'
@@ -12034,6 +12646,386 @@ function eyeSummary(rows) {
   return '<div class="eyeTotal"><b>' + total + ' из ' + (scores.length * 100) +
     '</b> за точность догадок</div>'
 }
+</script>
+<script>'use strict'
+
+// Элементы сцены не перекрывают область нажатия окна.
+const theatre = (() => {
+  const cream = '#fff4d6', gold = '#ffcb5c', brick = '#b72531', teal = '#0c4945'
+  const confetti = (x,y,r) => pos(x,y,path('M0 -7L1.7 -1.5L6 0L1.6 1.7L0 7L-1.6 1.7L-6 0L-1.7 -1.5Z', cream),r)
+  const hanger = (j) => {
+    const cord = ln('M0 0V30','#f0b467',1.8) + dot(0,4,3,'#9b5b39') + dot(-.8,3,1.3,cream)
+    const wreath = times(14,i => {
+      const t = i*Math.PI/7
+      return dot(Math.sin(t)*14,Math.cos(t)*14,5.2,['#0c5041','#33765a','#21624a'][i%3]) +
+        dot(Math.sin(t)*14-1,Math.cos(t)*14-2,1.8,i%2?gold:'#f26442')
+    })
+    const snow = times(6,i=>group(ln('M0 0V-18M-5 -14L0 -9L5 -14','#c2ecf6',2.4),'transform="rotate('+60*i+')"'))+dot(0,0,4,cream)
+    const presents = rec(-14,-7,28,21,teal,1) + rec(-16,-11,32,7,'#2d8a70',1) + rec(-3,-11,6,25,gold) +
+      ln('M0 -11Q-16 -23 -12 -13Q-11 -9 0 -11Q16 -23 12 -13Q11 -9 0 -11',gold,3)
+    const ribbon = path('M-3 -13L-12 -20L-12 -9L-4 -11L-8 -3L0 -6L5 -2L5 -11L12 -8L13 -20L2 -13Z','#ff5142') + dot(0,-13,3.8,brick)
+    const moon = path('M8 -19A20 20 0 1 0 19 9A19 19 0 0 1 8 -19',gold)+star(11,-8,6,cream)
+    const pine = path('M0 -24L-12 -7H-7L-16 5H-10L-20 18H20L10 5H16L7 -7H12Z','#157364')+
+      path('M0 -24V18H20L10 5H16L7 -7H12Z',teal)+ln('M-9 -6Q0 -1 9 -7M-14 5Q-4 9 14 2M-17 16Q2 19 15 11',gold,2)+star(0,-21,6,gold)
+    const clock = dot(0,0,19,'#9e5533')+dot(0,-1,18,gold)+dot(0,-1,15,cream)+
+      times(12,k=>dot(Math.sin(k*Math.PI/6)*12.5,Math.cos(k*Math.PI/6)*12.5-1,1.1,teal))+
+      ln('M-5 -9L0 -1L0 -12',teal,2.1)+dot(0,-1,2.3,brick)
+    const arts=[presents, wreath+ribbon,'',moon,snow,pine,clock]
+    return svg(50,87,pos(25,2,cord+pos(0,44,arts[j])),'xMidYMin meet')
+  }
+  function reward(j) {
+    if(j===2) return ''
+    const labels=['Подарок','Венок','','Месяц','Снежинка','Елочка','Куранты']
+    return '<span class="earnedTrim" role="img" aria-label="Украшение за '+(j+25)+' декабря. '+labels[j]+'">'+hanger(j)+'</span>'
+  }
+  function detail(j) {
+    const steam = (x,y) => pos(x,y,times(3,k => group(
+      path('M0 0C-2 -10 8 -8 3 -22Q12 -16 4 -8Z','#fff2ddaa'),
+      'class="teaSteam" style="--dx:'+(k*5)+'px;animation-delay:-'+k*.86+'s"')))
+    const starburst = (x,y) => group(confetti(x,y,.9),'class="starFlick"')
+    const lights = [
+      () => starburst(62,23)+starburst(69,91)+starburst(78,66),
+      () => steam(48,104),
+      () => group(path('M75 41L94 36V67L75 71Z','#ffce784a'),'class="projectLight"') + starburst(82,51),
+      () => starburst(79,35)+starburst(26,42),
+      () => group(ln('M84 83q7 3 6 10M87 78q10 3 8 15',gold,1.8),'class="projectLight"'),
+      () => starburst(49,33)+starburst(23,78)+starburst(73,98),
+      () => group(path('M32 46L90 21V75Z','#ffe09d48'),'class="projectLight"')
+    ]
+    return '<span class="roomAir" aria-hidden="true">'+svg(100,120,lights[j]())+'</span>'
+  }
+  // Разные скорости у отдельных слоев над крышей и перед фасадом.
+  function smoke(x,y) {
+    return pos(x,y,times(5,k => group(path('M-11 0C-22 -8 -9 -22 1 -18C9 -29 26 -18 19 -8Q26 6 4 3Q-7 11 -11 0Z','#f3f1e2'),
+      'class="plume" style="animation-delay:-'+(k*1.25+x%5)+'s"')))
+  }
+  function zoom(button) {
+    if(paused || !button.animate || !button.classList.contains('on')) return
+    const a=button.getBoundingClientRect()
+    const pane = document.createElement('span')
+    pane.setAttribute('aria-hidden','true')
+    pane.className='flyRoom'
+    pane.style.cssText='left:'+a.x+'px;top:'+a.y+'px;width:'+a.width+'px;height:'+a.height+'px'
+    pane.appendChild(button.querySelector('.cutScene').cloneNode(true))
+    document.body.appendChild(pane)
+    const dx=innerWidth*.5-(a.x+a.width/2), dy=innerHeight*.5-(a.y+a.height/2)
+    const z=Math.min(8,Math.max(3,Math.min(innerWidth,460)/a.width*1.24))
+    const at = (fraction, scale) => 'translate3d('+dx*fraction+'px,'+dy*fraction+'px,0) scale('+scale+')'
+    const fly=pane.animate([
+      {transform:at(0,1), opacity:1},
+      {transform:at(.88,z*.8), opacity:1,offset:.60},
+      {transform:at(1,z), opacity:0}
+    ],{duration:480,easing:'cubic-bezier(.27,.58,.25,1)'})
+    fly.onfinish=fly.oncancel=()=>pane.remove()
+    const scene=box.querySelector('.game6,.storyReveal')
+    if(scene) scene.animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'scale(1)'}],
+      {duration:255,delay:125,fill:'backwards',easing:'ease-out'})
+  }
+  function badge(j, mood='look') {
+    const hat = [
+      path('M21 27Q25 -2 65 6L82 14L67 14L72 24Q49 17 21 27',brick)+dot(81,14,6,cream)+ln('M21 26Q47 15 72 23',cream,7),
+      path('M30 22L30 15C17 8 32 -1 39 5C42 -3 56 -2 57 5C70 -1 79 11 65 16L64 22Z',cream)+ln('M31 17H64','#e4bc83',2),
+      ln('M16 33Q26 51 9 65M76 30Q65 51 87 65','#cc9d4f',2)+dot(14,48,4,gold)+dot(77,47,4,'#f77a50')+star(86,63,6,gold),
+      ln('M11 41Q10 1 47 5Q83 1 84 41',gold,5)+dot(11,42,10,brick)+dot(84,42,10,brick)+dot(10,41,7,'#fc6953')+dot(83,41,7,'#fc6953'),
+      path('M17 25Q20 4 47 5T77 25Z','#3c927e')+ln('M17 26Q47 20 78 26','#a2e3bf',7)+dot(47,6,6,cream),
+      star(49,14,12,gold) + star(49,14,5,cream),
+      path('M26 25L35 -2L66 24Z','#d83436')+ln('M32 13L50 12M29 20L57 18',gold,3)+dot(35,0,5,gold)
+    ][j]
+    const patch = mood==='wow'?dot(48,59,3.2,'#ee867d'):mood==='cool'? ln('M25 35L39 39M55 39L70 35','#0c1928',3):''
+    const smile = mood==='happy'||mood==='pet'
+    return winterCat(smile?1:-1,false).replace('</svg>',hat+patch+'</svg>')
+  }
+  const lines=[
+    ['Елки в лидерах. А коробка от гирлянды мне?','С такими темпами скоро нарядят и меня!','Столько елок мне одному не уронить.'],
+    ['Бюджет сошелся. Положи мне рыбки.','С таким чеком я бы начал с рыбы.','На сдачу берем лосось?'],
+    ['Три из трех. Сияешь!','Тут и я бы выбрал по красоте.','Я за Петербург. Там корюшка.'],
+    ['Часы сверили, теперь можно спать.','Солнце вышло? Тогда я на подоконник.','Обожаю сумерки. Как раз время побегать.'],
+    ['Да у тебя внутри термометр!','В такую погоду живу на батарее.','Меня на улицу только в пледе.'],
+    ['Глазомер как у кота перед прыжком.','Макушку с балкона не достать.','Я просил когтеточку чуть поменьше.'],
+    ['Вовремя! Где мое поздравление?','Уже пора кричать «мяу»?','В каждом окне мне бы по миске.']
+  ]
+  function reaction(j,r) {
+    if(!Number.isInteger(r?.accuracy)) return ''
+    const pos = r.accuracy===100?0:(r.estimate > [6.4,11600,3,3,0,27,37][j]||r.meters>27||r.high>5||r.correct===1)?2:1
+    return '<div class="catAside"><span aria-hidden="true">'+badge(j,['happy','wow','cool'][pos])+'</span><span>'+lines[j][pos]+'</span></div>'
+  }
+  function snack(i) {
+    const spot=$('#box .miniCat'), text=$('#box .bowl b')
+    if(!spot || !text || i<0) return
+    spot.innerHTML=badge(1,i===1?'happy':'wow')
+    const label=text.textContent
+    text.textContent=['А крышку лапой можно?','Рыбу оставь мне!','Лучше воды, спасибо.','Сыр под охраной.','Этот огурец я знаю.'][i]
+    window.setTimeout(()=>{if(text.isConnected){text.textContent=label;spot.innerHTML=badge(1)}},1500)
+  }
+  function receipt(r) {
+    const total = 11600
+    const dish = dishes11[r.dish]
+    return '<div class="tableCheck"><div class="checkDish">'+glyph(5+r.dish)+'<span>'+dish.name+'</span><b>'+fmt(dish.price)+' ₽</b></div>'+
+      [[r.estimate,'Твой чек','mine'],[total,'Стол на четверых','correct']].map(([n,name,cls])=>
+        '<div class="checkRow '+cls+'"><span>'+name+'</span><strong>'+fmt(n)+' ₽</strong><div><i style="--begin:'+r.estimate/161+'%;width:'+n/161+'%"></i></div></div>').join('')+
+      '</div>'
+  }
+  return {smoke,detail,zoom,reward,reaction,badge,snack,receipt}
+})()
+
+</script>
+<script>'use strict'
+
+// An editorial game character, not a population ranking. Every value is local.
+const persona = (() => {
+  const cream = '#fff4d8', gold = '#ffcb74', green = '#073337', mint = '#a4e7d4'
+  const profiles = [
+    {id:'excel', lines:['Душнила', 'с Excel'], accent:mint, shade:'#397970'},
+    {id:'optimist', lines:['Новогодний', 'оптимист'], accent:'#ffa88d', shade:'#aa4146'},
+    {id:'eye', lines:['Человек', 'с глазомером'], accent:'#a9d8ff', shade:'#456495'},
+    {id:'minister', lines:['Министр праздничных', 'расходов'], accent:'#ffcf73', shade:'#ae6332'},
+    {id:'cat', lines:['Кот', 'Мандарин'], accent:'#ffb159', shade:'#b6402c'},
+  ]
+  function get() {
+    const scores = Array.from({length:7}, (_,i) => state.runs?.[i]?.accuracy)
+    if (!scores.every(n => Number.isInteger(n) && n >= 0 && n <= 100)) return null
+    const total = scores.reduce((a,b) => a+b,0)
+    const budget = state.runs[1].estimate - eyeTarget(1)
+    const tree = Math.abs(state.runs[5].meters - 27)
+    let profile, caption
+    if (total >= 600) {
+      profile = profiles[0]
+      caption = ['В среднем ' + Math.round(total/7) + ' из 100 за игру.', 'Смету Деда Мороза доверим тебе.']
+    } else if (tree <= 1) {
+      profile = profiles[2]
+      caption = [tree === 0 ? 'Высота елки угадана до метра.' : 'Разница с высотой елки — всего метр.',
+        'Зачем тебе рулетка?']
+    } else if (budget < 0) {
+      profile = profiles[1]
+      caption = ['Твой стол на ' + fmt(-budget) + ' ₽ дешевле,', 'чем в расчете РИА Новости. Где закупаешься?']
+    } else if (budget > 0) {
+      profile = profiles[3]
+      caption = ['В твоей смете на ' + fmt(budget) + ' ₽ больше,', 'чем в расчете РИА Новости. Берем икру?']
+    } else {
+      profile = profiles[4]
+      caption = [budget === 0 ? 'Чек за стол угадан до рубля.' : 'Семь окон открыты, пора к столу.', 'Скажи честно, ты тоже живешь на кухне?']
+    }
+    return {...profile, scores, total, title:profile.lines.join(' '), caption}
+  }
+
+  // The cut-outs use the same local coordinates as the cat on the facade.
+  function accessory(id) {
+    const ink = '#182533'
+    if (id === 'excel') {
+      const glasses = times(2,i => {
+        const x = 32 + 31*i
+        return dot(x,43,12.2,'#b7fff72a','stroke="#0a1828" stroke-width="4"') +
+          dot(x,43,12.2,'none','stroke="'+mint+'" stroke-width="1.7"') +
+          ln('M'+(x-8)+' 41q1-4 5-5',cream,1.3)
+      })
+      const ledger = rec(0,0,30,27,'#085144',1) + rec(0,-2,30,27,'#b5efcb',1) +
+        rec(0,-2,30,6,'#228265') + times(3,j=>rec(2,8+5*j,26,.7,'#428c79')) +
+        times(2,j=>rec(9+j*10,3,.8,20,'#428c79')) + ln('M13 15l4-3 5 1 4-6','#d34c33',1.8)
+      return ln('M16 40l4 2M44 41q4-3 7 0M75 41l5-3',mint,2.1) +
+        glasses + group(ledger,'transform="translate(3 65) rotate(-8 15 13)"')
+    }
+    if (id === 'optimist') {
+      const hearts = times(2,i=>pos(32+i*31,43,
+        path('M0 11C-27-4-10-17 0-7C10-17 27-4 0 11Z','#f45767a1','#ff966f',2) +
+        ln('M-9-3q1-4 4-3',cream,1.5)))
+      return hearts+ln('M45 42q2-3 5 0','#ff966f',2) +
+        path('M28 22L37-9L62 17Z','#ff725a') + path('M37-9L62 17L49 19Z','#c4373d') +
+        path('M34 1L44-1L48 4L32 7ZM30 13L53 9L57 13L29 18Z',gold) +
+        dot(37,-9,4,cream) + star(14,79,14,gold) + star(14,79,8,cream)
+    }
+    if (id === 'eye') {
+      const ruler = rec(0,0,11,45,'#ffb343',1) + rec(0,0,9,45,'#ffe2a1',1) +
+        times(11,n=>rec(0,2+n*4,n%2?3:6,.85,ink))
+      return group(ruler,'transform="translate(8 65) rotate(-35)"') +
+        ln('M74 53L91 70','#925027',7) + ln('M74 52L91 69',gold,4) +
+        dot(63,43,16.5,'#b9ebff3b','stroke="#101c2a" stroke-width="5"') +
+        dot(63,43,16.5,'none','stroke="#f5cb79" stroke-width="2.7"') +
+        ln('M51 40q1-7 9-9',cream,2) + ln('M62 15v7M85 43h8M63 63v7',cream,1.2)
+    }
+    if (id === 'minister') {
+      const crown = path('M29 12L27-5L40 4L47-12L56 2L68-7L65 14L60 23L32 21Z','#e49332') +
+        path('M29 12L27-5L40 4L47-12L56 2L68-7L65 14Z',gold) +
+        path('M29 12L27-5L40 4L43 14ZM47-12L56 2L51 13Z','#fff2ab') +
+        path('M44 7L48 1L53 7L48 13Z','#dc3931') +
+        ln('M32 17L61 17','#ffda7c',3)
+      const coins = times(4,i=>rec(4+(i%2)*2,86-i*5,25,6,'#b86a29',2) +
+        rec(4+(i%2)*2,85-i*5,25,4,gold,2) + rec(9,85-i*5,5,4,cream))
+      return crown + coins + dot(79,75,11,'#cc7729') + dot(79,74,10,gold) +
+        path('M77 80V68H81C87 68 87 76 81 76H74M74 78H81','none','#9a4f23',1.8)
+    }
+    const orange = (x,y,r) => pos(x,y,dot(0,1,11,'#c14926') + dot(0,-1,10.8,'#ff912b') +
+      path('M-9-4Q-4-14 3-10L-5-3Z','#ffc057') + dot(-5,-6,1.6,'#ffda80') +
+      path('M0-10Q2-18 12-15Q9-8 0-10Z','#20786a') + path('M0-10Q2-18 12-15Z','#6ec792'),r)
+    return orange(48,6,1.15)+orange(10,82,.89)+orange(26,81,1.05)+orange(17,68,.76)
+  }
+
+  function portrait(p) {
+    const cat = winterCat(-1,false).replace(/^<svg[^>]*>|<\/svg>$/g,'')
+    const sky = path('M58 157V107A107 107 0 0 1 272 107V157Z',p.accent) +
+      path('M61 157V107A104 104 0 0 1 269 107V157Z',p.shade) +
+      path('M68 157V107A97 97 0 0 1 262 107V157Z','#122f42') +
+      path('M69 157V107A96 96 0 0 1 261 107V157Z','#205060') +
+      dot(165,97,79,gold) + dot(165,97,74,'#ffdf95') +
+      times(14,i => {
+        const a = i * Math.PI / 13
+        return pos(165+86*Math.cos(a),99-84*Math.sin(a),dot(0,0,i%3 ? 1 : 2,cream))
+      })
+    const firs = times(4,i => {
+      const x = [36,68,263,293][i], y = [162,157,157,162][i]
+      return pos(x,y,
+        times(3,n => {
+          const w=30-n*6, b=-8-25*n
+          return path('M0 '+(b-48)+'L'+(-w)+' '+b+'L0 '+(b-4)+'L'+w+' '+b+'Z',i%2?'#39776e':'#33615b') +
+            path('M0 '+(b-48)+'V'+(b-4)+'L'+w+' '+b+'Z','#1b4848') +
+            path('M0 '+(b-48)+'L'+(-w*.54)+' '+(b-22)+'l8 -3 4 3 5-4 9 2Z',cream)
+        }), i===0 || i===3 ? .59 : .84)
+    })
+    const spark = times(10,i => {
+      const [x,y,s] = [[21,77,6],[42,47,10],[28,22,3],[74,28,5],[91,7,3],[252,24,7],[274,9,3],[300,39,9],[310,76,4],[283,58,3]][i]
+      return pos(x,y,path('M0 -1Q.1-.1 1 0Q.1.1 0 1Q-.1.1-1 0Q-.1-.1 0-1Z',i%3?p.accent:cream),s)
+    })
+    const character = pos(96,23,cat + accessory(p.id),1.44)
+    const sill = rec(53,166,224,10,green) + path('M7 155Q29 149 49 151Q85 146 105 154H239Q272 147 304 152L323 155V161H7Z',cream) +
+      rec(35,161,260,5,p.shade) + rec(53,166,224,5,'#10252e') + rec(35,161,260,1.7,p.accent)
+    return svg(330,173,sky+firs+spark+character+sill,'xMidYMid meet')
+  }
+
+  function html() {
+    const p = get()
+    if (!p) return ''
+    const scores = p.scores.map((n,i) => '<li aria-label="'+ (25+i)+' декабря, '+n+' из 100">'+
+      '<span>'+n+'</span><i><u style="height:'+n+'%"></u></i><span>'+ (25+i) +'</span></li>').join('')
+    return '<section class="persona" style="--persona:'+p.accent+'">' +
+      '<div class="personaTag">Твой новогодний типаж</div>' +
+      '<h2>'+p.title.replace(' с ',' с ')+'</h2>' + portrait(p) + '<p>'+p.caption.join(' ')+'</p>' +
+      '<div class="personaScore"><b>'+p.total+' из 700</b> <span>за семь игр</span></div>' +
+      '<ol aria-label="Баллы по дням декабря">'+scores+'</ol>' +
+      '<div class="personaBtns"><button type="button" data-persona="save">Сохранить сторис</button>' +
+      '<button type="button" data-persona="share" aria-expanded="false" aria-controls="personaOptions">Поделиться</button></div>' +
+      '<div id="personaOptions" hidden><a target="_blank" rel="noopener noreferrer" href="https://t.me/share/url?url='+
+      encodeURIComponent(home())+'&amp;text='+encodeURIComponent(invite(p))+'">Telegram ↗</a>' +
+      '<button type="button" data-persona="copy">Копировать текст</button></div>' +
+      '<textarea aria-label="Текст для друзей" hidden readonly rows="4"></textarea>' +
+      '<div class="personaMsg" role="status" aria-live="polite"></div>' +
+      '<details><summary>Как получился типаж</summary><p>Учитываем последнее прохождение каждого дня. От 600 баллов — «Душнила с Excel». ' +
+      'Если баллов меньше и разница в высоте елки не больше метра — «Человек с глазомером». ' +
+      'В остальных случаях решает сумма на стол. Ниже расчета — «Новогодний оптимист», выше — «Министр праздничных расходов», сумма совпала — «Кот Мандарин».</p></details></section>'
+  }
+
+  function home() {
+    return location.protocol==='https:' && location.hostname==='komarik230.github.io'
+      ? location.origin + location.pathname.replace(/\/(?:index|playtest)\.html$/, '/')
+      : 'https://komarik230.github.io/nsd-advent-2026/'
+  }
+  const invite = p => 'Я — «'+p.title+'»! У меня '+p.total+' из 700 в игре «Новый год на глаз». А кто ты?'
+
+  function image(markup,w,h) {
+    const img = new Image()
+    const source = markup.replace('<svg ', '<svg width="'+w+'" height="'+h+'" ')
+    return new Promise((ok,fail) => {
+      img.onload = () => ok(img)
+      img.onerror = fail
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(source)
+    })
+  }
+  async function save() {
+    const p = get()
+    if (!p) return
+    const cv = document.createElement('canvas')
+    cv.width=1080
+    cv.height=1920
+    const ctx = cv.getContext('2d')
+    const mark = document.querySelector('header>svg').cloneNode(true)
+    mark.removeAttribute('height')
+    mark.removeAttribute('width')
+    const [hero, logo] = await Promise.all([image(portrait(p),1980,1038), image(mark.outerHTML,306,204), document.fonts.ready])
+    function rect(x,y,w,h,tone) {
+      ctx.fillStyle = tone
+      ctx.fillRect(x,y,w,h)
+    }
+    function text(t,x,y,size,color=cream,weight=760,align='left',max=926) {
+      ctx.textAlign = align
+      ctx.fillStyle = color
+      do {
+        ctx.font = weight+' '+size--+'px "RS NEWS Sans Variable", Arial, sans-serif'
+      } while (size>23 && ctx.measureText(t).width>max)
+      ctx.fillText(t,x,y,max)
+    }
+    rect(0,0,1080,1920,green)
+    rect(0,0,1080,24,p.shade)
+    ctx.drawImage(logo,80,123,136,91)
+    text('НОВЫЙ ГОД НА ГЛАЗ',257,159,38,p.accent)
+    text('25–31 декабря',258,208,34,cream,500)
+    text('7 / 7',997,188,47,p.accent,760,'right')
+    const title = p.lines[0].length > 15 ? ['Министр','праздничных расходов'] : p.lines
+    const size = p.id === 'minister' ? 77 : 101
+    title.forEach((s,i) => text(s,540,342+101*i,size,cream,830,'center',964))
+    ctx.drawImage(hero,29,486,1022,536)
+    p.caption.forEach((s,i) => text(s,540,1091+57*i,45,cream,540,'center',934))
+    p.scores.forEach((score,i)=>{
+      const x=83+134*i
+      rect(x,1262,110,115,'#235055')
+      rect(x,1377-1.15*score,110,1.15*score,p.accent)
+      text(score,x+55,1244,36,cream,700,'center')
+      text(i+25,x+55,1429,34,'#c5dfd9',540,'center')
+    })
+    text('МОЙ РЕЗУЛЬТАТ',82,1540,31,p.accent)
+    text(p.total+' из 700',73,1652,96,cream,810,'left',596)
+    text('А кто ты?',80,1730,58,p.accent)
+    text('t.me/infact_russia',82,1818,34,cream,510)
+    const qr = qrcode(0,'M')
+    qr.addData(home())
+    qr.make()
+    const n=qr.getModuleCount(), cell=Math.floor(298/(n+8)), side=cell*(n+8)
+    const ox=996-side, oy=1753-side
+    rect(ox,oy,side,side,'#fffdf4')
+    for(let i=0;i<n;i++) for(let j=0;j<n;j++)
+      if(qr.isDark(i,j)) rect(ox+(4+j)*cell,oy+(4+i)*cell,cell,cell,'#061e20')
+    text('Сканируй и играй',996,1818,30,cream,520,'right',side)
+    const a = document.createElement('a')
+    a.download='NSD-'+p.id+'-story.png'
+    a.href=cv.toDataURL('image/png')
+    a.click()
+  }
+
+  document.addEventListener('click', async event => {
+    const btn = event.target.closest('button[data-persona]')
+    const root = btn?.closest('.persona')
+    if (!root || !get()) return
+    const status = root.querySelector('.personaMsg')
+    const options = root.querySelector('#personaOptions')
+    const fallback = root.querySelector('textarea')
+    status.textContent = ''
+    fallback.hidden = true
+    if(btn.dataset.persona==='share') {
+      options.hidden = !options.hidden
+      btn.setAttribute('aria-expanded', String(!options.hidden))
+      if(!options.hidden) options.scrollIntoView({block:'nearest'})
+    } else if (btn.dataset.persona==='save') {
+      btn.disabled=true
+      try {
+        await save()
+        status.textContent='Сторис · PNG 1080 × 1920'
+      } catch {
+        status.textContent='Не удалось сохранить сторис. Можно поделиться ссылкой.'
+      } finally { btn.disabled=false }
+    } else if (btn.dataset.persona==='copy' && !options.hidden) {
+      const message = invite(get())+'\n'+home()
+      try {
+        await navigator.clipboard.writeText(message)
+        status.textContent='Текст и ссылка скопированы'
+      } catch {
+        fallback.value=message
+        fallback.hidden=false
+        fallback.focus()
+        fallback.select()
+        status.textContent='Скопируй выделенный текст и ссылку'
+      }
+    }
+  })
+  return {html, save, get}
+})()
+
 </script>
 <script>'use strict'
 const $ = (s) => document.querySelector(s),
@@ -12768,6 +13760,7 @@ function parallax() {
   translate(distantLayer, Math.min(0.3 * h, 0.19 * travel) * pct)
   translate(streetLayer, Math.min(0.55 * h, 0.38 * travel) * pct)
   snowShift = travel * pct
+  building.style.setProperty('--room-depth', ((pct - .5) * 6).toFixed(2) + 'px')
   const nearTrain = day >= 3 && state.seen[3] && lift < 145
   $('#toast').style.bottom = nearTrain || hunt >= 0 ? 'auto' : ''
   $('#toast').style.top = nearTrain || hunt >= 0 ? '62px' : ''
@@ -12868,7 +13861,7 @@ function outside() {
   }
   drawRailway(w)
   parallax()
-  let roof = paperRoof()
+  let roof = theatre.smoke(65,13) + theatre.smoke(335,31) + paperRoof()
   if (day === 6) roof += times(20, (i) => led(i * 20 + 8, 98, [Y, '#fd655e', F][i % 3], i))
   if (catFinal() && hiddenChapter() < 0)
     roof +=
@@ -12925,7 +13918,8 @@ function drawHouse() {
       (hunt >= 0 ? 'aria-disabled="true" tabindex="-1"' : '') +
       ' aria-label="' + (25 + j) + ' декабря. ' +
       (on ? titles[j] : 'Откроется позднее') + '">' +
-      paperRoom(j, on) +
+      paperRoom(j === 5 && on ? 7 : j, on) +
+      (on ? theatre.detail(j) : '') +
       '<span class="date">' +
       (25 + j) +
       (state.seen[j] && on ? ' ✓' : '') +
@@ -12949,6 +13943,7 @@ function drawHouse() {
       j +
       '">' +
       (j % 2 ? inside1 + other : other + inside1) +
+      (on && state.seen[j] ? theatre.reward(j) : '') +
       (j === 2 && on && state.seen[2]
         ? '<div class="new-deco" role="img" aria-label="Гирлянда за игру «Зажги город»">' +
           svg(300, 24, garland(1, 11) + pos(150, 0, garland(1, 11))) +
@@ -12979,6 +13974,7 @@ function drawHouse() {
     hunt === 6 ? '31 декабря   /   На крыше' : active + 25 + ' декабря    /    ' + (active + 1) + ' этаж из 7'
   $('#week').textContent = 'Альбом · ' + visibleCards() + '/7'
   $('#week').setAttribute('aria-label', 'Альбом. Карточек ' + visibleCards() + ', историй ' + photos().length)
+  $('#myType').textContent = persona.get() ? 'Мой типаж →' : 'Мой типаж · '+playedCount()+'/7'
   outside()
   roofEvent()
 }
@@ -13278,13 +14274,12 @@ sc.addEventListener('click', (e) => {
     return
   }
   let k = +b.dataset.level
-  doorEffect(b)
-
   if (k > day) {
     toast('Свет зажжется ' + (25 + k) + ' декабря')
     return
   }
   openDay(k)
+  theatre.zoom(b)
 })
 // Мандарин возвращается во двор после каждой главы
 const fmt = (n) =>
@@ -13364,22 +14359,21 @@ function paw11() {
   )
 }
 function gameTitle(j) {
-  const pet = '<button class="pet11" data-cmd="pet" aria-label="Погладить Мандарина"><span class="miniCat">' + petArt(-1, false) + '</span></button>'
+  const pet = '<button class="pet11" data-cmd="pet" aria-label="Погладить Мандарина"><span class="miniCat">' + theatre.badge(j) + '</span></button>'
   return '<div class="withPet">' + pet + '<h2>' + titles[j] + '</h2></div><div id="mew" role="status" hidden></div>'
 }
 let petTimer11
 function pingPet(btn) {
-  const pose = (petN++ + current) % 7
+  petN++
   let msg = $('#mew')
-  btn.querySelector('.miniCat').innerHTML = petArt(paused ? -1 : pose, false)
+  btn.querySelector('.miniCat').innerHTML = theatre.badge(current, 'pet')
   msg.hidden = false
-  msg.innerHTML = ((current === 1 && game.dish) || petN % 2 === 0)
-    ? '♥  ' + cameos[current] : say14(current)
+  msg.innerHTML = petN % 2 ? cameos[current] : say14(current)
   clearTimeout(petTimer11)
   petTimer11 = setTimeout(() => {
     msg.hidden = true
     if (mode !== 'game' || msg !== $('#mew')) return
-    if (btn.isConnected) btn.querySelector('.miniCat').innerHTML = petArt(-1, false)
+    if (btn.isConnected) btn.querySelector('.miniCat').innerHTML = theatre.badge(current)
   }, 3200)
 }
 function revealExtra(j) {
@@ -13499,11 +14493,11 @@ function win(ms = 0) {
     mode = 'complete'
     later(() => {
       completion13 = false
-      facts()
+      facts(true)
     }, ms)
   } else {
     completion13 = false
-    facts()
+    facts(true)
   }
 }
 function score11(j) {
@@ -13533,11 +14527,19 @@ function dayResults11() {
     .filter(unlocked)
     .map((j) => ({ j, ...score11(j) }))
 }
+function playedCount() {
+  return Array.from({length:7},(_,i)=>i).filter(i=>Number.isInteger(state.runs?.[i]?.accuracy)).length
+}
 function summary() {
   stopAll()
   current = day
   mode = 'summary'
   let rows = dayResults11()
+  const profile = persona.html()
+  const next = Array.from({length:day+1},(_,i)=>i).find(i=>!Number.isInteger(state.runs?.[i]?.accuracy))
+  const progress = '<h2>Как у тебя с интуицией?</h2>' + eyeSummary(rows) +
+    '<p class="typeHint">Пройди семь игр и узнай свой новогодний типаж. У тебя '+playedCount()+' из 7.</p>' +
+    (next != null ? actions(ctl('Открыть '+(25+next)+' декабря', 'resumeType'+next)) : '')
   const contents = rows
     .map(
       (s) =>
@@ -13554,19 +14556,14 @@ function summary() {
     )
     .join('')
   display(
-    '<div class="postcard sum11"><small>НА САМОМ ДЕЛЕ  /  25–31 ДЕКАБРЯ</small><h2>Новый год на глаз</h2><div class="scoreMeta11">Карточки · ' +
-      rows.length +
-      '/7 &nbsp; Истории кота · ' +
-      photos().length +
-      '/7</div>' +
-      eyeSummary(rows) +
+    '<div class="postcard sum11">' + (profile || progress) +
       (rows.length ? '<p class="lastScore11">Учитываем последнее прохождение каждого дня</p>' : '') +
       (contents ||
         storyArt(0, true) +
           '<p>Сыграй в любом открытом окне. Здесь появятся твои результаты и факты дня</p>') +
       '</div>' +
       actions(
-        rows.length ? ctl('Сохранить итоги ↓', 'mypng') : ctl('К игре', 'goNow'),
+      rows.length ? ctl('Сохранить итоги ↓', 'mypng', 'alt') : '',
         ctl('В альбом', 'album', 'alt'),
       ) +
       (day === 6 && unlocked(6) ? ctl('Смотреть салют', 'fire', 'mini') : ''),
@@ -13668,6 +14665,7 @@ const quiz = [
 ]
 const act = (s, t, c = 'primary') => '<button class="' + c + '" data-act="' + t + '">' + s + '</button>'
 function show(content) {
+  box.classList.remove('justPlayed')
   if (!houseMenu.hidden) setHouseMenu(false)
   document.body.classList.add('inside13')
   document.body.dataset.screen = mode
@@ -13820,12 +14818,13 @@ function welcome() {
   renderDock13()
   seek(focusDay, true)
 }
+$('#myType').onclick = summary
 function helpHome() {
   stopAll()
   mode = 'help'
   current = day
   display(
-    '<p class="storyIntro">Лена снимает фильм о соседях. Мандарин утащил с елки звезду. А ты можешь разобраться, как страна готовится к Новому году.</p>' +
+    '<p class="storyIntro">Насколько хорошо ты представляешь, как Россия встречает Новый год? Проверь интуицию в семи играх и узнай свой новогодний типаж.</p>' +
       '<h2>Новый год на глаз</h2><div class="steps"><div><b>1</b><span>' +
       (launch.free
         ? 'Все семь окон открыты. Листай дом или выбери дату в меню. Чем выше этаж, тем темнее на улице.'
@@ -14099,6 +15098,7 @@ function fridge(msg = '') {
           '</div>') +
       toolBar('unSlide', 'coldhint', 'shelfReset', !g.moves.length),
   )
+  if (p >= 0 && !msg) theatre.snack(p)
   let s = $('#shelf'),
     down = null
   s.onpointerdown = (e) => {
@@ -14217,7 +15217,7 @@ function post(j) {
 function article12(j) {
   return post(j)
 }
-function facts() {
+function facts(justPlayed = false) {
   if (!unlocked(current)) return
   stopAll()
   mode = 'facts'
@@ -14229,7 +15229,9 @@ function facts() {
     has = state.cats.includes(j)
   if (j === 1) shelfIndex = state.runs?.[1]?.dish ?? 0
 
-  let primary = j === 6 ? actions(ctl('К салюту', 'home')) : ''
+  const complete = !!persona.get()
+  const primary = j === 6 ? actions(ctl('К салюту', 'home')) : ''
+  const typeLink = complete ? ctl('Мой типаж →', 'summary', 'getType') : ''
   let save =
     j < 3
       ? '<a download="NSD-' + (25 + j) + '.png" href="' + cards[j] + '">Сохранить PNG ↓</a>'
@@ -14238,17 +15240,13 @@ function facts() {
     j === 1
       ? ctl(dishes11[(shelfIndex + 1) % 3].button, 'again', 'mini')
       : ''
-  let foot =
-    j === 6
-      ? ctl('Мои итоги', 'summary', 'mini')
-      : !launch.free && j < day
-        ? ctl('К окну ' + (25 + day) + ' декабря', 'today', 'mini')
-        : ''
+  let foot = !launch.free && j < day
+    ? ctl('К окну ' + (25 + day) + ' декабря', 'today', 'mini') : ''
   display(
     eyeExplain(j, state.runs?.[j]) +
-      duelCompare(j) + primary +
-      duelActions(j) +
-      '<details class="dataFull"><summary>Вся инфографика</summary>' +
+      duelCompare(j) + audienceStats(j) + theatre.reaction(j, state.runs?.[j]) +
+      primary + typeLink + duelActions(j) +
+      '<details class="dataFull"><summary>Данные и источники</summary>' +
       article12(j) + actions(save) + revealExtra(j) + '</details>' +
       '<details class="otherActions"><summary>Ещё</summary><div class="extras11 asks13">' +
       (j === 0 ? ctl('Загадать другу ↓', 'friendcard13', 'mini') : '') +
@@ -14258,6 +15256,9 @@ function facts() {
       foot +
       channelLink() + '</details>',
   )
+  if (justPlayed && !paused) box.classList.add('justPlayed')
+  const sources=box.querySelector('.dataFull')
+  for(const el of box.querySelectorAll('.eyeCredits,.midnight-method')) sources.insertBefore(el,sources.querySelector('img'))
 }
 function album() {
   stopAll()
@@ -14376,6 +15377,7 @@ box.addEventListener('click', (e) => {
     g.price = n
     return win()
   }
+  if (a.startsWith('resumeType')) return openDay(n,true)
   if (a === 'hintRank') {
     g.used = true
     g.tip = rankTip14(g.steps)
@@ -14630,7 +15632,8 @@ function renderDock13() {
   if (top) return
   if (finale) {
     dock13.className = 'finalButtons'
-    dock13.innerHTML = '<button id="launch13">Открытка</button><button id="filmReplay">Смотреть фильм</button>'
+    dock13.innerHTML = '<button id="launch13">Открытка</button><button id="finalType">'+(persona.get()?'Мой типаж':'Мои итоги')+'</button><button id="filmReplay">Фильм</button>'
+    $('#finalType').onclick = summary
     $('#launch13').onclick = celebration13
     $('#filmReplay').onclick = () => {
       current = 6
@@ -14646,7 +15649,7 @@ function renderDock13() {
   }
   let hint = ''
   if (!canSave13) hint = 'Прогресс сохранится только до закрытия игры'
-  else if (firstVisit13 && !unlocked(f)) hint = eyeHooks[f].join(' ') + ' Жми ' + (25 + f)
+  else if (firstVisit13 && !unlocked(f)) hint = 'Как Россия встречает Новый год? Проверь чутье. Жми '+(25+f)
   else if (!unlocked(f) && suspended[f]) hint = 'Продолжим? Нажми на окно ' + (25+f)
   dock13.hidden = !hint
   dock13.className = 'catBubble'
@@ -14929,7 +15932,7 @@ function fitFx() {
   }
   flakes = Array.from({ length: Math.floor((W * H) / 1900) + 40 }, () => {
     let z = Math.random() ** 2
-    return { x: Math.random() * W, y: Math.random() * H, z, r: 0.55 + z * 1.9, phase: Math.random() * 6.28 }
+    return { x: Math.random() * W, y: Math.random() * H, z, r: 0.42 + z * 2.45, phase: Math.random() * 6.28 }
   })
   sparks = []
   queue = []
@@ -14947,7 +15950,7 @@ function paintSnow(t, dt) {
     }
     if (f.x > W + 4) f.x = -3
     if (f.x < -4) f.x = W + 3
-    snow.globalAlpha = 0.46 + f.z * 0.5
+    snow.globalAlpha = 0.45 + f.z * 0.37
     snow.beginPath()
     snow.arc(f.x, ((f.y + 4 + snowShift * (0.07 + 0.48 * f.z)) % (H + 8)) - 4, f.r, 0, Math.PI * 2)
     snow.fill()

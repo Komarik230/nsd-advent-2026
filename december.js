@@ -154,14 +154,6 @@ function facade() {
   }
 }
 
-function doorEffect(button) {
-  if (paused || !button.animate || !button.classList.contains('on')) return
-  const glow = button.querySelector('.cutScene') || button
-  glow.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.35)' }, { filter: 'brightness(1)' }], {
-    duration: 420,
-  })
-}
-
 function setPreviewTools() {
   // Оставляем на главном экране только навигацию по датам.
   const tools = document.querySelector('footer .demo')

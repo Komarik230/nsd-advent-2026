@@ -9,4 +9,27 @@
 #treeMeters {color:#ffd27b;font-weight:780;font-size:29px;font-variant-numeric:tabular-nums}
 #box #treeConfirm {width:100%;min-height:48px}
 @media (max-height:680px) {#treeHill {width:min(100%,37dvh)}}
+#box .eyePlot:has(.treeReveal) {padding:0 0 12px;overflow:hidden;background:#0b353c}
+#box .treeReveal svg {display:block;width:min(100%,43dvh);height:auto;margin:auto}
+#box .treeReveal + .eyeVerdict {margin:10px 0 0;text-align:center}
+.treeStretch {transform:scale(var(--w),var(--h))}
+.treeLevel {transform:translateY(calc(-252px * var(--h)))}
+.treeGuess .treeStretch {opacity:.55}
+.treeGuess .treeStretch path {fill:#745645}
+.treeGuess .treeStretch g path:nth-child(2) {stroke:#ffcf80;stroke-width:2}
+.treeGuess .treeStretch g path:nth-child(5) {stroke:#ffcf80;stroke-width:1.4;fill:none}
+.treeGuess .treeStretch circle {fill:#ffcd79}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.pause) .justPlayed .treeReveal .treeStretch {animation:treeCompare 1.15s cubic-bezier(.16,.76,.35,1) both}
+  body:not(.pause) .justPlayed .treeReveal .treeLevel {animation:treeMeasuring 1.15s cubic-bezier(.16,.76,.35,1) both}
+  body:not(.pause) .justPlayed .treeReveal + .eyeVerdict {animation:treeRead .32s ease 880ms backwards}
+}
+@keyframes treeCompare {
+  from {transform:translateX(var(--dx)) scale(var(--startW),var(--startH))}
+}
+@keyframes treeMeasuring {
+  from {opacity:0;transform:translate(var(--dx),calc(-252px * var(--startH)))}
+  28% {opacity:0}
+}
+@keyframes treeRead {from {opacity:0;transform:translateY(4px)}}
 

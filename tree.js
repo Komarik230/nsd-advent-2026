@@ -1,11 +1,13 @@
 'use strict'
 
-// На одной шкале дом высотой 12 × 3 м и ель от основания до верхушки.
+// One common baseline. Every floor is 21 SVG units high, every metre is 7.
 const treeGame = (() => {
   const height = 27
-  const scene = () => {
-    const windows = times(12, floor => {
-      const y = 55 + 21 * floor
+  const treeScale = h => [Math.min(1.13, .33 + h/40), h/36]
+  const scene = (estimate = null) => {
+    const reveal = estimate !== null
+    const windows = times(8, floor => {
+      const y = 139 + 21 * floor
       return rec(20,y-2,91,2,'#682832') + rec(20,y,91,1,'#da8566') +
         times(4, i => {
           const x = 25 + i * 22, lit = (floor * 37 + i * 7) % 13 < 7
@@ -30,23 +32,39 @@ const treeGame = (() => {
     }
     const marks = times(7, n => {
       const y = 307 - n*42
-      return ln('M118 '+y+'h8','#ffe9b8',1) +
-        '<text x="135" y="'+(y+4)+'" fill="#ffefca" font-size="12" font-weight="570">'+n*6+'</text>'
+      return ln('M81 '+y+'h7','#ffe9b8',1) +
+        '<text x="92" y="'+(y+(n?4:-3))+'" fill="#ffefca" font-size="12" font-weight="570">'+n*6+'</text>'
     })
+    const tree = rec(-7,208,14,44,'#985342') + branches
+    const tower = rec(19,139,94,168,'#92313c') + rec(14,139,6,168,'#632233') + windows +
+      rec(31,124,14,15,'#99333c') + rec(29,122,18,4,'#ffeaca') +
+      rec(12,134,102,5,'#152c37') + path('M11 136Q26 126 46 131Q63 127 88 131Q107 128 115 136Z','#fff2dd')
+    const compare = (h, x, ghost) => {
+      const [w,s] = treeScale(h)
+      const [startW,startS] = treeScale(estimate)
+      const ink = ghost ? '#ffcd79' : '#a2e8cf'
+      const style = '--h:'+s+';--w:'+w*.64+';--startH:'+startS+';--startW:'+startW+';--dx:'+(215-x)+'px'
+      return '<g transform="translate('+x+' 307)" class="'+(ghost?'treeGuess':'treeActual')+'" style="'+style+'">' +
+        '<g class="treeStretch">'+pos(0,-252,tree)+'</g>' +
+        '<g class="treeLevel">'+star(0,0,9,ink) +
+        '<text y="-10" text-anchor="middle" fill="'+ink+'" font-size="15" font-weight="780">'+h+' м</text></g></g>'
+    }
+    const pair = reveal ? compare(estimate,159,true) + compare(height,259,false) :
+      '<g id="treeShape">' + tree + '</g>' +
+      '<g id="treeMarker">' + ln('M-80 0H-15M15 0H78','#ffe8a6',1.2) +
+      dot(0,0,15,'#975123') + dot(0,0,13.7,'#ffdea4') + star(0,0,11,'#aa2930') +
+      path('M-5 -19L0 -25L5 -19ZM-5 19L0 25L5 19Z','#ffe4aa') + '</g>'
     return svg(320,335,
       rec(0,0,320,335,'#0b353c') +
       times(42,k => dot(k*87%317,k*61%262, .6 + (k%4)*.26,'#d7e3dd99')) +
       dot(279,37,18,'#f9d992') + dot(287,31,16,'#0b353c') +
       path('M0 245L28 227L78 246L144 214L173 226L192 203L267 221L320 194V335H0Z','#1b4952') +
-      rec(19,55,94,252,'#92313c') + rec(14,55,6,252,'#632233') + windows +
-      rec(31,40,14,15,'#99333c') + rec(29,38,18,4,'#ffeaca') +
-      rec(12,50,102,5,'#152c37') + path('M11 52Q26 42 46 47Q63 43 88 47Q107 44 115 52Z','#fff2dd') +
-      marks + path('M0 310Q69 302 123 310Q230 297 320 308V335H0Z','#ccdee2') +
-      '<g id="treeShape">' + rec(-7,208,14,44,'#985342') + branches + '</g>' +
-      '<g id="treeMarker">' + ln('M-65 0H-15M15 0H62','#ffe8a6',1.2) +
-      dot(0,0,15,'#975123') + dot(0,0,13.7,'#ffdea4') + star(0,0,11,'#aa2930') +
-      path('M-5 -19L0 -25L5 -19ZM-5 19L0 25L5 19Z','#ffe4aa') + '</g>' +
-      path('M0 321Q93 306 153 319T320 316V335H0Z','#fff3e0'))
+      '<g transform="scale(.67 1)">'+tower+'</g>' +
+      path('M0 310Q69 306 123 310Q230 305 320 308V335H0Z','#ccdee2') +
+      ln('M81 307H308','#ffe9b8',1) + marks + pair +
+      path('M0 321Q93 306 153 319T320 316V335H0Z','#fff3e0') +
+      (reveal ? [[159,'Твоя оценка','#7e3227'],[259,'В Кремле','#094c48']].map(([x,t,c]) =>
+        '<text x="'+x+'" y="329" fill="'+c+'" font-size="13" font-weight="750" text-anchor="middle">'+t+'</text>').join('') : ''))
   }
   function render(g) {
     panel('<p class="treeLead">Какой высоты главная елка в Кремле в декабре 2026 года?</p>' +
@@ -59,9 +77,9 @@ const treeGame = (() => {
     const hill = $('#treeHill')
     function place(h) {
       g.meters = Math.max(3, Math.min(40, Math.round(h)))
-      const y = 307 - g.meters * 7, scale = g.meters * 7 / 252
-      $('#treeShape').setAttribute('transform','translate(231 '+y+') scale('+Math.min(1.08, .28 + scale*.88)+' '+scale+')')
-      $('#treeMarker').setAttribute('transform','translate(231 '+y+')')
+      const y = 307 - g.meters * 7
+      $('#treeShape').setAttribute('transform','translate(215 '+y+') scale('+treeScale(g.meters).join(' ')+')')
+      $('#treeMarker').setAttribute('transform','translate(215 '+y+')')
       $('#treeMeters').value = g.meters + ' м'
       hill.setAttribute('aria-valuenow',g.meters)
       hill.setAttribute('aria-valuetext',g.meters+' м')
@@ -100,13 +118,12 @@ const treeGame = (() => {
     },
     chart(r) {
       const delta = Math.abs(r.meters-height)
-      return [[r.meters,'Твоя оценка','myGuess'],[height,'Ель на Соборной площади','realValue']]
-        .map(([h,name,tone]) => '<div class="eyeRow '+tone+'"><div><span>'+name+'</span><b>'+h+' м</b></div>'+
-          '<div class="eyeTrack"><i style="width:'+100*h/40+'%"></i></div></div>').join('')+
-        '<div class="eyeVerdict">'+ (delta ? 'Разница — '+delta+' м' : 'Метр в метр!')+'</div>'
+      return '<div class="treeReveal" role="img" aria-label="Твоя оценка — '+r.meters+' м. Высота ели в Кремле — '+height+' м.">'+
+        scene(r.meters)+'</div><div class="eyeVerdict">'+
+        (delta ? 'Твоя елка на '+delta+' м '+(r.meters>height?'выше':'ниже') : 'Метр в метр!')+'</div>'
     },
     headline:'Елка высотой с девятиэтажку',
-    explanation:'На Соборную площадь Кремля привезли 95-летнюю ель из-под Клина. Ее высота — 27 м. Получается девять этажей, если считать по три метра на этаж.',
+    explanation:'На Соборную площадь Кремля привезли 95‑летнюю ель из-под Клина. Ее высота — 27 м. Получается девять этажей, если считать по три метра на этаж.',
     scoring:'За каждый метр разницы вычитаем 4 балла из 100. Минимум — 0.',
     sources:[['Управление делами Президента РФ','https://udprf.ru/content/glavnuyu-novogodnyuyu-yolku-strany-spilili-v-gorodskom-okruge-klin']],
     card:['27 м','высота главной новогодней ели России в декабре 2026 года',
