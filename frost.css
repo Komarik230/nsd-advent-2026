@@ -23,8 +23,8 @@
 .frost-pane {height:100%;opacity:calc(var(--rimIce) * .68)}
 .frost-pane>g:nth-child(odd) {opacity:.55}
 .frost-pad {touch-action:none;user-select:none;cursor:ns-resize;position:relative}
-.frost-gauge {position:absolute;inset:23px 0 63px}
-.frost-ticks {position:absolute;inset:0 auto 0 0;width:calc(65% - 13px)}
+.frost-gauge {position:absolute;inset:23px 0 63px;--tube:65%}
+.frost-ticks {position:absolute;inset:0 auto 0 0;width:calc(var(--tube) - 13px)}
 .frost-ticks i {
   position:absolute;right:0;font:normal 510 15px/1 'RS NEWS Sans Variable',sans-serif;
   transform:translateY(50%);display:flex;align-items:center;justify-content:space-between;
@@ -34,7 +34,7 @@
 .frost-ticks i:empty {justify-content:flex-end}
 .frost-ticks i:empty:after {width:8px;opacity:.63}
 .frost-glass {
-  position:absolute;left:65%;top:0;width:16px;height:100%;margin-left:-8px;background:#082532;
+  position:absolute;left:var(--tube);top:0;width:16px;height:100%;margin-left:-8px;background:#082532;
   box-shadow:0 -4px 0 0 #082532,0 -4px 0 2px #cfe5db,0 0 0 2px #cfe5db;
   border-radius:9px 9px 0 0;
 }
@@ -43,12 +43,12 @@
 .frost-liquid i+i {height:var(--low);background:#73c9c4}
 .frost-glass:after {content:"";position:absolute;left:4px;width:2px;inset-block:0;background:#ffffff5c}
 .frost-bulb {
-  position:absolute;bottom:-29px;left:65%;margin-left:-18px;width:36px;height:36px;
+  position:absolute;bottom:-29px;left:var(--tube);margin-left:-18px;width:36px;height:36px;
   border-radius:50%;border:2px solid #cfe5db;background:#73c9c4;box-shadow:inset 0 0 0 3px #082532;
 }
 .frost-bulb:before {content:'';position:absolute;top:7px;left:7px;height:8px;width:8px;background:#f6fff1;border-radius:50%}
 .frost-handle {
-  position:absolute;left:65%;width:44px;height:44px;margin:0 0 -22px;
+  position:absolute;left:var(--tube);width:44px;height:44px;margin:0 0 -22px;
   touch-action:none;display:flex;align-items:center;justify-content:center;outline-offset:1px;
 }
 .frost-handle:before {
@@ -75,16 +75,35 @@
 #box .frost-choice button:focus-visible {outline:2px solid var(--ice);outline-offset:1px}
 #box .frost-choice button:active {background:var(--ice);color:#0c3033}
 #box #frostCheck {width:100%;margin-top:11px;min-height:46px}
-.frost-stage.frost-results {min-height:clamp(315px,42dvh,365px)}
-.frost-results .frost-pad {touch-action:auto;cursor:auto}
-.frost-results .frost-marker {position:absolute;left:65%;height:5px;width:32px;margin:0 0 -2.5px -16px;background:var(--ice)}
-.frost-shadow {
-  position:absolute;left:calc(65% + 24px);width:0;height:0;
-  border-right:10px solid var(--ice);border-block:6px solid transparent;margin-bottom:-6px;
+.frost-stage.frost-results {
+  min-height:clamp(315px,42dvh,365px);grid-template-columns:54% 46%;
+  --fact:#9ce6cf;--pick:#ffcb72;--sky:#10333f;background:var(--sky);
 }
-.frost-results strong {font-size:clamp(27px,8.2vw,35px);color:var(--ice);line-height:1.04;letter-spacing:-.025em;margin:4px 0}
-.frost-guess {font-size:15px;line-height:1.12;color:#fff7e6;text-align:center}
-.frost-guess:before {content:"";display:inline-block;border-block:5px solid transparent;border-right:9px solid var(--ice);margin-right:5px}
+.frost-results .frost-gauge {--tube:54%}
+.frost-results .frost-liquid i {background:#65baa7}
+.frost-results .frost-liquid i+i,.frost-results .frost-bulb {background:#337780}
+.frost-results .frost-ticks i {color:#dae6df;font-size:14px}
+.frost-results .frost-pad {touch-action:auto;cursor:auto}
+.frost-results .frost-marker {position:absolute;left:var(--tube);height:4px;width:30px;margin:0 0 -2px -15px;background:var(--fact)}
+.frost-shadow {
+  position:absolute;left:calc(var(--tube) + 18px);width:0;height:0;
+  border-right:8px solid var(--pick);border-block:5px solid transparent;margin-bottom:-5px;
+}
+.frost-results[data-near=true] .frost-shadow.frost-low {translate:9px 0}
+.frost-results .frost-range {
+  position:absolute;bottom:var(--low);top:calc(100% - var(--high));left:calc(var(--tube) + 38px);
+  width:9px;color:var(--fact);border:solid currentColor;border-width:1.5px 1.5px 1.5px 0;
+}
+.frost-range span {
+  position:absolute;right:0;top:50%;transform:translate(50%,-50%);white-space:nowrap;
+  color:#fff7e6;font-size:20px;line-height:1;font-weight:720;background:var(--sky);padding:7px 0;
+}
+.frost-results .frost-choice {font-size:14px;line-height:1.14}
+.frost-results .frost-choice b {color:#fff7e6;font-weight:650}
+.frost-results .frost-choice>span:first-child {color:#dae6df}
+.frost-results strong {font-size:clamp(25px,8.2vw,35px);color:var(--fact);line-height:1.04;letter-spacing:-.025em;margin:4px 0}
+.frost-guess {font-size:14px;line-height:1.14;color:var(--pick);text-align:center}
+.frost-guess:before {content:"";display:inline-block;border-block:5px solid transparent;border-right:8px solid var(--pick);margin-right:5px}
 @container(max-width:321px) {
   .frost-ticks i {font-size:13px;padding-left:9px}
   .frost-ticks i:after {width:calc(100% - 35px)}
@@ -121,6 +140,7 @@
   body:not(.pause) .justPlayed .frost-results .frost-liquid i {animation:frostSlideHigh 1.1s ease backwards}
   body:not(.pause) .justPlayed .frost-results .frost-liquid i+i {animation-name:frostSlideLow}
   body:not(.pause) .justPlayed .frost-results :is(strong,.frost-pane) {animation:frostAppear .8s ease .3s backwards}
+  body:not(.pause) .justPlayed .frost-results .frost-range {animation:frostAppear .36s ease 1.06s backwards}
 }
 @keyframes frostInvite {45% {translate:0 -6px}}
 @keyframes frostDusk {to {transform:translate(1%,8%)}}

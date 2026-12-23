@@ -157,12 +157,14 @@ const frostGame = (() => {
   }
 
   function chart(r) {
+    const spread = actual.high - actual.low
+    const measure = `<div class="frost-range" aria-label="Разница между рекордами"><span>${spread} °C</span></div>`
     const readings = keys.map(k=>`
       <div class="frost-marker frost-${k}" style="bottom:${position(actual[k])};--start:${position(r[k])}"></div>
       <div class="frost-shadow frost-${k}" style="bottom:${position(r[k])}"></div>`).join('')
     const style = keys.map(k => `--${k}:${position(actual[k])};--from-${k}:${position(r[k])}`).join(';')
-    return `<div class="frost-stage frost-results" style="${style};--rimIce:${ice(actual.low)}">
-      ${street}${crystals}${thermometer(readings)}
+    return `<div class="frost-stage frost-results" style="${style}" data-near="${r.high-r.low < 4}">
+      ${street}${thermometer(readings + measure)}
       <div class="frost-controls">${keys.map(k => `<div class="frost-choice frost-${k}">
         <span>${years[k]} год</span><b>${labels[k]}</b>
         <strong>${celsius(actual[k])}</strong>

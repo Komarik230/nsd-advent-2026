@@ -257,22 +257,25 @@ function bindRank14(board, msg) {
   }
 }
 
-// The forecast and the four facts share the slider's scale, from 0 to ×10.
+// One scale from 0 to ×10. The forecast belongs to the tree service alone.
 function rankReveal(r) {
   const max = eyeQuestions[0].max
   const facts = [eyeTarget(0), 4.9, 1.8, 1.4]
-  const bar = value => '<div class="eyeTrack" aria-hidden="true"><i style="width:' +
-    100 * value / max + '%"></i></div>'
+  const position = value => 100 * value / max + '%'
+  const forecast = `<div class="rank-mine" style="--prediction:${position(r.estimate)}">
+      <span>Твоя оценка для елки <b>${eyeLabel(0, r.estimate)}</b></span>
+    </div>`
   const rows = services11.map((service, i) => {
     const value = facts[i]
     return `<div class="rank-fact" data-srv="${service}" style="--arrival:${i * 85 + 160}ms">
-      <span class="rank-cut">${service13(service)}</span><div><div class="rank-label"><span>${foodsDay[service]}</span>
-      <b>${eyeLabel(0, value)}</b></div>${bar(value)}</div>
+      <span class="rank-cut">${service13(service)}</span>
+      <div>
+        <div class="rank-label"><span>${foodsDay[service]}</span><b>${eyeLabel(0, value)}</b></div>
+        <div class="eyeTrack"><i aria-hidden="true" style="width:${position(value)}"></i>${i === 0 ? forecast : ''}</div>
+      </div>
     </div>`
   }).join('')
-  return `<div class="rank-reveal" style="--prediction:${r.estimate / facts[0]}">
+  return `<div class="rank-reveal">
     <div class="eyeUnits">Спрос в ноябре 2026 года к ноябрю 2025-го</div>
-    <div class="rank-mine"><div class="rank-label"><span>Твоя оценка для елки</span>
-      <b>${eyeLabel(0, r.estimate)}</b></div>${bar(r.estimate)}</div>
     ${rows}</div>`
 }

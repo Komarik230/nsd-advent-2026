@@ -144,44 +144,67 @@ body #modal #box .game6 .cities .city-turn:not([hidden]) {
   #box .city-row:hover .city-label {text-decoration:underline;text-underline-offset:3px}
 }
 
-/* Fixed illustrated margin, aligned values and one common zero for the five bars. */
-#box .city-reveal {container-type:inline-size;font-variant-numeric:tabular-nums}
-#box .city-reveal .eyeUnits {margin-bottom:13px;font-size:clamp(13px,4.35cqw,16px)}
+/* Keep the illustrated margin and a common zero for the ranking and the sum. */
+body #modal #box .storyReveal .eyePlot:has(> .city-reveal) {
+  background:none;
+  padding:0;
+  color:var(--inkprint);
+}
+#box .city-reveal {
+  --guess:#8d5100;
+  --answer:#126857;
+  --second:#287969;
+  --third:#528d80;
+  --height:clamp(12px,4cqw,15px);
+  container-type:inline-size;
+  font-variant-numeric:tabular-nums;
+}
+#box .city-reveal .eyeUnits {margin-bottom:12px;font-size:clamp(13px,4cqw,15px);color:#365757}
 #box .city-reveal .eyeUnits span,
 #box .city-reveal .city-check {color:var(--guess);font-weight:680;white-space:nowrap}
-#box .city-horizon {display:grid;list-style:none;padding:0;margin:0;gap:12px}
+#box .city-horizon {display:grid;list-style:none;padding:0;margin:0;gap:clamp(10px,3.5cqw,14px)}
 #box .city-column {
   --city-window:#899da1;
   --city-gold:#c8b090;
-  --level:#9bb7b5;
+  --level:#687f7c;
   display:grid;
-  gap:10px;
+  gap:5px 12px;
   align-items:end;
-  grid-template-columns:clamp(57px,24cqw,90px) minmax(0,1fr);
+  grid-template-columns:clamp(56px,22cqw,85px) minmax(0,1fr);
 }
 #box .city-column.mine {--city-window:#ffda7c;--city-gold:#ffbe50}
-#box .city-column:nth-child(-n+3) {--level:var(--answer)}
-#box .city-column:nth-child(4) {padding-top:12px;border-top:1px solid #fffcdf44}
+#box .city-column:first-child {--level:var(--answer)}
+#box .city-column:nth-child(2) {--level:var(--second)}
+#box .city-column:nth-child(3) {--level:var(--third)}
+#box .city-column:nth-child(4) {padding-top:10px;border-top:1px solid #0c303333}
 #box .city-roof svg {display:block;width:100%;height:auto;aspect-ratio:144/76}
 #box .city-caption {
   display:flex;
   align-items:baseline;
   justify-content:space-between;
+  position:relative;
+  z-index:1;
   line-height:1.15;
-  font-size:clamp(14px,4.95cqw,17px);
+  font-size:clamp(14px,4.7cqw,17px);
   letter-spacing:-.012em;
   gap:4px;
   margin-bottom:5px;
   font-weight:535;
-  color:#fff7e6;
+  color:var(--inkprint);
 }
-#box .city-caption b {color:#fff7e6;white-space:nowrap;font-size:1.08em;font-weight:720}
+#box .city-caption b {color:var(--answer);white-space:nowrap;font-size:1em;font-weight:750}
 #box .city-check {margin-left:4px}
-#box .city-track {height:13px;background:#ffffff15}
+#box .city-track, #box .city-combined {height:var(--height);background:#0c303310}
 #box .city-track i {display:block;height:100%;width:var(--share);background:var(--level)}
+#box .city-comparison {grid-column:2}
+#box .city-combined {display:flex}
+#box .city-piece:first-child {background:var(--second)}
+#box .city-piece:last-child {background:var(--third);box-shadow:inset 1px 0 var(--newsprint)}
+#box .city-comparison .city-caption {margin:5px 0 0;font-size:clamp(13px,4cqw,15px);color:#365757}
+#box .city-comparison .city-caption b {font-size:clamp(14px,4.7cqw,17px)}
+body #modal #box .city-reveal + .eyeVerdict {color:#8d5100;margin-top:13px}
 @container (max-width:290px) {
-  #box .city-column {gap:7px;grid-template-columns:21cqw minmax(0,1fr)}
-  #box .city-caption {font-size:13px}
+  #box .city-column {column-gap:8px;grid-template-columns:20cqw minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:no-preference) {
   body:not(.pause) #box .city-turn:not([hidden]) span {animation:city-arrow .45s ease-out}
@@ -197,6 +220,7 @@ body #modal #box .game6 .cities .city-turn:not([hidden]) {
     transform-origin:left;
   }
   body:not(.pause) .justPlayed .city-caption {animation:city-letter .3s var(--rise) both}
+  body:not(.pause) .justPlayed .city-comparison .city-caption {animation-delay:1.5s}
 }
 @keyframes city-arrow {from{transform:translateX(-10px)}}
 @keyframes city-invite {to{--lamp:#ffdf91;transform:rotate(10deg);filter:drop-shadow(0 0 4px #ffc55c)}}

@@ -87,12 +87,24 @@ const theatre = (() => {
     window.setTimeout(()=>{if(text.isConnected){text.textContent=label;spot.innerHTML=badge(1)}},1500)
   }
   function receipt(r) {
-    const total = 11600
-    const dish = dishes11[r.dish]
-    return '<div class="tableCheck"><div class="checkDish">'+glyph(5+r.dish)+'<span>'+dish.name+'</span><b>'+fmt(dish.price)+' ₽</b></div>'+
-      [[r.estimate,'Твоя оценка','mine'],[total,'Стол на четверых','correct']].map(([n,name,cls])=>
-        '<div class="checkRow '+cls+'"><span>'+name+'</span><strong>'+fmt(n)+' ₽</strong><div><i style="--begin:'+r.estimate/161+'%;width:'+n/161+'%"></i></div></div>').join('')+
-      '</div>'
+    const total = eyeTarget(1)
+    const diff = r.estimate - total
+    const money = n => fmt(n) + ' ₽'
+    // The prices are examples from the full basket. Never sum them as the bill.
+    const rows = dishes11.map((dish, i) => `
+      <div class="billDish${r.dish === i ? ' billPick' : ''}">
+        <span aria-hidden="true">${glyph(5+i)}</span>
+        <span>${dish.name}</span><b>${money(dish.price)}</b>
+      </div>`).join('')
+    const comparison = diff === 0
+      ? '<div class="billMatch">Твоя оценка совпала с чеком</div>'
+      : `<div class="billEstimate">Твоя оценка <b>${money(r.estimate)}</b></div>
+         <div class="billDelta">${diff < 0 ? 'Не хватило бы' : 'Осталось бы'} <b>${money(Math.abs(diff))}</b></div>`
+    return `<div class="tableCheck">
+      <div class="billTotal">Итого <strong>${money(total)}</strong></div>
+      <div class="billItems">В том числе</div>${rows}
+      <div class="billCompare">${comparison}</div>
+    </div>`
   }
   return {smoke,detail,reward,reaction,badge,snack,receipt}
 })()

@@ -19,17 +19,16 @@
   #box .game6 .treeHint {font-size:14px;margin-bottom:8px}
   #box .treeBoard {margin-bottom:8px}
 }
-#box .eyePlot:has(.treeReveal) {padding:0;overflow:hidden;background:#0c3033;border-radius:0;box-shadow:none}
+body #modal #box .eyePlot:has(.treeReveal) {padding:0;overflow:hidden;background:transparent;border-radius:0;box-shadow:none}
 #box .treeReveal {container-type:inline-size}
-#box .treeReveal svg {display:block;width:100%;height:min(104.6875cqw,max(282px,45dvh));margin:auto}
-#box .treeReveal + .eyeVerdict {margin:0;padding:12px 14px;text-align:left;background:#fff3e0;color:#0c3033}
+#box .treeReveal svg {display:block;width:100%;height:min(104.6875cqw,max(324px,45dvh));margin:auto}
+#box .treeReveal + .eyeVerdict {margin:0;padding:12px 0 0;text-align:left;color:#0c3033}
 .treeStretch {transform:scale(var(--w),var(--h))}
 .treeLevel {transform:translateY(calc(-252px * var(--h)))}
-.treeGuess .treeStretch {opacity:.55}
-.treeGuess .treeStretch path {fill:#745645}
-.treeGuess .treeStretch g path:nth-child(2) {stroke:#ffcf80;stroke-width:2}
-.treeGuess .treeStretch g path:nth-child(5) {stroke:#ffcf80;stroke-width:1.4;fill:none}
-.treeGuess .treeStretch circle {fill:#ffcd79}
+.treeGuess .treeStretch path {fill:#523f30}
+.treeGuess .treeStretch g path:nth-child(2) {stroke:#ffcb72;stroke-width:2}
+.treeGuess .treeStretch g path:nth-child(5) {stroke:#ffcb72;stroke-width:1.4;fill:none}
+.treeGuess .treeStretch circle {fill:#ffcb72}
 @media (prefers-reduced-motion:no-preference) {
   body:not(.pause) #treeClimber {transition:transform .28s cubic-bezier(.15,.64,.34,1)}
   body:not(.pause) #treeHill:not(.treeMeasured) .treeArrows {animation:treeLift .85s .45s ease-in-out 2}

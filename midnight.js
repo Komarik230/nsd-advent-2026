@@ -26,8 +26,9 @@ const midnightGame = (() => {
     <p>Оценка Росстата на 1 января 2025 года по 85 регионам. В ней нет данных по ДНР, ЛНР, Запорожской и Херсонской областям. Считаем по месту постоянного жительства.</p>
     <p>Распределили жителей по 11 часовым зонам. Автономные округа учли отдельно, вычтя их из итогов по Архангельской и Тюменской областям. В Якутии сложили данные по муниципалитетам. В зоне UTC+9 живут 957 724 человека, UTC+10 — 24 408, UTC+11 — 24 429.</p>
     <p>К 23:00 в Москве полночь уже наступила в девяти зонах. На них приходится 53 999 984 из 146 119 928 жителей. Это 36,96%, или 37 окон из 100.</p>
-    <table><thead><tr><th>Время в Москве</th><th>Жителей в зоне</th></tr></thead>
-    <tbody>${timeline.map(({time,count}) => `<tr><td>${time}</td><td>${count.toLocaleString('ru-RU')}</td></tr>`).join('')}</tbody></table>
+    <p>В полночь по Москве Новый год встретят еще 91,1 млн человек. В последнем столбце — доля жителей, у которых к этому часу уже наступило 1 января.</p>
+    <table><thead><tr><th>Время<br>в Москве</th><th>Жителей<br>в зоне</th><th>Всего<br>встретили</th></tr></thead>
+    <tbody>${timeline.map(({time,count,share}) => `<tr><td>${time}</td><td>${count.toLocaleString('ru-RU')}</td><td>${pct(share)}</td></tr>`).join('')}</tbody></table>
     ${sources.map(([name, url]) => `<a href="${url}" rel="noopener noreferrer" target="_blank">${name} ↗</a>`).join('')}
   </details>`
 
@@ -41,22 +42,17 @@ const midnightGame = (() => {
     <path d="M3 42Q3 38 14 39H286Q298 38 297 43V45H3Z" fill="#ffe5c0"/>
     <circle cx="150" cy="27" r="13" fill="#591d2c"/>
     <circle cx="150" cy="27" r="10.5" fill="#ffda91"/>
-    <path d="M150 19V27L147 22" fill="none" stroke="#481b2c" stroke-width="2.1" stroke-linecap="round"/>
+    <g fill="none" stroke="#481b2c" stroke-width="2.1" stroke-linecap="round">
+      <path d="M150 19V27"/><path class="hourHand" d="M150 27V21" transform="rotate(-30 150 27)"/>
+    </g>
     <path d="M23 27Q75 53 130 23M170 23Q223 53 277 27" stroke="#341f27" stroke-width="2" fill="none"/>
     ${[0,1].map(side => `<g transform="${side ? 'translate(300 0) scale(-1 1)' : ''}">${[32,36,39,39,37,33].map((y,i) => `<circle cx="${33+i*17}" cy="${y}" r="2.8" fill="${['#f5c354','#9ce6c7','#fff8d5'][i%3]}"/>`).join('')}</g>`).join('')}
   </svg>`
 
-  // In the result a window represents one percentage point, just as in the
-  // question. Zone lights, separately, advance one per Moscow hour.
-  function panes(guess = null) {
+  function panes() {
     return Array.from({length: 100}, (_, i) => {
       const style = 'grid-row:'+(10-Math.floor(i/10))+';grid-column:'+(1+i%10)
-      if (guess == null) return `<span aria-hidden="true" data-window="${i+1}" style="${style}"><i></i></span>`
-      const zone = timeline.findIndex(t => Math.round(t.share)>i)
-      const was = i < guess, lit = i < answer
-      const change = lit===was ? '' : was ? 'was-lit' : 'now-lit'
-      const delay = was ? (guess-i)*7 : 100+zone*125
-      return `<span class="${lit?'is-lit ':''}${change}" style="${style};--delay:${delay}ms"><i></i></span>`
+      return `<span aria-hidden="true" data-window="${i+1}" style="${style}"><i></i></span>`
     }).join('')
   }
   function render(g) {
@@ -147,33 +143,91 @@ const midnightGame = (() => {
     }
   }
 
-  function chart(r) {
+  function chart(r = {}) {
     const guess = normalize(r.guess ?? r.estimate)
     return `<div class="midnight-chart">
-      <div class="midnight-pick">
-        <div class="midnight-mini" aria-hidden="true">${roof}<div class="midnight-windows">${panes(guess)}</div></div>
-        <div class="midnight-info">
-          <span>Твой ответ <b>${guess}%</b></span><span>В 23:00 <b>≈ ${answer}%</b></span>
-          <div class="midnight-zones" aria-hidden="true">
-            ${timeline.map((_,i)=>`<i class="${i<9?'midnight-on':''}" style="--delay:${i*125}ms"></i>`).join('')}
-          </div>
-          <small>Полночь в 9 из 11 зон</small>
+      <div class="hoursScene">
+        <div class="hoursHouse" aria-hidden="true">${roof}<div class="midnight-windows">${panes()}</div></div>
+        <div class="hoursReadout">
+          <div class="hoursNow"><b></b> мск</div>
+          <strong class="hoursShare"></strong>
+          <div>жителей России уже встретили Новый год</div>
         </div>
       </div>
-      <div class="midnight-legend">Доля жителей, уже встретивших Новый год</div><div class="midnight-axis"><span>Время по Москве</span><span>Твой ответ</span></div>
-      ${timeline.map(({time,share}, i) =>
-        `<div class="midnight-row ${i === 8 ? 'chosen-time' : ''}" data-share="${share}" style="--delay:${i*125+290}ms">
-          <span>${time}</span>
-          <div aria-hidden="true"><i style="width:${share}%"></i>${i===8 ? `<em style="left:${guess}%"></em>` : ''}</div>
-          <b>${pct(share)}</b>
-        </div>`).join('')}
-      <div class="midnight-leap">В полночь по Москве Новый год встретят еще 91,1 млн человек.</div>
+      <div class="hoursKey">Одно окно ≈ 1% жителей России</div>
+      <div class="hoursControl">
+        <div class="hoursRail" aria-hidden="true">${timeline.map(()=>'<i></i>').join('')}</div>
+        <input type="range" id="midnightHour" min="0" max="10" step="1" value="8"
+          aria-label="Время по Москве" aria-describedby="hoursHint">
+        <div class="hoursLabels" aria-hidden="true"><span>15:00</span><span>20:00</span><span>01:00</span></div>
+      </div>
+      <div id="hoursHint">Доведи ползунок до 01:00, и начнется салют</div>
+      <div class="hoursGuess">Твой прогноз на 23:00 <b>${guess}%</b></div>
     </div>`
+  }
+
+  // The scrubber changes only the view. Scores are always based on 23:00.
+  function bind(root, celebrate) {
+    const scene = root.querySelector('.midnight-chart')
+    if (!scene) return
+    const slider = scene.querySelector('input')
+    const lights = [...scene.querySelectorAll('[data-window]')]
+    let timer, playing = false
+    function at(index, animate = true) {
+      const {time, share} = timeline[index]
+      const count = Math.round(share)
+      const label = pct(share)
+      slider.value = index
+      slider.setAttribute('aria-valuetext', time + ' по Москве, Новый год встретили ' + label + ' жителей России')
+      scene.querySelector('.hoursNow b').textContent = time
+      scene.querySelector('.hoursShare').textContent = label
+      scene.querySelector('.hourHand').setAttribute('transform', 'rotate(' + ((index-9)*30) + ' 150 27)')
+      scene.style.setProperty('--hour', index * 10 + '%')
+      scene.querySelectorAll('.hoursRail i').forEach((tick,k) => tick.classList.toggle('passed', k <= index))
+      const before = scene.querySelectorAll('.is-lit').length
+      lights.forEach((cell,k) => {
+        if ((k < count) === (k < before)) return
+        const delay = animate && !paused ? Math.min(390, Math.abs(k - before) * 6) : 0
+        cell.style.setProperty('--midnight-delay', delay + 'ms')
+        cell.classList.toggle('is-lit', k < count)
+      })
+    }
+    function cancel() {
+      clearTimeout(timer)
+      playing = false
+    }
+    function after(delay, callback) {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        if (scene.isConnected) callback()
+      }, delay)
+    }
+    slider.onpointerdown = cancel
+    slider.oninput = () => { cancel(); at(slider.valueAsNumber, false) }
+    slider.onchange = () => {
+      cancel()
+      if (slider.valueAsNumber === 10) after(1150, celebrate)
+    }
+    at(8)
+    return () => {
+      if (playing || paused) { cancel(); celebrate(); return }
+      playing = true
+      scene.scrollIntoView({block:'center',behavior:'instant'})
+      const advance = () => {
+        const n = slider.valueAsNumber
+        if (n === 10) { after(720, celebrate); return }
+        after(n < 8 ? 110 : n === 8 ? 490 : 920, () => {
+          at(n + 1)
+          advance()
+        })
+      }
+      advance()
+    }
   }
 
   return {
     title: 'Огни в окнах',
-    create: () => ({guess: 0}), render, result, chart, sources, methodology, timeline,
+    create: () => ({guess: 0}), render, result, chart, bind, sources, methodology, timeline,
     headline: 'В Москве еще 23:00, а у 37% жителей России уже январь',
     explanation: 'Последней Новый год встретит Калининградская область. В Москве к тому времени будет час ночи.',
     scoring: 'За 37 окон — 100 баллов. Ошибку в окнах делим на 37, вычитаем из единицы и умножаем на 100. Результат округляем, минимум — 0 баллов.',

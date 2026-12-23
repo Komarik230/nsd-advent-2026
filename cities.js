@@ -298,6 +298,19 @@ const { cityStart, cityAction, cityReveal } = (() => {
         {transform:'none'}
       ], {duration:395, easing:'cubic-bezier(.27,.76,.23,1)', fill:'backwards'})
     }
+    // Let the ranking settle, then bring copies of the two measured bars
+    // together under the leader. The original rows stay readable in place.
+    const tracks = box.querySelectorAll('.city-column .city-track')
+    box.querySelectorAll('.city-comparison .city-piece').forEach((piece, i) => {
+      if (!piece.animate) return
+      const start = tracks[i + 1].getBoundingClientRect()
+      const end = piece.getBoundingClientRect()
+      piece.animate([
+        {transform:`translate(${start.x-end.x}px, ${start.y-end.y}px)`, opacity:0},
+        {opacity:.55, offset:.2},
+        {transform:'none', opacity:1},
+      ], {duration:550, delay:1030+i*190, easing:'cubic-bezier(.35,.15,.18,1)', fill:'backwards'})
+    })
   }
 
   function cityAction(command) {
@@ -320,6 +333,15 @@ const { cityStart, cityAction, cityReveal } = (() => {
     const order = towns11.map(([name, value, rank], index) =>
       ({name, value, rank, index, picked: r.picks?.includes(index)})).sort((a,b) => a.rank-b.rank)
     const max = order[0].value
+    const pair = order.slice(1, 3)
+    const comparison = `<div class="city-comparison">
+      <div class="city-combined" aria-hidden="true">${pair.map(({value}) =>
+        `<i class="city-piece" style="width:${value * 100 / max}%"></i>`).join('')}</div>
+      <div class="city-caption">
+        <span>${pair.map(city => city.name).join(' + ')}</span>
+        <b>${fmt(pair[0].value + pair[1].value)}</b>
+      </div>
+    </div>`
     const columns = order.map(({name, value, rank, index, picked}) =>
       `<li class="city-column${picked ? ' mine' : ''}" style="--share:${value * 100 / max}%;--rise:${290+(rank-1)*55}ms">
         <div class="city-roof">${skyline(index)}</div>
@@ -330,6 +352,7 @@ const { cityStart, cityAction, cityReveal } = (() => {
           </div>
           <div class="city-track" aria-hidden="true"><i></i></div>
         </div>
+        ${rank === 1 ? comparison : ''}
       </li>`).join('')
     return `<div class="city-reveal">
       <div class="eyeUnits">Закупки, млн ₽ <span>✓ Твой выбор</span></div>

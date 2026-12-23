@@ -983,9 +983,11 @@ function roofEvent() {
   renderDock13()
 }
 
+let playMidnight
 function goHome(j = focusDay, quiet = false) {
   // При выходе из незавершенной партии сохраняем расклад без награды.
   if (j === 6 && current === 6 && ['complete', 'facts', 'film'].includes(mode) && unlocked(6)) {
+    if (mode === 'facts' && playMidnight) return playMidnight()
     return finalSalute()
   }
   if (!modal.hidden) closeBox()
@@ -1769,6 +1771,7 @@ let game = {},
   mode = '',
   filmTick = 0
 function stopAll() {
+  playMidnight = null
   epoch++
   clearInterval(filmTick)
   filmTick = 0
@@ -2276,6 +2279,7 @@ function facts(justPlayed = false) {
       foot +
       channelLink() + '</details>',
   )
+  if (j === 6) playMidnight = midnightGame.bind(box, finalSalute)
   if (justPlayed && !paused) box.classList.add('justPlayed')
   const sources=box.querySelector('.dataFull')
   for(const el of box.querySelectorAll('.eyeCredits,.midnight-method')) sources.insertBefore(el,sources.querySelector('img'))

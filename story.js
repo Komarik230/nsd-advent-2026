@@ -120,17 +120,15 @@ function eyeOutcome(j, r) {
   const a = eyeTarget(j), v = r.estimate
   if (j === 2) return ['Ни одного совпадения', 'Один город из трех', 'Два города из трех', 'Все три города угаданы'][v]
   if (v === a) return 'Оценка совпала с данными'
-  const delta = Number(Math.abs(a - v).toFixed(1))
   if (j === 0) return v > a ? 'Прогноз выше фактического роста' : 'Спрос вырос сильнее, чем в прогнозе'
-  if (j === 1) return (v > a ? 'В запасе ' : 'Не хватило бы ') + fmt(delta) + ' ₽'
 }
 
 function eyeExplain(j, r) {
   if (j >= 3) return winterResult(j, r)
   const story = [
     ['Спрос на оформление елок вырос в 6,4 раза', 'На втором месте упаковка подарков. В ноябре 2026 года спрос на нее был в 4,9 раза выше, чем годом ранее.'],
-    ['11 600 ₽ на стол для четверых', 'Если разделить чек на четверых, выйдет по 2 900 ₽. В расчете РИА Новости учтены цены за октябрь.'],
-    ['Петербург обошел Москву и Красноярск вместе', '1 047 млн ₽ против 712 млн ₽. На графике указаны начальные суммы закупок, объявленных к 1 декабря 2026 года. Фактические расходы могут отличаться.'],
+    ['Новогодний стол на четверых', 'Если разделить чек на четверых, выйдет по 2 900 ₽. В расчете РИА Новости учтены цены за октябрь.'],
+    ['Петербург обошел Москву и Красноярск вместе', '1 047 млн ₽ против 712 млн ₽. На графике указаны начальные суммы закупок, объявленных к 1 декабря 2026 года. Фактические расходы могут отличаться.'],
   ][j]
   const {source:name, url} = quiz[j]
   const score = Number.isInteger(r?.accuracy)
@@ -141,7 +139,7 @@ function eyeExplain(j, r) {
   return '<section class="storyReveal">' + eyeKicker(j, displayScore) +
     '<h2>' + story[0] + '</h2>' +
     (chart ? '<div class="eyePlot">' + chart +
-     '<div class="eyeVerdict">' + eyeOutcome(j, r) + '</div></div>' : '') +
+     (j === 1 ? '' : '<div class="eyeVerdict">' + eyeOutcome(j, r) + '</div>') + '</div>' : '') +
     '<p class="eyeDeck">' + story[1] + '</p>' +
     '<div class="eyeCredits"><a target="_blank" rel="noreferrer" href="' + url + '">' + name + ' ↗</a>' +
     (score ? '<details><summary>Как считаем</summary><p>' + note + '</p></details>' : '') +

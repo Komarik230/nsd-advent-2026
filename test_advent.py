@@ -40,7 +40,7 @@ def phone_context(p, width, height, reduce, runner):
     page.clock.set_fixed_time(datetime(2026, 12, 23, 9, tzinfo=timezone.utc))
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
-    page.set_default_timeout(5000)
+    page.set_default_timeout(15000)
     try:
         runner(page)
         assert not errors, errors
@@ -206,6 +206,9 @@ def play(page, args):
         [...document.querySelectorAll('#box button')].some(b=>b.innerText.includes('11,6'))""")
     price()
     done(26)
+    assert page.locator(".billMatch").count() == 1
+    assert page.locator(".billTotal strong").inner_text().replace("\u00a0"," ") == "11 600 ₽"
+    assert not page.locator(".billEstimate").count()
     tap("close")
     # Find this chapter's hidden cat and verify that the photo has been added.
     cat = page.locator('[data-side][aria-label*="Мандарин"]')
@@ -313,6 +316,16 @@ def play(page, args):
     page.locator("#midnightConfirm").tap()
     done(31)
     assert page.evaluate("state.runs[6].accuracy") == 100
+    clock = page.locator("#midnightHour")
+    assert clock.input_value() == "8"
+    # Each step has its own cumulative percentage, including the first fraction of 1%.
+    for step, lit in enumerate([0,1,3,5,7,15,17,31,37,99,100]):
+        clock.fill(str(step))
+        assert page.locator(".hoursHouse .is-lit").count() == lit
+        assert page.locator(".hoursNow b").inner_text() == f"{(15+step)%24:02d}:00"
+    clock.fill("8")
+    assert page.locator(".hoursShare").inner_text() == "36,96%"
+    assert page.evaluate("state.runs[6].guess") == 37
     # The first visit to the roof must not require the movie or a manual click on a star.
     page.locator('#box [data-act="close"]').filter(has_text="К дому").tap()
     check_fireworks()

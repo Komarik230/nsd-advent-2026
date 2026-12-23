@@ -140,6 +140,10 @@ body #modal #box .dataFull>summary,body #modal #box .otherActions>summary {
   list-style:none;text-align:left;padding:13px 0;
 }
 body #modal #box .otherActions>summary {text-align:right}
+body #modal #box .storyReveal ~ :is(.dataFull,.otherActions)>summary {
+  color:#445f5c;font-size:14px;font-weight:510;
+}
+body #modal #box .storyReveal ~ :is(.dataFull,.otherActions)>summary:after {color:inherit}
 body #modal #box summary::-webkit-details-marker {display:none}
 body #modal #box :is(.dataFull,.otherActions)>summary:after {content:"＋";margin-left:7px;color:var(--carmine)}
 body #modal #box :is(.dataFull,.otherActions)[open]>summary:after {content:"−"}
@@ -213,19 +217,8 @@ body #modal #box .game6 .prices .price {
 body #modal #box .game6 .prices .price:after {content:"→";color:var(--carmine);font-weight:480}
 body #modal #box .game6 .prices .price:is(:hover,:focus) {background:#f7e5c4}
 body #modal #box .game6 .checkout p {text-align:left;color:#3e5757;font-weight:460}
-#modal #box .checkRow i {background:#c05620}
-#modal #box .checkRow.correct i {background:#096457}
-#modal #box .tableCheck {padding:18px 13px 26px}
-#modal #box .checkDish {font-size:17px}
-#modal #box .checkRow {font-size:16px;row-gap:8px}
-#modal #box .checkRow strong {font-size:21px}
-#modal #box .checkRow div {height:17px}
-#modal #box .checkRow.correct {margin-top:16px}
 body #modal #box .midnight-stage {border-radius:0;box-shadow:none;background:#132e45;padding:11px 0}
 body #modal #box .midnight-step button {border-radius:1px;background:none;border-color:#acc4c4a8}
-#modal #box .midnight-legend {font-size:15px;font-weight:610}
-#modal #box .midnight-axis {display:flex;align-items:center;justify-content:space-between;gap:6px;color:#c5ddda;font-size:13px;margin:6px 0}
-#box .midnight-axis span+span {border-left:3px solid #ffcd79;color:#ffcd79;padding-left:5px}
 body main #dock.finalButtons:has(#filmReplay) button:is(#finalType,#filmReplay,#launch13) {box-shadow:none}
 body main #dock.finalButtons:has(#filmReplay) button:is(#finalType,#filmReplay) {position:relative}
 body main #dock.finalButtons:has(#filmReplay) button:is(#finalType,#filmReplay):before {position:absolute;content:"";top:23%;left:0;bottom:23%;width:1px;background:#133e4059}
@@ -243,8 +236,6 @@ body main #dock.finalButtons:has(#filmReplay) button:is(#finalType,#filmReplay):
   #box #shelf .piece:not(.pc5) .paperProp {height:58%;max-height:70px}
   #box #shelf button.piece:not(.pc5) {font-size:11px}
   #modal #box .bowl b {font-size:14px}
-  #modal #box .checkRow strong {font-size:17px}
-  #modal #box .checkRow {font-size:14px}
   #modal #box .midnight-building {width:min(90%,36dvh)}
 }
 

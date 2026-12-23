@@ -234,44 +234,78 @@ body #modal #box .game6 .rank-guide + .cue:has(+ .rank14 .rank-hint) {color:#962
   body #modal #box .game6 .rank14 .rank-card .paperProp {width:clamp(36px,12dvh,52px)}
   #box .rank14 .row14 > b {font-size:26px}
 }
-#box .rank-reveal {
-  --icon: clamp(32px, 9.5vw, 42px);
-  --indent: calc(var(--icon) + 8px);
-  font-variant-numeric: tabular-nums;
+body #modal #box .eyePlot:has(> .rank-reveal) {
+  --guess:#8d5100;
+  --answer:#126857;
+  background:none;
+  color:#0c3033;
+  padding:0;
 }
-#box .rank-reveal .paperProp {width: var(--icon);border-radius:0}
-#box .rank-reveal .eyeUnits {color:#dae9dd;margin-bottom:15px;text-wrap:balance}
+#box .rank-reveal {
+  --icon:clamp(32px, 10vw, 44px);
+  --bar:14px;
+  font-variant-numeric: tabular-nums;
+  container-type:inline-size;
+}
+#box .rank-reveal + .eyeVerdict {color:var(--inkprint,#0c3033)}
+#box .rank-reveal .paperProp {width:var(--icon);border-radius:0}
+#box .rank-reveal .eyeUnits {
+  color:#375654;
+  margin-bottom:16px;
+  text-wrap:balance;
+  font-size:clamp(13px,4cqw,15px);
+}
 #box .rank-label {
   display:flex;
   justify-content:space-between;
   align-items:baseline;
-  gap:5px;
-  line-height:1.13;
-  font-size:clamp(13px, 3.8vw, 16px);
-  margin-bottom:5px;
+  gap:6px;
+  line-height:1.15;
+  margin-bottom:6px;
 }
-#box .rank-label b {color:inherit;font-weight:770;font-size:1.12em;white-space:nowrap}
-#box .rank-mine {margin:0 0 14px var(--indent);color:var(--guess)}
+#box .rank-label span {text-wrap:balance}
+#box .rank-label b {color:var(--answer);font-weight:770;white-space:nowrap}
 #box .rank-fact {
   display:grid;
   grid-template-columns:var(--icon) minmax(0,1fr);
   gap:8px;
   align-items:center;
-  color:#e4efdf;
+  font-size:clamp(14px,4.6cqw,17px);
+  font-weight:550;
+  letter-spacing:-.01em;
 }
-#box .rank-fact + .rank-fact {margin-top:11px}
-#box .rank-reveal .eyeTrack i {box-shadow:none}
-#box .rank-fact .eyeTrack i {background:#94b1ac}
-#box .rank-mine + .rank-fact {color:var(--answer);font-weight:680}
-#box .rank-mine + .rank-fact > div {position:relative}
-#box .rank-mine + .rank-fact .eyeTrack {position:static}
-#box .rank-mine + .rank-fact .eyeTrack i {
+#box .rank-fact + .rank-fact {margin-top:15px}
+#box .rank-fact .eyeTrack {background:#1268571c;height:var(--bar)}
+#box .rank-fact .eyeTrack i {box-shadow:none;background:var(--answer)}
+#box .rank-fact:has(.rank-mine) {padding-bottom:calc(1.2em + 7px)}
+#box .rank-mine {
   position:absolute;
-  left:0;
-  bottom:0;
-  height:13px;
-  background:var(--answer);
+  inset:0;
+  color:var(--guess);
+  font-size:clamp(13px,4cqw,15px);
+  line-height:1.2;
 }
+#box .rank-mine::before {
+  content:"";
+  position:absolute;
+  left:var(--prediction);
+  top:-3px;
+  bottom:-5px;
+  transform:translateX(-50%);
+  width:3px;
+  background:currentColor;
+  box-shadow:0 0 0 1.5px #fff7e6;
+}
+/* Shift the caption by its own width in the same proportion as the marker.
+   At ×10 its right edge meets the end of the track. */
+#box .rank-mine span {
+  position:absolute;
+  top:calc(100% + 8px);
+  left:var(--prediction);
+  transform:translateX(calc(-1 * var(--prediction)));
+  white-space:nowrap;
+}
+#box .rank-mine b {color:inherit;font-weight:770}
 @media (prefers-reduced-motion:no-preference) {
   body:not(.pause) #box .rank14:not(.rank-dragging) .row14[aria-pressed=true] .rank-card {
     transform: translateY(-2px) scale(1.025) rotate(-1deg);
@@ -284,9 +318,6 @@ body #modal #box .game6 .rank-guide + .cue:has(+ .rank14 .rank-hint) {color:#962
     transform-origin:left;
     animation:rank-unfold .56s var(--arrival) cubic-bezier(.27,.68,.26,1) both;
   }
-  body:not(.pause) .justPlayed .rank-mine + .rank-fact .eyeTrack i {
-    animation-name:rank-prediction;
-  }
   body:not(.pause) .justPlayed .rank-fact .paperProp,
   body:not(.pause) .justPlayed .rank-fact .rank-label {
     animation:rank-label .35s var(--arrival) both;
@@ -295,9 +326,3 @@ body #modal #box .game6 .rank-guide + .cue:has(+ .rank14 .rank-hint) {color:#962
 @keyframes rank-drop {from{transform:scale(.8)} 60%{transform:scale(1.1)}}
 @keyframes rank-label {from{opacity:0;transform:translateY(-5px)}}
 @keyframes rank-unfold {from{transform:scaleX(0)}}
-/* Clone the guess at its original width and baseline, then change its length. */
-@keyframes rank-prediction {
-  from{bottom:calc(100% + 14px);transform:scaleX(var(--prediction));background:var(--guess)}
-  32%{bottom:0;transform:scaleX(var(--prediction));background:var(--guess)}
-  to{bottom:0;transform:scaleX(1);background:var(--answer)}
-}

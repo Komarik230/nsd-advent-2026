@@ -87,12 +87,15 @@ const sunGame = (() => {
     return c.rise == null ? interval(c)
       : 'Сумерки ' + period(c.dawn, c.rise) + ', день ' + period(c.rise, c.set) + ', сумерки ' + period(c.set, c.dusk)
   }
-  function strip(c, guess) {
+  function strip(c, guess, extraMinutes = 0) {
     const segment = (a, b, cls) => `<i class="${cls}" style="left:${a / 14.4}%;width:${(b - a) / 14.4}%"></i>`
     // The full strip is always 24 hours, even on a day without a sunrise.
     const old = guess ? `--startTwilight:${guess.dawn/14.4}%;--spanTwilight:${(guess.dusk-guess.dawn)/14.4}%;--startSun:${(guess.rise??(guess.dawn+guess.dusk)/2)/14.4}%;--spanSun:${guess.rise==null?0:(guess.set-guess.rise)/14.4}%` : ''
     const noon = (c.dawn+c.dusk)/2
-    return `<span class="sunBand" role="img" aria-label="${hours(c)}" style="${old}">${segment(c.dawn, c.dusk, 'sunTwilight')}${c.rise == null ? (guess ? segment(noon,noon,'sunDay') : '') : segment(c.rise, c.set, 'sunDay')}</span>`
+    // Measure the excess from the start of twilight, not from sunset in another city.
+    const excess = extraMinutes ? `<span class="sunExtra" style="left:${(c.dusk-extraMinutes)/14.4}%;width:${extraMinutes/14.4}%"><b>+${extraMinutes} мин</b></span>` : ''
+    const note = extraMinutes ? `, на ${extraMinutes} минуты дольше дня в Архангельске` : ''
+    return `<span class="sunBand" role="img" aria-label="${hours(c)}${note}" style="${old}">${segment(c.dawn, c.dusk, 'sunTwilight')}${c.rise == null ? (guess ? segment(noon,noon,'sunDay') : '') : segment(c.rise, c.set, 'sunDay')}${excess}</span>`
   }
 
   function render(g) {
@@ -226,12 +229,18 @@ const sunGame = (() => {
   }
 
   function chart(r) {
-    const rows = r.order.map((id, row) => {
-      const city = cities[id], pick = r.answers[row], right = id === pick
-      return `<div class="sunRow" style="--rowDelay:${row*160}ms">
-        <div class="sunName"><strong>${city.name}</strong><b>День · ${city.length}</b></div>
-        ${strip(city,cities[pick])}
-        <div class="sunReadout">${interval(city)} ${right ? '<b aria-label="Верно">✓</b>' : '<span>Твой ответ — ' + cities[pick].name + '</span>'}</div>
+    const [murmansk, arkhangelsk] = cities
+    const twilight = murmansk.dusk - murmansk.dawn
+    const difference = twilight - (arkhangelsk.set - arkhangelsk.rise)
+    // Keep both intervals next to each other even when the puzzle was shuffled.
+    const rows = [2,1,0].map((id, row) => {
+      const city = cities[id], pick = r.answers[r.order.indexOf(id)], right = id === pick
+      const polar = city === murmansk
+      const duration = polar ? `Сумерки · ${Math.floor(twilight/60)} ч ${twilight%60} мин` : `День · ${city.length}`
+      return `<div class="sunRow" data-city="${city.slug}" style="--rowDelay:${row*160}ms">
+        <div class="sunName"><strong>${city.name}</strong><b>${duration}</b></div>
+        ${strip(city,cities[pick],polar ? difference : 0)}
+        <div class="sunReadout">${polar ? period(city.dawn, city.dusk) + ' · День ' + city.length : interval(city)} ${right ? '<b aria-label="Верно">✓</b>' : '<span>Твой ответ — ' + cities[pick].name + '</span>'}</div>
       </div>`
     }).join('')
     return `<div class="sunBoard sunResult" data-light="murmansk">${landscape()}<div class="sunSceneCaption">Мурманск, полдень</div>${legend()}${scale()}${rows}
@@ -240,7 +249,7 @@ const sunGame = (() => {
 
   return {
     title: 'Где не встанет солнце?', create, render, result, chart, cities,
-    headline: 'В Мурманске сумерки длиннее, чем день в Архангельске',
+    headline: 'В Мурманске сумерки длиннее, чем день в Архангельске',
     explanation: '28 декабря в Мурманске солнце не взойдет. С 10:22 до 15:16 продлятся гражданские сумерки. Это на 54 минуты дольше, чем от восхода до заката в Архангельске.',
     scoring: 'Каждый угаданный город дает треть от 100 баллов. Сумму округляем до целого.',
     sources: [

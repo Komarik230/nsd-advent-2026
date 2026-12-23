@@ -30,10 +30,10 @@ const treeGame = (() => {
         })
       branches += pos(0,y,layer)
     }
-    const marks = [0,6,12,18,24,30,36,40].map(n => {
+    const marks = [0,10,20,30,40].map(n => {
       const y = 307 - n*7
-      return ln('M81 '+y+'h7','#ffe9b8',1) +
-        '<text x="92" y="'+(y+(n?4:-3))+'" class="treeTick" fill="#ffefca" font-size="14" font-weight="570">'+n+'</text>'
+      return ln('M81 '+y+'h7','#b8d5d5',1) +
+        '<text x="93" y="'+(y+(n?4:-3))+'" class="treeTick" fill="#d1e6e2" font-size="15" font-weight="530">'+n+'</text>'
     }).join('')
     const tree = rec(-7,208,14,44,'#985342') + branches
     // Nine bands of 21 units, including the snow on the parapet. The same
@@ -43,12 +43,12 @@ const treeGame = (() => {
     const compare = (h, x, ghost) => {
       const [w,s] = treeScale(h)
       const [startW,startS] = treeScale(estimate)
-      const ink = ghost ? '#ffcd79' : '#a2e8cf'
+      const ink = ghost ? '#ffcb72' : '#9ce6cf'
       const style = '--h:'+s+';--w:'+w*.64+';--startH:'+startS+';--startW:'+startW+';--dx:'+(215-x)+'px'
       return '<g transform="translate('+x+' 307)" class="'+(ghost?'treeGuess':'treeActual')+'" style="'+style+'">' +
         '<g class="treeStretch">'+pos(0,-252,tree)+'</g>' +
         '<g class="treeLevel">'+star(0,0,9,ink) +
-        '<text y="-10" text-anchor="middle" fill="'+ink+'" font-size="15" font-weight="780">'+h+' м</text></g></g>'
+        '<text y="-12" text-anchor="middle" fill="'+ink+'" font-size="17" font-weight="760">'+h+' м</text></g></g>'
     }
     const pair = reveal ? compare(estimate,159,true) + compare(height,259,false) :
       '<g id="treeShape">' + tree + '</g>' +
@@ -56,22 +56,16 @@ const treeGame = (() => {
       '<g id="treeMarker">' + ln('M-80 0H-15M15 0H78','#ffe8a6',1.2) +
       dot(0,0,15,'#975123') + dot(0,0,13.7,'#ffdea4') + star(0,0,11,'#aa2930') +
       '<g class="treeArrows">' + path('M-5 -19L0 -25L5 -19ZM-5 19L0 25L5 19Z','#ffe4aa') + '</g></g>'
-    const farHouses = times(20,i => {
-      const x = i * 36 + 2, y = 247 + Math.sin(i*37)*20
-      return rec(x,y,33,90,'#1c4d56') + path('M'+x+' '+y+'l14 -11 19 11Z','#224e55') +
-        times(4,level=>times(3,k=>rec(x+k*10+4,y+level*13+2,5,7,(i*6+level*k)%7?'#153b47':'#af8e60')))
-    })
-    const roof = reveal ? path('M79 118H303','none','#b8e4d3',1,'stroke-dasharray="3,4"') : ''
+    // Break the roof line around the guess label when it is close to the roof.
+    const roofPath = estimate >= 23 && estimate <= 25 ? 'M79 118H131M187 118H259' : 'M79 118H259'
+    const roof = reveal ? path(roofPath,'none','#9ce6cf',1.25,'stroke-dasharray="3,4"') : ''
     return svg(720,335,
       rec(0,0,720,335,'#10333f') +
-      times(104,k => dot((k*137+k*k)%717,(k*61+3*k*k)%217,.5+(k%4)*.28,'#d7e3dd99')) +
-      dot(477,46,16,'#f9d992') + dot(484,39,14,'#10333f') +
-      farHouses +
       path('M0 308Q80 311 175 308Q262 306 323 310Q430 305 520 308L720 305V335H0Z','#ccdee2') +
-      pos(200,0,group(tower,'transform="scale(.67 1)"') + ln('M81 307H308','#ffe9b8',1) + marks + roof + pair) +
+      pos(200,0,group(tower,'transform="scale(.67 1)"') + ln('M81 307H308','#b8d5d5',1) + marks + roof + pair) +
       path('M0 319Q60 306 200 321Q293 306 353 319T520 316L720 312V335H0Z','#fff3e0') +
-      (reveal ? [[359,'Твоя оценка','#7e3227'],[459,'В Кремле','#094c48']].map(([x,t,c]) =>
-        '<text x="'+x+'" y="329" fill="'+c+'" font-size="13" font-weight="680" text-anchor="middle">'+t+'</text>').join('') : ''),
+      (reveal ? [[359,'Твоя оценка','#825108'],[459,'В Кремле','#075c50']].map(([x,t,c]) =>
+        '<text x="'+x+'" y="330" fill="'+c+'" font-size="15" font-weight="640" text-anchor="middle">'+t+'</text>').join('') : ''),
       'xMidYMid slice')
   }
   function render(g) {
@@ -137,7 +131,7 @@ const treeGame = (() => {
         scene(r.meters)+'</div><div class="eyeVerdict">'+
         (delta ? 'Твоя елка на '+delta+' м '+(r.meters>height?'выше':'ниже') : 'Метр в метр!')+'</div>'
     },
-    headline:'Елка высотой с девятиэтажку',
+    headline:'Елка высотой с девятиэтажку',
     explanation:'Ель для Соборной площади Кремля срубили под Клином. За 95 лет она выросла до 27 метров.',
     scoring:'За каждый метр ошибки снимаем четыре балла из 100. Минимум — ноль.',
     sources:[['Управление делами Президента РФ','https://udprf.ru/content/glavnuyu-novogodnyuyu-yolku-strany-spilili-v-gorodskom-okruge-klin']],

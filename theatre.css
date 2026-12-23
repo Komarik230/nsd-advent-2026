@@ -75,21 +75,37 @@ body.inside13 #modal #box {
 #box .dataFull:not([open]) {display:inline-block;width:69%;vertical-align:top;margin:4px 0 0}
 #box .dataFull:not([open])+.otherActions:not([open]) {width:31%;display:inline-block;vertical-align:top;margin:4px 0 0}
 #box .dataFull>summary,body #box .otherActions>summary {font-weight:540;line-height:1.2;font-size:14px;padding:13px 0;cursor:pointer}
-#box .tableCheck {background:#fff7e1;color:#093639;padding:13px 14px 21px;margin:0 0 11px;position:relative;overflow:hidden}
-#box .tableCheck:after {content:"";position:absolute;bottom:-1px;left:0;right:0;height:7px;background:linear-gradient(135deg,transparent 50%,#093639 51%) 0 0/14px 8px,linear-gradient(225deg,transparent 50%,#093639 51%) 0 0/14px 8px}
-#box .checkDish {display:flex;align-items:center;gap:7px;padding:0 0 9px;margin:0 0 12px;border-bottom:1px dashed #b39161;font-size:15px}
-#box .checkDish svg {width:36px;flex-shrink:0;height:30px}
-#box .checkDish b {margin-left:auto;white-space:nowrap}
-#box .checkRow {display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px;font-size:14px;line-height:1.1}
-#box .checkRow strong {font-variant-numeric:tabular-nums;font-size:18px}
-#box .checkRow div {grid-column:span 2;height:13px;background:#e9dfc9}
-#box .checkRow i {display:block;height:100%;background:#c56026}
-#box .checkRow.correct {margin-top:11px}
-#box .checkRow.correct i {background:#127360}
-#box.justPlayed .checkRow.correct i {animation:receiptValue .8s .28s cubic-bezier(.15,.82,.22,1) both}
-#box.justPlayed .tableCheck {animation:printCheck .5s ease-out both}
+/* Separate the printed total from the examples included in the basket. */
+body #modal #box .storyReveal .eyePlot:has(.tableCheck) {
+  padding:0;background:none;color:var(--inkprint);
+  filter:drop-shadow(0 3px 4px #5738141f);
+}
+#box .tableCheck {
+  background:#fffef8;padding:22px clamp(13px,4vw,20px) 25px;
+  color:var(--inkprint);font-size:clamp(15px,4.1vw,17px);line-height:1.18;
+  font-variant-numeric:tabular-nums;
+  --cut:conic-gradient(from 135deg at 50% 0,#000 90deg,transparent 0) 0 0/12px 7px repeat-x,
+    conic-gradient(from -45deg at 50% 100%,#000 90deg,transparent 0) 0 100%/12px 7px repeat-x,
+    linear-gradient(#000 0 0) center/100% calc(100% - 12px) no-repeat;
+  -webkit-mask:var(--cut);mask:var(--cut);
+}
+#box .billTotal,#box .billCompare>div {display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#box .tableCheck :is(b,strong) {white-space:nowrap;color:inherit;font-weight:690}
+#box .billTotal {color:#116551;font-weight:710}
+#box .billTotal strong {font-size:clamp(27px,8.5vw,36px);line-height:1;letter-spacing:-.04em;font-weight:780}
+#box .billItems,#box .billCompare {border-top:1px dashed #81765e;margin-top:12px;padding-top:11px}
+#box .billItems {font-size:14px;color:#49615b;margin-bottom:3px}
+#box .billDish {display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;min-height:34px}
+#box .billDish svg {width:100%;height:auto;max-height:30px;display:block}
+#box .billDish b {font-weight:550}
+#box .billPick {font-weight:680}
+#box .billCompare {color:#8d5100}
+#box .billCompare .billDelta {margin-top:7px;color:var(--inkprint);font-weight:670}
+#box .billCompare .billMatch {font-weight:660;justify-content:center;text-align:center}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.pause) #box.justPlayed .tableCheck {animation:printCheck .48s ease-out both}
+}
 @keyframes printCheck {from{clip-path:inset(0 0 82% 0)} to{clip-path:inset(0)}}
-@keyframes receiptValue {from{width:var(--begin)}}
 #houseMenu #premise {font-size:15px;margin:7px 0 12px;line-height:1.23;color:#153e41;font-weight:540;max-width:31ch}
 #houseMenu #tools #myType {font-weight:740;color:#992b33}
 body #dock.finalButtons:has(#filmReplay) {display:flex;flex-flow:row nowrap;justify-content:center;gap:6px;max-width:96%;width:max-content}
@@ -102,7 +118,7 @@ body #dock.finalButtons:has(#filmReplay) button#finalType {background:#ffc955;co
 body #box .getType {display:block;min-height:44px;margin:0 auto;width:100%;background:#ffcf74;color:#2f251c;border-radius:30px;box-shadow:none}
 body #box .sum11 .typeHint {font-size:16px;line-height:1.31;color:inherit;margin:10px 0 17px}
 #box .sum11:not(:has(.entry11)) .lastScore11 {display:none}
-@media (max-width:350px) {#box .catAside {font-size:14px}#box .checkRow {font-size:13px}#box .checkRow strong {font-size:16px}}
+@media (max-width:350px) {#box .catAside {font-size:14px}}
 @media (prefers-reduced-motion:reduce) {.flyRoom {display:none} #house *,#top *,#box *{animation:none!important;transition:none!important}}
 body.pause #house *,body.pause #top *,body.pause #box * {animation:none!important;transition:none!important}
 

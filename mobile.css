@@ -85,7 +85,6 @@ body #modal #box .game6 .sunChoice {min-height:44px}
   body #modal #box .game6 .pawShelf #shelf {padding:5px}
   body #modal #box .game6 #shelf .piece:not(.pc5) span:last-child {font-size:11px}
   body #modal #box .eyeVerdict {font-size:15px}
-  body #modal #box .eyePlot .midnight-mini {align-self:center}
   body #modal #box .album>div {min-width:0}
   body #modal #box .album button {padding-inline:3px}
 }

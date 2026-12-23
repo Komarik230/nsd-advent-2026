@@ -33,7 +33,8 @@ function winterSheet(j) {
     const bar = (a,b,y,c) => rec(30+a*372/1440,y,(b-a)*372/1440,13,c)
     sunGame.cities.forEach(({name,dawn,dusk,rise,set,length},i) => {
       const y = 262 + i*50
-      art += tx(29,y,name) + right(y,length) + bar(0,1440,y+8,'#315759') + bar(dawn,dusk,y+8,blue)
+      const duration = rise == null ? 'Сумерки · '+big : 'День · '+length
+      art += tx(29,y,name) + right(y,duration,rise == null ? blue : gold) + bar(0,1440,y+8,'#315759') + bar(dawn,dusk,y+8,blue)
       if (rise != null) art += bar(rise,set,y+8,gold)
     })
     art += times(5,i => tx(30+93*i,401,String(i*6).padStart(2,'0')+':00',12,mint,500,i===0?'start':i===4?'end':'middle')) +
@@ -51,7 +52,10 @@ function winterSheet(j) {
       art += tx(x(t),247,year+' год',16,pale,600,side) + tx(x(t),278,val,25,col,800,side) +
         dot(x(t),308,12,dark) + dot(x(t),308,8,col)
     }
-    art += note('Между рекордами прошло 53 года.','Наблюдения в Москве ведут с 1879 года.')
+    const lo = x(-37.9), hi = x(5.1)
+    art += ln(`M${lo} 367v7H${hi}v-7`,mint,1.5) +
+      tx((lo+hi)/2,398,big,19,mint,760,'middle') +
+      note('Между рекордами прошло 53 года.','Наблюдения в Москве ведут с 1879 года.')
   } else if (j === 5) {
     art += title('высота главной новогодней ели','на Соборной площади Кремля')
     art += rec(56,240,126,162,'#963a39') + times(9,i =>
