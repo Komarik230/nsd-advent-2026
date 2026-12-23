@@ -1,0 +1,208 @@
+"""Play through all seven games against a locally served test build.
+
+python -X utf8 test_advent.py http://localhost:8000/
+Pass an explicit width/height to exercise a small screen.
+"""
+import argparse
+from collections import defaultdict
+from pathlib import Path
+import re
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from playwright.sync_api import sync_playwright
+
+
+def url_for_day(base, n):
+    p = urlsplit(base)
+    if p.scheme != "file" and p.hostname not in ("localhost", "127.0.0.1", "::1"):
+        raise ValueError("This test only runs against a local build.")
+    query = dict(parse_qsl(p.query))
+    query.update(preview=1, day=n)
+    return urlunsplit(p._replace(query=urlencode(query)))
+
+
+def phone_context(p, width, height, reduce, runner):
+    executable = next((str(path) for path in [
+        Path(p.chromium.executable_path),
+        Path("C:/Program Files/Google/Chrome/Application/chrome.exe"),
+        Path("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe")
+    ] if path.is_file()), None)
+    browser = p.chromium.launch(headless=True, executable_path=executable)
+    ctx = browser.new_context(viewport=dict(width=width, height=height),
+        is_mobile=True, has_touch=True, reduced_motion="reduce" if reduce else "no-preference",
+        locale="ru-RU", timezone_id="Europe/Moscow", accept_downloads=True)
+    # Test the standalone fallbacks without connecting a Telegram session.
+    ctx.route("https://telegram.org/**", lambda route: route.abort())
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.set_default_timeout(5000)
+    try:
+        runner(page)
+        assert not errors, errors
+    except Exception:
+        print("Errors:", errors)
+        print("URL:", page.url)
+        print("Visible controls:", page.locator("body").inner_text()[:1000])
+        page.screenshot(path=str(Path.cwd().joinpath("week-error.png")))
+        raise
+    finally:
+        ctx.close()
+        browser.close()
+
+
+def play(page, args):
+    def tap(cmd):
+        page.locator(f'#box [data-cmd="{cmd}"], #box [data-act="{cmd}"]').tap()
+
+    def check_layout(label):
+        bounds = page.locator("#box").evaluate("""e => [e.clientWidth, e.scrollWidth, e.clientHeight, e.scrollHeight]""")
+        # A long card can scroll vertically. A narrow board must fit across.
+        assert bounds[1] <= bounds[0] + 2, (label, bounds)
+        if args.images:
+            page.screenshot(path=str(Path.cwd().joinpath(f"week-{args.width}-{label}.png")))
+
+    def day(n):
+        page.goto(url_for_day(args.url, n), wait_until="domcontentloaded")
+        page.wait_for_selector("#box .game6")
+        check_layout(f"{n}-game")
+        print("Opened", n, flush=True)
+
+    def done(n):
+        page.wait_for_selector("#box .graphic")
+        page.wait_for_function("() => document.querySelector('#box .graphic')?.naturalWidth > 0")
+        assert page.evaluate("j => !!state.seen[j]", n-25)
+        check_layout(f"{n}-result")
+        print("Collected", n, page.locator("#box").inner_text().splitlines()[:5], flush=True)
+
+    def price():
+        option = page.locator("#box button").filter(has_text=re.compile(r"11[,\.]6\s*тыс"))
+        if option.count():
+            option.first.tap()
+
+    day(25)
+    rows = page.locator(".row14")
+    assert not page.locator("#box").get_by_text("Ход назад").count()
+    rows.nth(3).tap()
+    rows.nth(0).tap()
+    assert page.evaluate("game.steps") == [1, 3, 2, 0]
+    rows.nth(1).drag_to(rows.nth(3))
+    done(25)
+    assert page.evaluate("state.runs[0].n") == 2
+
+    day(26)
+    price()
+    solutions = page.evaluate("() => coldPath(game.s)")
+    assert solutions
+    for i, d in solutions:
+        tap(f"pick{i}")
+        tap(f"dir{d}")
+    page.wait_for_function("""() => document.querySelector('#box .graphic') ||
+        [...document.querySelectorAll('#box button')].some(b=>b.innerText.includes('11,6'))""")
+    price()
+    done(26)
+    tap("home")
+    # Find this chapter's hidden cat and verify that the photo has been added.
+    cat = page.locator('[data-side][aria-label*="Мандарин"]')
+    if cat.count():
+        cat.scroll_into_view_if_needed()
+        cat.tap()
+        page.wait_for_function("() => state.cats.includes(1)")
+        tap("home")
+
+    day(27)
+    tap("city_0")
+    tap("city_1")
+    page.reload(wait_until="domcontentloaded")
+    assert page.evaluate("game.picks") == [0, 1]
+    tap("city_2")
+    tap("city_3")
+    assert page.evaluate("game.picks.length") == 3
+    tap("city_check")
+    assert page.evaluate("game.correct") == 2
+    shares = page.locator(".cities-result .city-row").evaluate_all(
+        "(els)=>els.map(x=>parseFloat(x.style.getPropertyValue('--share')))")
+    assert len(shares) == 5
+    assert all(abs(q-z/1047*100)<0.001 for q,z in zip(shares,[1047,397,315,111,84]))
+    tap("city_open")
+    done(27)
+    tap("home")
+    assert page.locator(".new-deco").count() == 1
+
+    day(28)
+    for _ in range(8):
+        if not page.locator("#box .seats").count():
+            break
+        tap("railhelp")
+        page.locator("#box .seats button.suggest").tap()
+        if not page.locator("#box .seats").count() or page.evaluate("() => !!game.complete"):
+            break
+    done(28)
+
+    day(29)
+    calls = page.evaluate("() => solve14(game.order, game.path)")
+    assert len(calls) == 6 and calls[0] == 2, calls
+    for k in calls[1:]:
+        tap(f"dial{k}")
+    done(29)
+
+    day(30)
+    # Save the draft, reopen the same deep link and finish without resetting.
+    tap("plusFruit")
+    page.reload(wait_until="domcontentloaded")
+    page.wait_for_selector("#pour10")
+    assert page.locator("#pour10").input_value() == "1"
+    page.locator("#pour10").fill("18")
+    assert page.locator("#pct11").inner_text() == "36%"
+    tap("confirmFruit")
+    done(30)
+
+    day(31)
+    # Use the visible peek feature and read the actual card labels.
+    tap("peek")
+    pairs = defaultdict(list)
+    for b in page.locator(".memory button").all():
+        pairs[b.get_attribute("aria-label")].append(b.get_attribute("data-cmd"))
+    assert len(pairs) == 6 and all(len(pair) == 2 for pair in pairs.values()), pairs
+    for a, b in pairs.values():
+        tap(a)
+        tap(b)
+    done(31)
+    tap("movie0")
+    for i in range(1,7):
+        page.wait_for_selector("#box .movie13")
+        page.locator(f'#box .primary[data-cmd="movie{i}"]').tap()
+    page.locator("button[data-star]").tap()
+    page.wait_for_selector("#box .party13")
+    check_layout("31-party")
+    if args.downloads:
+        with page.expect_download() as downloaded:
+            tap("postcard13")
+        assert downloaded.value.suggested_filename.endswith(".png")
+        assert downloaded.value.path().stat().st_size > 10000
+    tap("fire")
+    page.wait_for_selector("#festival")
+    page.wait_for_function("""() => {
+        const c = document.querySelector('#burst');
+        return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x => x)
+    }""")
+    if args.images:
+        page.screenshot(path=str(Path.cwd().joinpath(f"week-{args.width}-31-fireworks.png")))
+    page.locator("#week").tap()
+    tap("summary")
+    page.wait_for_selector("#box .sum11")
+    assert page.locator("#box .entry11").count() == 7
+    check_layout("summary")
+    print("PASS: 25, 26, 27, 28, 29, 30, 31, film, roof, fireworks, totals", flush=True)
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser()
+    cli.add_argument("url", nargs="?", default="http://127.0.0.1:8000/")
+    cli.add_argument("--width", type=int, default=390)
+    cli.add_argument("--height", type=int, default=844)
+    cli.add_argument("--reduce", action="store_true")
+    cli.add_argument("--images", action="store_true")
+    cli.add_argument("--downloads", action="store_true")
+    args = cli.parse_args()
+    with sync_playwright() as browser_api:
+        phone_context(browser_api, args.width, args.height, args.reduce, lambda p: play(p, args))

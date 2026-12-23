@@ -1,0 +1,151 @@
+.rank-question {
+  color: #193650;
+  font-size: clamp(14px, 2.1vh, 17px);
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 6px 0;
+  text-wrap: pretty;
+}
+
+#box .rank14 {
+  grid-auto-rows: 1fr;
+  isolation: isolate;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+#box .rank14 .row14 {
+  width: 100%;
+  min-width: 0;
+  min-height: clamp(50px, 25dvh - 154px, 65px);
+  padding: 0;
+  gap: 5px;
+  touch-action: none;
+  cursor: grab;
+  text-align: left;
+  background: transparent;
+  transform: none;
+}
+
+#box .rank14 .row14:active,
+#box .rank14 .row14:hover {
+  transform: none;
+  filter: none;
+}
+
+.rank14 .row14 > b {
+  flex: 0 0 27px;
+  line-height: 27px;
+  border-radius: 50%;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.rank14 .rank-card {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: center;
+  align-self: stretch;
+  gap: clamp(6px, 2.2vw, 10px);
+  padding: 3px 9px 3px 5px;
+  color: #fff4d9;
+  background: #29455f;
+  border-radius: 6px;
+  position: relative;
+  pointer-events: none;
+}
+
+.rank-card strong {
+  flex: 1;
+}
+.rank-card i {
+  flex: 0 0 13px;
+  height: 20px;
+  background: radial-gradient(circle, #ffdb84 1.65px, transparent 2px) center / 6px 7px;
+}
+.rank14 .done14 .rank-card {
+  background: #195854;
+}
+.rank14 .done14 i {
+  visibility: hidden;
+}
+
+.rank14:not(.rank-dragging) .row14[aria-pressed='true'] .rank-card,
+.rank14 .rank-held .rank-card {
+  background: #375c77;
+  box-shadow:
+    inset 0 0 0 2px #ffd776,
+    0 4px 10px #0f1c3699;
+  z-index: 3;
+}
+
+.rank14:not(.rank-dragging, .rank-chosen) .rank-hint .rank-card {
+  outline: 2px dashed #ffd776;
+  outline-offset: -2px;
+}
+
+.rank14:not(.rank-dragging) .rank-goal > b,
+.rank14 .rank-drop > b {
+  background: #ffda7c;
+  color: #142e48;
+}
+
+@media (hover: hover) {
+  .rank14:not(.rank-dragging) .row14:hover .rank-card {
+    background: #345976;
+  }
+  .rank14.rank-chosen .row14:hover > b {
+    background: #ffda7c;
+    color: #142e48;
+  }
+}
+
+#box .rank14.rank-dragging .row14 {
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.pause) .rank-dragging .row14:not(.rank-held) .rank-card {
+    transition: transform 125ms ease;
+  }
+}
+@media (max-height: 790px) {
+  #box .rank14 .row14 {
+    min-height: clamp(44px, 25dvh - 130px, 61px);
+  }
+}
+@media (max-height: 685px) {
+  #box .rank14 {
+    padding-block: 4px;
+    gap: 3px;
+  }
+  #box .game6:has(.rank14) .meter {
+    margin-block: 3px;
+  }
+  #box .game6:has(.rank14) .fine {
+    margin-top: 3px;
+  }
+}
+@media (max-width: 359px), (max-height: 630px) {
+  .rank14 .row14 > b {
+    font-size: 15px;
+    flex-basis: 21px;
+    line-height: 21px;
+  }
+  .rank14 .rank-card {
+    padding: 3px 6px 3px 4px;
+    gap: 6px;
+  }
+  .rank14 .rank-card svg {
+    width: 44px;
+  }
+  .rank14 .rank-card strong {
+    font-size: 13px;
+  }
+  #box .rank14 .row14 {
+    min-height: 44px;
+  }
+  .rank-question {
+    margin: 4px 0;
+  }
+}
