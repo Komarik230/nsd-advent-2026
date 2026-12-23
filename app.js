@@ -594,9 +594,8 @@ function wanderingCat() {
 }
 const visibleCards = () => Object.keys(state.seen).filter((k) => Number(k) <= day && state.seen[k]).length
 const photos = () => state.cats.filter((j) => j <= day && state.seen[j]).sort((a, b) => a - b)
-const getDay = () => day
 function catFinal() {
-  return day === 6 && state.cats.includes(6) && hunt < 0
+  return focusDay === 6 && state.cats.includes(6) && hunt < 0
 }
 function chooseSpots(exclude = '') {
   const paths = []
@@ -622,9 +621,9 @@ function chooseSpots(exclude = '') {
   route = old || paths[Math.floor(Math.random() * paths.length)]
   state.spots = route.slice()
 }
+// day ограничивает доступ, focusDay указывает выбранное окно.
 let day = 0,
   paused = matchMedia('(prefers-reduced-motion: reduce)').matches,
-  sky = days[day],
   state = { seen: {}, cats: [], guess: {}, best: null },
   lastFocus,
   current = 0,
@@ -660,7 +659,52 @@ const skyLayer = $('#skyLayer'),
   railway = $('#railway')
 let snowShift = 0,
   skyDepth = 0
+// Привязываем свет к центрам этажей. Даты внизу и ручная прокрутка
+// используют одни и те же координаты, в том числе на высоких экранах.
+const bricks = ['c96a51', 'bc5641', 'b85148', '9e4451', '853f4c', '653852', '463657']
+const palette = days.map((colors, i) =>
+  [...colors, bricks[i]].map((hex) => hex.match(/../g).map((part) => parseInt(part, 16))),
+)
+let lightFloor = -1
+function floorRange() {
+  const height = sc.clientHeight
+  const step = $('#floor0').getBoundingClientRect().height
+  const top = $('#top').getBoundingClientRect().height + step / 2 - height * 0.41
+  const limit = Math.max(0, sc.scrollHeight - height)
+  return { high: Math.max(top, 0), low: Math.min(top + step * 6, limit) }
+}
+function lightByHeight() {
+  if (!$('#floor0')) return
+  const { high, low } = floorRange()
+  const position = low > high ? (6 * (low - sc.scrollTop)) / (low - high) : focusDay
+  const level = Math.round(Math.max(0, Math.min(6, position)) * 100) / 100
+  if (level === lightFloor) return
+  lightFloor = level
+  const first = Math.min(5, Math.floor(level))
+  const t = level - first
+  const style = document.documentElement.style
+  const names = ['sky0', 'sky1', 'sky2', 'wall', 'fac', 'snow', 'brick']
+  names.forEach((name, i) => {
+    const rgb = palette[first][i].map((c, channel) =>
+      Math.round(c + (palette[first + 1][i][channel] - c) * t),
+    )
+    style.setProperty('--' + name, '#' + rgb.map((c) => c.toString(16).padStart(2, '0')).join(''))
+  })
+  style.setProperty('--lamp-alpha', String(0.76 + level * 0.04))
+  style.setProperty('--starlight', String(Math.max(0, (level - 1) * 0.12)))
+  style.setProperty('--crescent', String(Math.max(0, Math.min(1, (level - 3) / 1.8))))
+  style.setProperty('--drift', 0.25 + 0.054 * level + 'em')
+  style.setProperty('--plq', level > 3 ? '#fff1dc' : '#493c45')
+  for (let i = 1; i <= 4; i++) {
+    const strength = Math.max(0, Math.min(1, level * 0.66 - i + 1))
+    style.setProperty(
+      '--lit' + i,
+      'rgb(' + [39 + 216 * strength, 60 + 142 * strength, 99 + 24 * strength].map(Math.round).join(',') + ')',
+    )
+  }
+}
 function parallax() {
+  lightByHeight()
   const h = sc.clientHeight,
     travel = Math.max(0, sc.scrollHeight - h)
   const lift = Math.max(0, Math.min(travel, travel - sc.scrollTop))
@@ -712,23 +756,25 @@ function drawRailway(w) {
 }
 function outside() {
   if ($('main').hidden) return
-  const day = hunt < 0 ? getDay() : hunt
   const w = $('main').clientWidth,
     h = $('main').clientHeight,
-    colors = days[day],
     s = Math.max(0.1, Math.min(h / 660, w / 490))
   let a = times(75, (i) => {
     let x = (((i * 3721 + 39) % 997) / 997) * w,
       y = (h * 0.59 * ((i * 257) % 91)) / 91
-    return day >= 2 ? dot(x, y, 1 + (i % 3) * 0.3, F, 'opacity="' + 0.11 * (day - 1) + '"') : ''
+    return dot(x, y, 1 + (i % 3) * 0.3, F)
   })
   let rad = Math.min(36, w * 0.054),
     cx = w - Math.max(rad + 6, w * 0.079),
-    cy = h * (0.148 + day * 0.004)
-  a +=
-    dot(cx, cy, rad * (day > 3 ? 0.85 : 1.15), day > 3 ? '#fff2d6' : '#fff1c2', 'opacity=".94"') +
-    dot(cx, cy, rad * 1.9, '#ffffca1b')
-  if (day > 3) a += dot(cx + rad * 0.35, cy - rad * 0.18, rad * 0.8, '#' + colors[0], 'opacity=".85"')
+    cy = h * 0.16
+  a =
+    group(a, 'style="opacity:var(--starlight)"') +
+    '<defs><mask id="moonShade">' +
+    rec(0, 0, w, h, '#fff') +
+    dot(cx + rad * 0.4, cy - rad * 0.22, rad * 0.9, '#000', 'style="opacity:var(--crescent)"') +
+    '</mask></defs>' +
+    dot(cx, cy, rad * 1.9, '#ffffca1b') +
+    dot(cx, cy, rad, '#fff1c2', 'mask="url(#moonShade)" opacity=".94"')
   skyLayer.innerHTML = svg(w, h, a)
   let num = Math.ceil(w / (47 * s)) + 2
   for (let layer = 0; layer < 2; layer++) {
@@ -738,7 +784,7 @@ function outside() {
         ht = h * ((layer ? 0.39 : 0.49) + (0.215 * ((i * 317 + 33 + layer * 19) % 83)) / 83),
         y = h - ht,
         fac = ['#465887', '#537499', '#6e708e', '#705b74'][(i + layer) % 4],
-        lit = day > 2 ? '#ffca7b' : '#fce7bc',
+        lights = ['#fce7bc', 'var(--lit1)', 'var(--lit2)', 'var(--lit3)', 'var(--lit4)'],
         unit = 11 * s
       a += group(
         rec(left, y, 52 * s, ht, fac) +
@@ -752,7 +798,7 @@ function outside() {
                 y + (7 + 11 * k) * s,
                 s * 5,
                 s * 6,
-                (i * 23 + j * 6 + k * 13) % 9 < day * 0.55 + 1 ? lit : '#273c63',
+                lights[(i * 23 + j * 6 + k * 13) % 9] || '#273c63',
               ),
             ),
           ),
@@ -813,10 +859,8 @@ function outside() {
     svg(400, 105, roof) +
     (catFinal() ? '<div id="festival">С Новым годом!</div>' : '') +
     (canLight ? '<button class="lightStar" aria-label="Зажечь звезду на крыше" data-star="1"></button>' : '')
-  const wall =
-    getComputedStyle(document.documentElement).getPropertyValue('--brick').trim() || '#' + colors[4]
   let entry =
-    rec(0, 0, 400, 204, wall) +
+    rec(0, 0, 400, 204, 'var(--brick)') +
     rec(0, 0, 400, 3, '#24355644') +
     rec(0, 160, 400, 44, '#455368') +
     rec(128, 50, 144, 151, '#1d2e43') +
@@ -870,19 +914,12 @@ function outside() {
 
 function drawHouse() {
   const at = hunt < 0 ? day : hunt
-  facade(at)
-  sky = days[at]
-  ;['sky0', 'sky1', 'sky2', 'wall', 'fac', 'snow'].forEach((name, i) =>
-    document.documentElement.style.setProperty('--' + name, '#' + sky[i]),
-  )
-  let ss = document.documentElement.style
-  ss.setProperty('--drift', 0.25 + 0.054 * at + 'em')
-  ss.setProperty('--trim', '#24334c')
-  ss.setProperty('--plq', at > 3 ? '#fff1dc' : '#493c45')
+  facade()
+  document.documentElement.style.setProperty('--trim', '#24334c')
   $('#house').innerHTML = times(7, (i) => {
     let j = 6 - i,
       on = j <= at,
-      now = j === at && hunt < 0
+      now = j === focusDay && hunt < 0
     let inside1 =
       '<button class="window ' +
       (on ? 'on ' : '') +
@@ -901,7 +938,7 @@ function drawHouse() {
       (!on && j === day + 1 && state.seen[day] ? peek13(day) : '') +
       (now && !state.seen[j]
         ? '<span class="pin">' +
-          (launch.archive ? 'Финал' : 'Сегодня') +
+          (launch.free ? (j === 6 ? 'Финал' : 'Играть') : launch.archive ? 'Финал' : 'Сегодня') +
           '</span><span class="spark" aria-hidden="true">' +
           accentSpark() +
           '</span>'
@@ -940,7 +977,7 @@ function drawHouse() {
       '</span></div>'
     )
   })
-  const active = launch.preview ? day : focusDay
+  const active = focusDay
   $('#nav').innerHTML = times(
     7,
     (j) =>
@@ -966,27 +1003,27 @@ function drawHouse() {
   roofEvent()
 }
 function seek(which, instant = false) {
-  let h = sc.clientHeight,
-    y = 0
+  let y = 0
   if (which === 'bottom') y = sc.scrollHeight
   else if (which !== 'top') {
-    let a = $('#floor' + which).getBoundingClientRect()
-    y = sc.scrollTop + a.top - sc.getBoundingClientRect().top + a.height * 0.5 - h * 0.41
+    const { high, low } = floorRange()
+    y = low + ((high - low) * which) / 6
   }
   sc.scrollTo({ top: y, behavior: instant || paused ? 'instant' : 'smooth' })
   parallax()
 }
 function switchDay(i, first = false) {
-  if (!first && i !== day && modal.hidden && state.welcomed) firstVisit13 = false
+  if (!first && i !== focusDay && modal.hidden) firstVisit13 = false
   if (i < 0 || i > 6 || (!launch.preview && i > launch.latest)) return
   hunt = -1
-  day = focusDay = i
-  point = !state.seen[day] && state.welcomed === true
-  state.lastDay = day
+  day = launch.free ? 6 : i
+  focusDay = i
+  point = !state.seen[i] && state.welcomed === true
+  state.lastDay = i
   remember()
   $('#toast').hidden = true
   drawHouse()
-  seek(catFinal() ? 'top' : day, first)
+  seek(catFinal() ? 'top' : i, first)
   fitFx()
   roofEvent()
   if (day === 6) salute()
@@ -1018,15 +1055,34 @@ function roofEvent() {
   renderDock13()
 }
 
-function goHome(j = day, quiet = false) {
+function goHome(j = focusDay, quiet = false) {
+  // При выходе из незавершенной партии сохраняем расклад без награды.
+  if (j === 6 && current === 6 && ['complete', 'facts', 'film'].includes(mode) && unlocked(6)) {
+    return finalSalute()
+  }
   if (!modal.hidden) closeBox()
   hunt = -1
   focusDay = j
-  point = !state.seen[day] && j === day
+  state.lastDay = j
+  remember()
+  point = !state.seen[j]
   drawHouse()
   seek(j === 6 && catFinal() ? 'top' : j, true)
   if (hiddenChapter() >= 0) wanderingCat()
   else renderDock13()
+}
+function finalSalute() {
+  if (!unlocked(6) || day < 6) return
+  if (!modal.hidden) closeBox()
+  hunt = -1
+  current = focusDay = state.lastDay = 6
+  point = false
+  if (!state.cats.includes(6)) state.cats.push(6)
+  remember()
+  drawHouse()
+  seek('top', true)
+  fitFx()
+  salute()
 }
 function openRoof() {
   const j = 6
@@ -1089,7 +1145,7 @@ function showCat(j, justFound = false, reading = false) {
     : actions(
         j === 6
           ? ctl('Смотреть салют', 'fire')
-          : j < day
+          : !launch.free && j < day
             ? ctl('Вернуться к ' + (25 + day) + ' декабря', 'today')
             : ctl('К дому', 'home'),
       )
@@ -1115,10 +1171,27 @@ function showCat(j, justFound = false, reading = false) {
       (!reading || next !== undefined ? ctl('Открыть альбом', 'album', 'mini') : ''),
   )
 }
+let settleFloor
+function followScroll() {
+  clearTimeout(settleFloor)
+  if (!modal.hidden || hunt >= 0 || hiddenChapter() >= 0) return
+  settleFloor = setTimeout(() => {
+    const next = Math.min(day, Math.round(lightFloor))
+    if (!modal.hidden || hunt >= 0 || hiddenChapter() >= 0 || next < 0 || next === focusDay) return
+    focusDay = next
+    firstVisit13 = false
+    state.lastDay = next
+    remember()
+    drawHouse()
+    if (catFinal()) salute()
+    else skyfx.clearRect(0, 0, W, H)
+  }, 110)
+}
 sc.addEventListener(
   'scroll',
   () => {
     parallax()
+    followScroll()
     let top = sc.scrollTop < Math.min(60, sc.clientHeight / 4),
       label = top ? 'К подъезду ↓' : catFinal() ? 'К салюту ↑' : 'На крышу ↑'
     if ($('#goUp').textContent !== label) $('#goUp').textContent = label
@@ -2049,7 +2122,7 @@ function summary() {
         rows.length ? ctl('Сохранить итоги ↓', 'mypng') : ctl('К игре', 'goNow'),
         ctl('В альбом', 'album', 'alt'),
       ) +
-      (day === 6 && unlocked(6) ? ctl(!catFinal() ? 'К премьере' : 'Смотреть салют', 'fire', 'mini') : ''),
+      (day === 6 && unlocked(6) ? ctl('Смотреть салют', 'fire', 'mini') : ''),
   )
 }
 function paintSummary11(c) {
@@ -2317,9 +2390,8 @@ function progress7(a) {
 function welcome() {
   if (!modal.hidden) closeBox()
   firstVisit13 = true
-  focusDay = day
   renderDock13()
-  seek(day, true)
+  seek(focusDay, true)
 }
 function helpHome() {
   stopAll()
@@ -2327,8 +2399,12 @@ function helpHome() {
   current = day
   display(
     '<img class="adventCover" src="cover.webp" alt="На самом деле это адвент">' +
-      '<h2>Семь этажей до Нового года</h2><div class="steps"><div><b>1</b><span>С 25 по 31 декабря в доме загорается по окну в день. Листай дом и выбирай любую открытую дату</span></div><div><b>2</b><span>Закончи игру, чтобы увидеть инфографику. Можно брать подсказки</span></div><div><b>3</b><span>Хочешь узнать, куда кот унес звезду? После игры загляни в окна без дат. Встретишь Мандарина – коснись его</span></div></div><p>31 декабря на премьеру и салют приглашаем всех</p>' +
-      actions(ctl('К окну ' + (25 + day) + ' декабря', 'goNow'), ctl('Альбом', 'album', 'alt')) +
+      '<h2>Семь этажей до Нового года</h2><div class="steps"><div><b>1</b><span>' +
+      (launch.free
+        ? 'Все семь окон открыты. Листай дом или выбери дату внизу. Чем выше этаж, тем темнее на улице.'
+        : 'С 25 по 31 декабря в доме загорается по окну в день. Листай дом и выбирай любую открытую дату.') +
+      '</span></div><div><b>2</b><span>Закончи игру, чтобы увидеть инфографику. Можно брать подсказки</span></div><div><b>3</b><span>Хочешь узнать, куда кот унес звезду? После игры загляни в окна без дат. Встретишь Мандарина – коснись его</span></div></div><p>Пройди игру за 31 декабря и закрой карточку, чтобы увидеть салют над домом.</p>' +
+      actions(ctl('К окну ' + (25 + focusDay) + ' декабря', 'goNow'), ctl('Альбом', 'album', 'alt')) +
       (launch.preview
         ? actions(ctl('Пост дня', 'demoPost', 'mini'), ctl('Сбросить демо', 'fresh', 'mini'))
         : ''),
@@ -2365,6 +2441,8 @@ function openDay(j, force = false) {
     drawHouse()
   }
   focusDay = j
+  state.lastDay = j
+  remember()
   todayEl.textContent = j + 25 + ' декабря    /    ' + (j + 1) + ' этаж из 7'
   stopAll()
   current = j
@@ -3046,8 +3124,7 @@ function facts() {
   if (j === 1) shelfIndex = state.runs?.[1]?.dish ?? 0
 
   if (j === 3) nextTrain = ((state.runs?.[3]?.set || 0) + 1) % 3
-  let primary =
-    j === 6 ? ctl(has ? 'Смотреть кино еще раз' : 'Смотреть премьеру', 'movie0') : ctl('К дому', 'home')
+  let primary = ctl(j === 6 ? 'К салюту' : 'К дому', 'home')
   let save =
     j < 3
       ? '<a download="NSD-' + (25 + j) + '.png" href="' + cards[j] + '">Сохранить PNG ↓</a>'
@@ -3061,7 +3138,7 @@ function facts() {
   let foot =
     j === 6
       ? ctl('Мои итоги', 'summary', 'mini')
-      : j < day
+      : !launch.free && j < day
         ? ctl('К окну ' + (25 + day) + ' декабря', 'today', 'mini')
         : ''
   display(
@@ -3084,7 +3161,7 @@ function facts() {
           'replay',
           'mini',
         )) +
-      (j === 6 && has ? ctl('К салюту', 'fire', 'mini') : '') +
+      (j === 6 ? ctl(has ? 'Смотреть фильм' : 'Смотреть премьеру', 'movie0', 'mini') : '') +
       '</div>' +
       revealExtra(j) +
       foot +
@@ -3264,7 +3341,7 @@ box.addEventListener('click', (e) => {
     return openDay(current, true)
   }
   if (a === 'start' || a === 'again') return begin(a === 'again')
-  if (a === 'goNow') return openDay(day)
+  if (a === 'goNow') return openDay(focusDay)
   if (a.startsWith('next')) return openDay(n)
   if (a === 'railhelp') return railHelp()
   if (a === 'trainReset') return trainStart()
@@ -3284,17 +3361,7 @@ box.addEventListener('click', (e) => {
     return
   }
   if (a === 'summary') return summary()
-  if (a === 'fire') {
-    if (day === 6 && unlocked(6) && !catFinal()) return openRoof()
-    closeBox()
-    focusDay = day
-    point = false
-    hunt = -1
-    drawHouse()
-    seek('top', true)
-    salute()
-    return
-  }
+  if (a === 'fire') return finalSalute()
   if (a === 'cardpng' || a === 'mypng') if (a === 'mypng' || unlocked(current)) return savePic(a === 'mypng')
 
   if (a.startsWith('pick')) {
@@ -3376,9 +3443,7 @@ document.addEventListener('keydown', (e) => {
     }
   } else if (e.key === 'Escape' && hunt >= 0) $('#cats').onclick()
   else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft')
-    selectDate(
-      Math.max(0, Math.min(6, (launch.preview ? day : focusDay) + (e.key === 'ArrowRight' ? 1 : -1))),
-    )
+    selectDate(Math.max(0, Math.min(6, focusDay + (e.key === 'ArrowRight' ? 1 : -1))))
 })
 
 $('#week').onclick = album
@@ -3529,15 +3594,19 @@ function renderDock13() {
           : changed[f]
       : mystery13[f]
   let subtitle = opening
-    ? 'Лена снимает фильм о соседях, а Мандарин утащил звезду. Каждый день – новая игра и инфографика'
+    ? 'Лена снимает фильм о соседях, а Мандарин утащил звезду. В каждом окне своя игра и инфографика'
     : seen
-      ? f < day
+      ? !launch.free && f < day
         ? 'Последнее открытое окно — ' + (25 + day) + ' декабря'
         : f === 6
           ? catFinal()
             ? 'С Новым годом!'
             : 'Осталось узнать, куда пропала звезда'
-          : tease13[f]
+          : launch.free
+            ? kitty
+              ? 'Ищи кота в окнах без дат'
+              : 'Карточка и история Мандарина в альбоме'
+            : tease13[f]
       : suspended[f]
         ? 'Игра сохранена на этом устройстве'
         : 'Новая игра и инфографика • ' + (f + 25) + ' декабря'
@@ -3574,7 +3643,7 @@ function renderDock13() {
       ? catFinal()
         ? 'Открытка дома'
         : 'Смотреть премьеру'
-      : f < day
+      : !launch.free && f < day
         ? 'К окну ' + (day + 25) + ' декабря'
         : 'Инфографика дня'
   dock13.className = (opening ? 'first13 ' : '') + ($('#friend').hidden ? '' : 'kitty13 ')
@@ -3590,15 +3659,26 @@ function renderDock13() {
     '</i></button>'
   $('#launch13').onclick = () => {
     if (seen && f === 6) return catFinal() ? celebration13() : openRoof()
-    if (seen && f < day) return goHome(day, true)
+    if (seen && !launch.free && f < day) return goHome(day, true)
     openDay(f)
+  }
+  if (catFinal()) {
+    const filmButton = document.createElement('button')
+    filmButton.id = 'filmReplay'
+    filmButton.textContent = 'Смотреть фильм'
+    filmButton.onclick = () => {
+      current = 6
+      game = {}
+      filmShow()
+    }
+    dock13.appendChild(filmButton)
   }
 }
 function postPreview13() {
   stopAll()
   mode = 'post'
-  current = day
-  let j = day,
+  current = focusDay
+  let j = focusDay,
     [h, b, a] = posts13[j],
     art =
       j === 0
@@ -4054,15 +4134,15 @@ function channelLink() {
 
 function selectDate(j) {
   if (!modal.hidden) return
-  if (launch.preview) return switchDay(j)
   if (j > day) return toast('Окно откроется ' + (25 + j) + ' декабря')
   if (j === focusDay) return openDay(j)
+  if (launch.free) return switchDay(j)
   firstVisit13 = false
   goHome(j)
 }
 
 function refreshCalendar() {
-  if (launch.preview) return
+  if (launch.free) return
   if (launch.latest < 0) return
   if (!$('#soon').hidden) {
     location.reload()
@@ -4095,7 +4175,7 @@ function initAdvent() {
     }
   } else {
     const j = launch.requested
-    switchDay(launch.preview ? (j ?? storedDay) : launch.latest, true)
+    switchDay(launch.free ? (j ?? storedDay) : launch.latest, true)
     togglePause()
     raf = requestAnimationFrame(motion)
     if (launch.post) postPreview13()
@@ -4109,7 +4189,7 @@ function initAdvent() {
     })
   }
   launch.connect()
-  if (!launch.preview) {
+  if (!launch.free) {
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) refreshCalendar()
     })

@@ -577,6 +577,33 @@ main {
 #launch13 i svg {
   width: 100%;
 }
+#dock:has(#filmReplay) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 8px;
+}
+#dock:has(#filmReplay) .dockCopy {
+  grid-column: 1 / -1;
+}
+#dock:has(#filmReplay) #launch13 i {
+  display: none;
+}
+#dock #filmReplay,
+#dock:has(#filmReplay) #launch13 {
+  padding: 6px;
+  font-size: clamp(14px, 3.8vw, 17px);
+  min-height: 46px;
+  margin-top: 10px;
+  border: 1.5px solid var(--inkline);
+  border-radius: 30px;
+  box-shadow: 0 2px var(--inkline);
+  font-weight: 670;
+  line-height: 1.1;
+}
+#dock #filmReplay {
+  background: var(--sun);
+  color: var(--inkline);
+}
 #dock #launch13:active,
 #tools .utility:active {
   transform: translateY(2px);

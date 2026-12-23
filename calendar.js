@@ -1,5 +1,6 @@
 'use strict'
-// Статический адвент. Параметр из поста выбирает игру, но не открывает будущие дни.
+// Для открытия по одной игре в день с 25 декабря поставь false.
+const allDaysOpen = true
 const launch = (() => {
   const params = new URLSearchParams(location.search)
   const tg = window.Telegram?.WebApp
@@ -9,6 +10,7 @@ const launch = (() => {
   const preview =
     local &&
     (params.get('preview') === '1' || (location.protocol === 'file:' && params.get('preview') !== '0'))
+  const free = allDaysOpen || preview
   const start =
     params.get('tgWebAppStartParam') ||
     tg?.initDataUnsafe?.start_param ||
@@ -18,6 +20,7 @@ const launch = (() => {
   const requested = /^(day_?)?(2[5-9]|3[01])$/.test(start) ? Number(start.slice(-2)) - 25 : null
   const midnight = Date.parse('2026-12-25T00:00:00+03:00')
   const calendar = {
+    free,
     preview,
     requested,
     inside,
@@ -26,10 +29,11 @@ const launch = (() => {
     channel: 'https://t.me/infact_russia',
     key: 'nsd-inf-act-advent-2026-' + (preview ? 'preview' : 'live'),
     get latest() {
+      if (free) return 6
       return Math.max(-1, Math.min(6, Math.floor((Date.now() - midnight) / 86400000)))
     },
     get archive() {
-      return !preview && Date.now() >= midnight + 7 * 86400000
+      return !free && Date.now() >= midnight + 7 * 86400000
     },
     back(open) {
       if (!inside || !tg.BackButton || !tg.isVersionAtLeast('6.1')) return

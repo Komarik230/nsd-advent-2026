@@ -1,23 +1,27 @@
-"""Play through all seven games against a locally served test build.
+"""Play through all seven games in regular mode on 23 December 2026.
 
 python -X utf8 test_advent.py http://localhost:8000/
 Pass an explicit width/height to exercise a small screen.
 """
 import argparse
 from collections import defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 import re
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from playwright.sync_api import sync_playwright
 
 
-def url_for_day(base, n):
+def url_for_day(base, n=None):
     p = urlsplit(base)
     if p.scheme != "file" and p.hostname not in ("localhost", "127.0.0.1", "::1"):
         raise ValueError("This test only runs against a local build.")
     query = dict(parse_qsl(p.query))
-    query.update(preview=1, day=n)
-    return urlunsplit(p._replace(query=urlencode(query)))
+    for key in ("preview", "post", "tgWebAppStartParam", "startapp", "day"):
+        query.pop(key, None)
+    if n is not None:
+        query["day"] = n
+    return urlunsplit(p._replace(query=urlencode(query), fragment=""))
 
 
 def phone_context(p, width, height, reduce, runner):
@@ -33,6 +37,8 @@ def phone_context(p, width, height, reduce, runner):
     # Test the standalone fallbacks without connecting a Telegram session.
     ctx.route("https://telegram.org/**", lambda route: route.abort())
     page = ctx.new_page()
+    # Noon in Moscow, before the first calendar date. Timers and animation still run.
+    page.clock.set_fixed_time(datetime(2026, 12, 23, 9, tzinfo=timezone.utc))
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
     page.set_default_timeout(5000)
@@ -79,6 +85,49 @@ def play(page, args):
         if option.count():
             option.first.tap()
 
+    def check_house():
+        page.goto(url_for_day(args.url), wait_until="domcontentloaded")
+        page.wait_for_selector("#house [data-level]")
+        assert page.evaluate("(!launch.preview || location.protocol === 'file:') && new Date().getDate() === 23")
+        opened = page.locator('#house .window.on[data-level]:enabled:not([aria-disabled="true"])')
+        assert sorted(opened.evaluate_all("els => els.map(el => +el.dataset.level)")) == list(range(7))
+        assert not page.locator("#nav .locked").count()
+        page.evaluate("() => document.fonts.ready.then(() => true)")
+
+        # Compare perceived brightness of the actual top sky color, irrespective of
+        # whether CSS exposes it as a hex or rgb() value.
+        brightness = """() => {
+            const ctx = document.createElement('canvas').getContext('2d')
+            const color = getComputedStyle(document.querySelector('main')).getPropertyValue('--sky0').trim()
+            if (!color || !CSS.supports('color', color)) throw new Error('Invalid --sky0: ' + color)
+            ctx.fillStyle = color
+            ctx.fillRect(0, 0, 1, 1)
+            const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
+            return .2126 * r + .7152 * g + .0722 * b
+        }"""
+        scape = page.locator("#scape")
+        scape.evaluate("el => el.scrollTo({top: el.scrollHeight, behavior: 'instant'})")
+        page.wait_for_function("""() => {
+            const el = document.querySelector('#scape')
+            return el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1
+        }""")
+        page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+        light = page.evaluate(brightness)
+        scape.evaluate("el => el.scrollTo({top: 0, behavior: 'instant'})")
+        page.wait_for_function(f"start => ({brightness})() < start - 10", arg=light)
+        dark = page.evaluate(brightness)
+        assert dark < light - 10, (light, dark)
+        print(f"23 Dec: all windows open, sky brightness {light:.1f} -> {dark:.1f}", flush=True)
+
+    def check_fireworks():
+        page.wait_for_selector("#modal", state="hidden")
+        page.wait_for_selector("#festival")
+        page.wait_for_function("""() => {
+            const c = document.querySelector('#burst');
+            return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x => x)
+        }""")
+
+    check_house()
     day(25)
     rows = page.locator(".row14")
     assert not page.locator("#box").get_by_text("Ход назад").count()
@@ -167,11 +216,17 @@ def play(page, args):
         tap(a)
         tap(b)
     done(31)
-    tap("movie0")
+    # The first visit to the roof must not require the movie or a manual click on a star.
+    page.locator('#box [data-act="close"]').filter(has_text="К дому").tap()
+    check_fireworks()
+    if args.images:
+        page.screenshot(path=str(Path.cwd().joinpath(f"week-{args.width}-31-fireworks.png")))
+    page.locator("#filmReplay").tap()
     for i in range(1,7):
         page.wait_for_selector("#box .movie13")
         page.locator(f'#box .primary[data-cmd="movie{i}"]').tap()
-    page.locator("button[data-star]").tap()
+    tap("fire")
+    page.locator("#launch13").tap()
     page.wait_for_selector("#box .party13")
     check_layout("31-party")
     if args.downloads:
@@ -180,13 +235,7 @@ def play(page, args):
         assert downloaded.value.suggested_filename.endswith(".png")
         assert downloaded.value.path().stat().st_size > 10000
     tap("fire")
-    page.wait_for_selector("#festival")
-    page.wait_for_function("""() => {
-        const c = document.querySelector('#burst');
-        return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x => x)
-    }""")
-    if args.images:
-        page.screenshot(path=str(Path.cwd().joinpath(f"week-{args.width}-31-fireworks.png")))
+    check_fireworks()
     page.locator("#week").tap()
     tap("summary")
     page.wait_for_selector("#box .sum11")

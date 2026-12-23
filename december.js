@@ -123,10 +123,7 @@ function sketchArrow() {
   return svg(38, 24, ln('M3 16Q17 8 33 11M23 3L35 11L26 21', '#fff7dd', 3.5))
 }
 
-function facade(day) {
-  const shades = ['#c96a51', '#bc5641', '#b85148', '#9e4451', '#853f4c', '#653852', '#463657']
-  document.documentElement.style.setProperty('--brick', shades[day])
-  document.documentElement.style.setProperty('--lamp-alpha', String(0.76 + day * 0.04))
+function facade() {
   if (!document.getElementById('lightline')) {
     const strand = document.createElement('div')
     strand.id = 'lightline'
