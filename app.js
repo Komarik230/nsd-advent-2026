@@ -659,7 +659,7 @@ const skyLayer = $('#skyLayer'),
   railway = $('#railway')
 let snowShift = 0,
   skyDepth = 0
-// Привязываем свет к центрам этажей. Даты внизу и ручная прокрутка
+// Привязываем свет к центрам этажей. Даты в меню и ручная прокрутка
 // используют одни и те же координаты, в том числе на высоких экранах.
 const bricks = ['c96a51', 'bc5641', 'b85148', '9e4451', '853f4c', '653852', '463657']
 const palette = days.map((colors, i) =>
@@ -690,6 +690,7 @@ function lightByHeight() {
     )
     style.setProperty('--' + name, '#' + rgb.map((c) => c.toString(16).padStart(2, '0')).join(''))
   })
+  style.setProperty('--facade-light', String(1 - level * 0.057))
   style.setProperty('--lamp-alpha', String(0.76 + level * 0.04))
   style.setProperty('--starlight', String(Math.max(0, (level - 1) * 0.12)))
   style.setProperty('--crescent', String(Math.max(0, Math.min(1, (level - 3) / 1.8))))
@@ -783,7 +784,7 @@ function outside() {
       let left = (i * 49 - 18 - layer * 21) * s,
         ht = h * ((layer ? 0.39 : 0.49) + (0.215 * ((i * 317 + 33 + layer * 19) % 83)) / 83),
         y = h - ht,
-        fac = ['#465887', '#537499', '#6e708e', '#705b74'][(i + layer) % 4],
+        fac = ['#34556b', '#4b7381', '#50727e', '#6b8291'][(i + layer) % 4],
         lights = ['#fce7bc', 'var(--lit1)', 'var(--lit2)', 'var(--lit3)', 'var(--lit4)'],
         unit = 11 * s
       a += group(
@@ -802,7 +803,7 @@ function outside() {
               ),
             ),
           ),
-        'opacity="' + (layer ? 0.91 : 0.48) + '"',
+        'opacity="' + (layer ? 0.81 : 0.42) + '"',
       )
     }
     if (layer === 0) {
@@ -817,29 +818,11 @@ function outside() {
   }
   drawRailway(w)
   parallax()
-  let roof =
-    rec(-5, 91, 410, 12, '#243047') +
-    rec(0, 100, 400, 5, '#26355075') +
-    rec(16, 77, 366, 14, '#48526a') +
-    rec(26, 45, 81, 42, '#3d485d') +
-    rec(20, 39, 90, 8, '#182b44') +
-    rec(52, 54, 30, 18, '#21283a') +
-    times(4, (i) => rec(55, 55 + i * 4, 23, 1, '#485777')) +
-    ln('M267 78V-19M237 2H298M245 -10H290M259 -15L293 9M327 77V31M317 36H332M110 52Q185 99 267 7', I, 2) +
-    rec(288, 57, 14, 28, '#4b5262') +
-    rec(285, 50, 20, 10, I) +
-    path('M-6 93Q11 82 45 85T111 84T170 87T240 83T323 83T405 84V94H-6Z', '#eff6ff') +
-    path('M20 40Q49 29 112 35V42H20ZM282 53Q296 42 305 50V54Z', '#f2f3ff') +
-    times(14, (i) =>
-      path(
-        'M' + (14 + i * 28) + ' 93l3 ' + (5 + ((i * 91) % 10)) + 'l3 -' + (5 + ((i * 91) % 10)) + 'Z',
-        '#d7e9ff',
-      ),
-    )
+  let roof = paperRoof()
   if (day === 6) roof += times(20, (i) => led(i * 20 + 8, 98, [Y, '#fd655e', F][i % 3], i))
   if (catFinal() && hiddenChapter() < 0)
     roof +=
-      cat(153, 85, 1.36) +
+      paperCatAt(148, 88, 74) +
       anim(
         'glow',
         dot(208, 56, 32, '#ffb82a33') +
@@ -851,7 +834,7 @@ function outside() {
   const canLight = day === 6 && hunt === 6 && !catFinal()
   if (canLight)
     roof +=
-      cat(153, 85, 1.36) +
+      paperCatAt(148, 88, 74) +
       star(208, 56, 24, '#324462') +
       star(208, 56, 19, '#e9be61') +
       star(208, 56, 15, '#465777')
@@ -859,57 +842,20 @@ function outside() {
     svg(400, 105, roof) +
     (catFinal() ? '<div id="festival">С Новым годом!</div>' : '') +
     (canLight ? '<button class="lightStar" aria-label="Зажечь звезду на крыше" data-star="1"></button>' : '')
-  let entry =
-    rec(0, 0, 400, 204, 'var(--brick)') +
-    rec(0, 0, 400, 3, '#24355644') +
-    rec(0, 160, 400, 44, '#455368') +
-    rec(128, 50, 144, 151, '#1d2e43') +
-    rec(141, 60, 118, 137, '#306056') +
-    rec(151, 73, 43, 70, '#f0b046') +
-    rec(206, 73, 43, 70, '#ffe4a0') +
-    ln('M172 73V143M228 73V143M151 109H194M206 109H249M200 57V191', I, 3) +
-    ln('M217 150v19', F, 4) +
-    rec(96, 43, 208, 14, '#24354c') +
-    rec(96, 35, 208, 10, '#f2f6fd', 5) +
-    rec(277, 77, 35, 27, '#154887', 3) +
-    '<text x="294" y="96" text-anchor="middle" font-size="17" font-weight="700" fill="#ffebc8">7</text>' +
-    rec(278, 119, 15, 22, I) +
-    rec(281, 123, 8, 4, '#8aa9ad') +
-    dot(284, 133, 2, F) +
-    dot(200, 25, 9, Y) +
-    dot(200, 25, 18, '#ffce5344') +
-    rec(107, 184, 186, 10, '#687997') +
-    rec(90, 194, 220, 10, '#9cacbd')
-  entry += pos(164, 74, fir(36, 69, 0.53), 1) + pos(104, 39, garland(2, 11), 1.28)
-  $('#entry').innerHTML = svg(400, 204, entry)
-  let VW = Math.max(415, (400 * w) / Math.max(1, building.clientWidth)),
-    center = VW * 0.5
-  let q =
-    path(
-      'M0 247Q' + (center - 160) + ' 245 ' + center + ' 279Q' + (center + 140) + ' 242 ' + VW + ' 247V305H0Z',
-      '#edf3fc',
-    ) + path('M0 282Q' + center + ' 266 ' + VW + ' 284V312H0Z', '#cbd9ee')
-  for (let i = 0; i < 5; i++) {
-    let x1 = center - 166 - i * 56,
-      x2 = center + 169 + i * 61
-    q += fir(x1, 259, 1.65 + i * 0.36, false) + fir(x2, 264, 1.89 + i * 0.31, false)
-  }
-  q += pos(
-    center - 142,
-    275,
-    dot(0, -21, 23, '#e1ecf6') +
-      dot(0, -56, 16, '#fcf7ee') +
-      dot(-5, -57, 1.4, I) +
-      dot(5, -57, 1.4, I) +
-      path('M0 -55L14 -51L0 -51Z', '#f08438') +
-      rec(-19, -45, 37, 7, R, 2) +
-      rec(6, -43, 6, 22, R) +
-      path('M-16 -64Q-4 -92 17 -65Z', R) +
-      dot(-2, -78, 4, F) +
-      ln('M-18 -31L-38 -45M18 -33L33 -50', '#824031', 2),
-    1,
+  $('#entry').innerHTML = paperEntry()
+  const VW = Math.max(415, (400 * w) / Math.max(1, building.clientWidth))
+  $('#vista').innerHTML = paperGarden(VW)
+}
+
+// Each 3 × 3 sheet uses the same order as the dates, starting with 25 December.
+function paperRoom(j, lit = true, kitty = false) {
+  const x = (j % 3) * 50
+  const y = Math.floor(j / 3) * 50
+  return (
+    '<span class="cutScene' + (lit ? ' warm' : '') + '" aria-hidden="true" style="--tile-x:' + x +
+    '%;--tile-y:' + y + '%"></span>' +
+    (kitty ? '<span aria-hidden="true" class="lookCat">' + winterCat() + '</span>' : '')
   )
-  $('#vista').innerHTML = svg(VW, 302, q)
 }
 
 function drawHouse() {
@@ -925,27 +871,13 @@ function drawHouse() {
       (on ? 'on ' : '') +
       (now ? 'today ' : '') +
       (now && !state.seen[j] ? 'target' : '') +
-      '" data-level="' +
-      j +
-      '" ' +
+      '" data-level="' + j + '" ' +
       (hunt >= 0 ? 'aria-disabled="true" tabindex="-1"' : '') +
-      ' aria-label="' +
-      (25 + j) +
-      ' декабря. ' +
-      (on ? titles[j] : 'Откроется позднее') +
-      '">' +
-      room(j, on, false, false) +
-      (!on && j === day + 1 && state.seen[day] ? peek13(day) : '') +
-      (now && !state.seen[j]
-        ? '<span class="pin">' +
-          (launch.free ? (j === 6 ? 'Финал' : 'Играть') : launch.archive ? 'Финал' : 'Сегодня') +
-          '</span><span class="spark" aria-hidden="true">' +
-          accentSpark() +
-          '</span>'
-        : '') +
+      ' aria-label="' + (25 + j) + ' декабря. ' +
+      (on ? titles[j] : 'Откроется позднее') + '">' +
+      paperRoom(j, on) +
       '<span class="date">' +
       (25 + j) +
-      (now ? '<small>дек</small>' : '') +
       (state.seen[j] && on ? ' ✓' : '') +
       '</span></button>'
     let kitty = hiddenChapter() >= 0 && route[focusDay] === j
@@ -958,7 +890,7 @@ function drawHouse() {
       hideouts[j][0] +
       (kitty ? ', Мандарин со звездой' : '') +
       '">' +
-      room(j, false, true, kitty) +
+      paperRoom(j, false, kitty) +
       '</button>'
     return (
       '<div class="level ' +
@@ -972,9 +904,7 @@ function drawHouse() {
           svg(300, 24, garland(1, 11) + pos(150, 0, garland(1, 11))) +
           '</div>'
         : '') +
-      '<span class="plaque">' +
-      (j + 1) +
-      '</span></div>'
+      '</div>'
     )
   })
   const active = focusDay
@@ -1182,7 +1112,22 @@ function followScroll() {
     firstVisit13 = false
     state.lastDay = next
     remember()
-    drawHouse()
+    // Keep windows under the finger and preserve keyboard focus when scrolling stops.
+    if (hiddenChapter() >= 0) drawHouse()
+    else {
+      for (const windowButton of document.querySelectorAll('#house [data-level]')) {
+        const index = Number(windowButton.dataset.level)
+        const active = index === next
+        windowButton.classList.toggle('today', active)
+        windowButton.classList.toggle('target', active && !state.seen[index])
+        windowButton.parentElement.classList.toggle('today', active)
+      }
+      for (const date of document.querySelectorAll('#nav [data-day]'))
+        date.setAttribute('aria-current', String(Number(date.dataset.day) === next))
+      todayEl.textContent = next + 25 + ' декабря    /    ' + (next + 1) + ' этаж из 7'
+      outside()
+      roofEvent()
+    }
     if (catFinal()) salute()
     else skyfx.clearRect(0, 0, W, H)
   }, 110)
@@ -1199,6 +1144,22 @@ sc.addEventListener(
   },
   { passive: true },
 )
+const menuButton = $('#menuToggle')
+const houseMenu = $('#houseMenu')
+function setHouseMenu(open) {
+  if (open && (!modal.hidden || $('main').hidden)) return
+  houseMenu.hidden = $('#menuShade').hidden = !open
+  menuButton.setAttribute('aria-expanded', String(open))
+  menuButton.setAttribute('aria-label', open ? 'Закрыть меню' : 'Меню')
+  $('main').inert = open
+  launch.back(open)
+  if (!open) menuButton.focus({preventScroll:true})
+}
+menuButton.onclick = () => setHouseMenu(houseMenu.hidden)
+$('#menuShade').onclick = () => setHouseMenu(false)
+houseMenu.addEventListener('click', e => {
+  if (e.target.closest('button')) setHouseMenu(false)
+}, true)
 $('#goUp').onclick = () => {
   let atTop = sc.scrollTop < Math.min(60, sc.clientHeight / 4)
   seek(atTop ? 'bottom' : 'top')
@@ -1230,7 +1191,10 @@ $('#premiere').onclick = () => {
 }
 $('#nav').onclick = (e) => {
   const n = e.target.closest('[data-day]')
-  if (n && modal.hidden) selectDate(+n.dataset.day)
+  if (!n || !modal.hidden) return
+  const j = +n.dataset.day
+  if (j > day) return selectDate(j)
+  openDay(j)
 }
 sc.addEventListener('click', (e) => {
   let b = e.target.closest('button')
@@ -1325,6 +1289,7 @@ let petN = 0
 let friendTimer
 friend.onclick = () => {
   if (hunt >= 0 || !modal.hidden) return
+  if (dock13.classList.contains('catBubble')) dock13.hidden = true
   const t = [3, 2, 0, 5, 6, 4, 1][petN % 7]
   petN++
   friend.innerHTML =
@@ -1362,28 +1327,22 @@ function paw11() {
   )
 }
 function gameTitle(j) {
-  let inPlay = j === 5
-  return (
-    '<div class="withPet"><h2>' +
-    titles[j] +
-    '</h2><button class="pet11" data-cmd="pet" aria-label="Погладить кота Мандарина"><span class="miniCat">' +
-    (inPlay ? paw11() : petArt(-1, false) + paw11()) +
-    '</span><span>Погладить</span></button></div><div id="mew" role="status" hidden></div>' +
-    ((j === 1 && game.dish) || (j === 3 && game.set) ? '' : say14(j))
-  )
+  const pet = '<button class="pet11" data-cmd="pet" aria-label="Погладить Мандарина"><span class="miniCat">' + petArt(-1, false) + '</span></button>'
+  return '<div class="withPet">' + (j === 5 ? '' : pet) + '<h2>' + titles[j] + '</h2></div><div id="mew" role="status" hidden></div>'
 }
 let petTimer11
 function pingPet(btn) {
   const pose = (petN++ + current) % 7
   let msg = $('#mew')
-  if (current !== 5) btn.querySelector('.miniCat').innerHTML = petArt(paused ? -1 : pose, false) + paw11()
+  if (current !== 5) btn.querySelector('.miniCat').innerHTML = petArt(paused ? -1 : pose, false)
 
   if (current === 5) {
     game.petted = true
     $('#bowl10').innerHTML = fillBowls(game)
   }
   msg.hidden = false
-  msg.textContent = '♥  ' + cameos[current]
+  msg.innerHTML = ((current === 1 && game.dish) || (current === 3 && game.set) || petN % 2 === 0)
+    ? '♥  ' + cameos[current] : say14(current)
   clearTimeout(petTimer11)
   petTimer11 = setTimeout(() => {
     msg.hidden = true
@@ -1391,8 +1350,8 @@ function pingPet(btn) {
     if (current === 5) {
       game.petted = false
       $('#bowl10').innerHTML = fillBowls(game)
-    } else if (btn.isConnected) btn.querySelector('.miniCat').innerHTML = petArt(-1, false) + paw11()
-  }, 2050)
+    } else if (btn.isConnected) btn.querySelector('.miniCat').innerHTML = petArt(-1, false)
+  }, 3200)
 }
 function revealExtra(j) {
   let html = ''
@@ -1619,7 +1578,7 @@ function fillBowls(g) {
   s += pos(
     175,
     114,
-    cat(0, 0, 1.42) +
+    paperCatAt(0, 0, 68) +
       (g.flying.length && paw ? ln('M8 -12 Q23 -15 26 -33', '#1d2136', 6) + dot(26, -34, 4, F) : ''),
     1,
     paw < 0 ? -1 : 1,
@@ -1655,14 +1614,11 @@ function citrusStart(saved = null) {
       fillBowls(g) +
       '</div><div class="weight11"><span>Твоя оценка</span><output for="pour10" id="pct11">' +
       g.amount * 2 +
-      '%</output></div><input type="range" min="0" max="50" step="1" id="pour10" aria-label="Доля мандаринов в декабре" aria-valuetext="' +
+      '%</output></div><div class="fruitSlider"><button class="step" data-cmd="minusFruit" aria-label="Убрать один мандарин">−</button><input type="range" min="0" max="50" step="1" id="pour10" aria-label="Доля мандаринов в декабре" aria-valuetext="' +
       g.amount * 2 +
       '%" value="' +
       g.amount +
-      '"><div class="fine10">' +
-      ctl('− 1 мандарин', 'minusFruit', 'alt') +
-      ctl('+ 1 мандарин', 'plusFruit', 'alt') +
-      '</div>' +
+      '"><button class="step" data-cmd="plusFruit" aria-label="Добавить один мандарин">+</button></div>' +
       actions(ctl('Сравнить с прогнозом', 'confirmFruit')),
     false,
   )
@@ -1754,7 +1710,7 @@ function filmStrip10(g) {
       6,
       (i) =>
         '<div>' +
-        (g.pairs.includes(i) ? room(i, true, false, false, true) : '<small>' + (i + 1) + '</small>') +
+        (g.pairs.includes(i) ? paperRoom(i) : '<small>' + (i + 1) + '</small>') +
         '</div>',
     ) +
     '</div>'
@@ -1934,28 +1890,13 @@ const dishes11 = [
 ]
 const services11 = [1, 2, 0, 3],
   serviceIcons = ['50% 0', '100% 0', '0 0', '0 100%']
+function paperProp(n) {
+  return '<span class="paperProp" aria-hidden="true" style="background-position:' +
+    ((n % 3) * 50) + '% ' + (Math.floor(n / 3) * 50) + '%"></span>'
+}
+
 function service13(i) {
-  let ice =
-    rec(0, 0, 144, 94, ['#24536a', '#215366', '#984842', '#345270'][i], 6) +
-    times(22, (k) => dot((k * 17) % 144, (k * 53) % 76, 1 + (k % 2) * 0.6, '#f8efcd99')) +
-    pos(-1, -2, garland(0, 10), 0.98) +
-    path('M0 86Q32 75 76 80Q102 76 144 84V94H0Z', '#e0edf8')
-  let art = [
-    rec(42, 46, 60, 34, '#b75139', 11) +
-      rec(34, 43, 76, 8, F, 4) +
-      rec(51, 35, 43, 8, Y, 4) +
-      rec(65, 29, 14, 8, Y, 3) +
-      dot(74, 62, 10, '#ffe7aa') +
-      ln('M51 33Q46 27 54 21M89 32Q97 25 89 18', F, 2),
-    fir(76, 83, 0.76, true, false) + gift(47, 84, 0.77, R) + gift(95, 82, 0.7, B),
-    gift(64, 80, 1.85, R) + gift(97, 84, 1.17, '#2c756d') + gift(33, 86, 0.89, B),
-    path('M45 50H93L88 82H50Z', '#b5deea') +
-      rec(41, 47, 55, 6, '#ebf6f7', 2) +
-      ln('M104 17L85 74', Y, 6) +
-      rec(69, 74, 32, 8, '#f27b57', 3) +
-      times(7, (n) => dot(47 + n * 6, 47 - 10 * (n % 2), 7, '#eaf5fbd9')),
-  ][i]
-  return svg(144, 94, ice + art, 'xMidYMid meet')
+  return paperProp([1, 3, 0, 2][i])
 }
 
 const towns11 = [
@@ -2005,6 +1946,7 @@ function win(ms = 0) {
   if (mode !== 'game') return
   let j = current,
     r = takeRun(j, game)
+  eyeScoring(j, r, game.prediction)
   launch.reward()
   ;(state.runs ??= {})[j] = r
 
@@ -2072,16 +2014,6 @@ function score11(j) {
   else if (extra) metric += ' · ' + extra
   return { metric, line, daily }
 }
-function result11(j) {
-  let s = score11(j)
-  let compare =
-    j === 5 && state.runs?.[5]
-      ? '<div class="bar13" aria-hidden="true"><i style="width:' + state.runs[5].q + '%"></i><b></b></div>'
-      : ''
-  return s.daily
-    ? '<div class="result12" role="status" aria-label="Твой результат">' + s.daily + '</div>' + compare
-    : ''
-}
 function dayResults11() {
   return Array.from({ length: day + 1 }, (_, j) => j)
     .filter(unlocked)
@@ -2098,9 +2030,9 @@ function summary() {
         '<section class="entry11"><small>' +
         (s.j + 25) +
         ' ДЕК · ' +
-        days11[s.j].toUpperCase() +
+        days11[s.j].toUpperCase() + (s.j >= 3 ? ' · ЭСКИЗ' : '') +
         '</small><b>' +
-        s.metric +
+        (Number.isInteger(state.runs?.[s.j]?.accuracy) ? state.runs[s.j].accuracy + ' из 100 · ' : '') + s.metric +
         '</b><p>' +
         s.line +
         '</p>' +
@@ -2108,11 +2040,12 @@ function summary() {
     )
     .join('')
   display(
-    '<div class="postcard sum11"><small>НА САМОМ ДЕЛЕ  /  25–31 ДЕКАБРЯ</small><h2>Твой декабрь в цифрах</h2><div class="scoreMeta11">Карточки · ' +
+    '<div class="postcard sum11"><small>НА САМОМ ДЕЛЕ  /  25–31 ДЕКАБРЯ</small><h2>Новый год на глаз</h2><div class="scoreMeta11">Карточки · ' +
       rows.length +
       '/7 &nbsp; Истории кота · ' +
       photos().length +
       '/7</div>' +
+      eyeSummary(rows) +
       (rows.length ? '<p class="lastScore11">Учитываем последнее прохождение каждого дня</p>' : '') +
       (contents ||
         storyArt(0, true) +
@@ -2160,7 +2093,7 @@ function paintSummary11(c) {
     let r = rows[i]
     c.fillStyle = '#365268'
     c.fillRect(83, pos, 913, 2)
-    put(25 + r.j + '  ' + days11[r.j], 84, pos + 43, 31, gold, 428)
+    put(25 + r.j + '  ' + days11[r.j] + (r.j >= 3 ? ' · Эскиз' : ''), 84, pos + 43, 31, gold, 428)
     c.textAlign = 'right'
     put(r.metric, 997, pos + 43, 31, cream, 468)
     c.textAlign = 'left'
@@ -2172,7 +2105,11 @@ function paintSummary11(c) {
     pos += 43
   }
   c.restore()
-  put('Твой декабрь в цифрах', 82, 203, 69)
+  const scores = rows.map(r => state.runs?.[r.j]?.accuracy).filter(Number.isInteger)
+  const title = scores.length
+    ? 'Новый год на глаз · ' + scores.reduce((s,n) => s+n,0) + ' из ' + (scores.length*100)
+    : 'Твой декабрь в цифрах'
+  put(title, 82, 203, 64)
   put(
     'Карточки  ' + visibleCards() + '/7     ·     Истории Мандарина  ' + photos().length + '/7',
     85,
@@ -2217,6 +2154,7 @@ const quiz = [
 ]
 const act = (s, t, c = 'primary') => '<button class="' + c + '" data-act="' + t + '">' + s + '</button>'
 function show(content) {
+  if (!houseMenu.hidden) setHouseMenu(false)
   document.body.classList.add('inside13')
   document.body.dataset.screen = mode
   $('#postLink').inert = true
@@ -2233,19 +2171,10 @@ function show(content) {
   $('#premiere').inert = true
   $('#toast').hidden = true
   box.scrollLeft = 0
-  box.innerHTML =
-    '<div class="line">' +
-    (mode === 'intro'
-      ? '<span class="kicker">25–31 ДЕКАБРЯ</span>'
-      : '<button class="back" data-act="close">‹ К дому</button>') +
-    '<span class="meta">' +
-    (['help', 'intro', 'summary', 'album', 'post', 'party'].includes(mode)
-      ? 'Новогодний адвент'
-      : mode === 'story'
-        ? 'Альбом Мандарина'
-        : current + 25 + ' декабря  /  ' + (current + 1) + '-й этаж') +
-    '</span></div>' +
-    content
+  const closeIcon = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M5 5l14 14M19 5 5 19"/></svg>'
+  const back = '<button class="back" data-act="close" aria-label="К дому">' + closeIcon + '<span class="srOnly">К дому</span></button>'
+  const date = mode === 'game' ? '<span class="meta">' + (current + 25) + ' декабря</span>' : ''
+  box.innerHTML = (mode === 'intro' ? '' : '<div class="line">' + date + back + '</div>') + content
   modal.scrollTop = 0
   box.querySelector('.back, .primary')?.focus({ preventScroll: true })
   launch.back(true)
@@ -2273,6 +2202,7 @@ function resumeGame(j) {
   game = suspended[j]
   delete suspended[j]
   mode = 'game'
+  if (game.forecasting && eyeQuestions[j]) return startForecast()
   if (j === 1) shelfIndex = game.dish
   if (j === 0) return lift()
   if (j === 1) return game.checkout ? priceQuestion() : fridge()
@@ -2398,12 +2328,12 @@ function helpHome() {
   mode = 'help'
   current = day
   display(
-    '<img class="adventCover" src="cover.webp" alt="На самом деле это адвент">' +
-      '<h2>Семь этажей до Нового года</h2><div class="steps"><div><b>1</b><span>' +
+    '<p class="storyIntro">Лена снимает фильм о соседях. Мандарин утащил с елки звезду. А ты можешь разобраться, как страна готовится к Новому году.</p>' +
+      '<h2>Новый год на глаз</h2><div class="steps"><div><b>1</b><span>' +
       (launch.free
-        ? 'Все семь окон открыты. Листай дом или выбери дату внизу. Чем выше этаж, тем темнее на улице.'
+        ? 'Все семь окон открыты. Листай дом или выбери дату в меню. Чем выше этаж, тем темнее на улице.'
         : 'С 25 по 31 декабря в доме загорается по окну в день. Листай дом и выбирай любую открытую дату.') +
-      '</span></div><div><b>2</b><span>Закончи игру, чтобы увидеть инфографику. Можно брать подсказки</span></div><div><b>3</b><span>Хочешь узнать, куда кот унес звезду? После игры загляни в окна без дат. Встретишь Мандарина – коснись его</span></div></div><p>Пройди игру за 31 декабря и закрой карточку, чтобы увидеть салют над домом.</p>' +
+      '</span></div><div><b>2</b><span>Сыграй и попробуй угадать цифру. Сравни ответ с данными и вызови друга</span></div><div><b>3</b><span>Хочешь узнать, куда кот унес звезду? После игры загляни в окна без дат. Встретишь Мандарина – коснись его</span></div></div><p>Пройди игру за 31 декабря и закрой карточку, чтобы увидеть салют над домом.</p>' +
       actions(ctl('К окну ' + (25 + focusDay) + ' декабря', 'goNow'), ctl('Альбом', 'album', 'alt')) +
       (launch.preview
         ? actions(ctl('Пост дня', 'demoPost', 'mini'), ctl('Сбросить демо', 'fresh', 'mini'))
@@ -2421,7 +2351,7 @@ function done(j = current) {
 
 function panel(content, keep = true) {
   mode = 'game'
-  display('<div class="game6">' + gameTitle(current) + content + '</div>', keep)
+  display('<div class="game6">' + gameTitle(current) + duelIntro(current) + content + '</div>', keep)
   storeGame13()
 }
 function cue(msg, warn = false) {
@@ -2429,9 +2359,9 @@ function cue(msg, warn = false) {
 }
 const toolBar = (undo, help, reset, off = false) =>
   '<div class="control">' +
-  (undo ? '<button data-cmd="' + undo + '" ' + (off ? 'disabled' : '') + '>↶ Ход назад</button>' : '') +
+  (undo ? '<button class="toolIcon" data-cmd="' + undo + '" aria-label="Ход назад" title="Ход назад" ' + (off ? 'disabled' : '') + '><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M4 11h10q7 0 7 8"/></svg></button>' : '') +
   (help ? ctl('Подсказка', help, 'tip') : '') +
-  (reset ? ctl('Заново', reset, 'plain') : '') +
+  (reset ? '<button class="toolIcon" data-cmd="' + reset + '" aria-label="Заново" title="Заново"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1 5M4 5v6h6"/></svg></button>' : '') +
   '</div>'
 function openDay(j, force = false) {
   if (j > day || j < 0 || (!launch.preview && j > launch.latest)) return
@@ -2448,7 +2378,10 @@ function openDay(j, force = false) {
   current = j
   game = {}
   modal.scrollTop = 0
-  if (!force && unlocked(j)) return facts()
+  if (!force && unlocked(j)) {
+    if (duelIntro(j) && !Number.isInteger(state.runs?.[j]?.accuracy)) return begin()
+    return facts()
+  }
   if (!force && suspended[j]) return resumeGame(j)
   begin()
 }
@@ -2602,7 +2535,7 @@ function fridge(msg = '') {
       '" aria-label="' +
       (i === 5 ? dishes11[g.dish].next : foods[i]) +
       '">' +
-      glyph(i === 5 ? 5 + g.dish : i) +
+      (i === 5 ? glyph(5 + g.dish) : paperProp(4 + i)) +
       '<span>' +
       (i === 5 ? ['Оливье', 'Шуба', 'Бутерброды'][g.dish] : foods[i]) +
       '</span></button>'
@@ -2627,7 +2560,7 @@ function fridge(msg = '') {
   let note =
     msg ||
     (p === -1
-      ? 'Освободи выделенный квадрат. Двигай продукты пальцем или стрелками'
+      ? 'Двигай продукты, чтобы освободить выделенный квадрат.'
       : available.some(Boolean)
         ? foods[p] + ' · сдвинь на одну клетку по стрелке'
         : 'Тесно! Выбери продукт рядом со свободной клеткой')
@@ -2651,7 +2584,7 @@ function fridge(msg = '') {
         'xMidYMid meet',
       ) +
       '</div></div>' +
-      (k !== undefined
+      (k !== undefined || p === -1
         ? ''
         : '<div class="arrows">' +
           dirs
@@ -2671,10 +2604,7 @@ function fridge(msg = '') {
             )
             .join('') +
           '</div>') +
-      toolBar('unSlide', 'coldhint', 'shelfReset', !g.moves.length) +
-      '<div class="fine">Ходов – ' +
-      g.moves.length +
-      ' · В конце – чек на четверых</div>',
+      toolBar('unSlide', 'coldhint', 'shelfReset', !g.moves.length),
   )
   let s = $('#shelf'),
     down = null
@@ -2921,7 +2851,7 @@ function movieStart() {
     ;[deck[i], deck[j]] = [deck[j], deck[i]]
   }
   game = { deck, open: [], pairs: [], turns: 0, busy: false, show: false }
-  memory('Открой два одинаковых кадра. Они попадут в фильм')
+  memory('Найди шесть пар одинаковых кадров.')
 }
 
 function memory(msg) {
@@ -2945,7 +2875,7 @@ function memory(msg) {
         (g.busy || up ? 'disabled' : '') +
         '>' +
         (up
-          ? room(n, true, false, false, true)
+          ? paperRoom(n)
           : '<span>' + svg(44, 44, star(22, 22, 18, Y) + star(22, 22, 8, R)) + '</span>') +
         (paired ? '<b>✓</b>' : '') +
         '</button>'
@@ -2953,8 +2883,7 @@ function memory(msg) {
     })
     .join('')
   panel(
-    cap('Найди 6 пар', g.pairs.length + ' из 6') +
-      filmStrip10(g) +
+    filmStrip10(g) +
       cue(msg) +
       '<div class="memory">' +
       cards +
@@ -2962,7 +2891,7 @@ function memory(msg) {
       (g.busy ? '' : ctl('Подсмотреть на 3 сек', 'peek', 'tip')) +
       '<b>Ходов – ' +
       g.turns +
-      '</b></div><div class="fine">После игры – инфографика о кино и премьера</div>',
+      '</b></div>',
   )
 }
 function flip(i) {
@@ -3062,20 +2991,6 @@ function post(j) {
 function article12(j) {
   return post(j)
 }
-function attribution12(j) {
-  let [name, url] = j < 3 ? [quiz[j].source, quiz[j].url] : draft[j - 3].slice(3, 5)
-  return (
-    '<div class="source12"><span>' +
-    (canSave13 ? '✓ В альбоме · ' : 'Сохранение недоступно · ') +
-    '' +
-    visibleCards() +
-    '/7</span><a class="source" aria-label="Источник – ' +
-    name +
-    '" href="' +
-    url +
-    '" target="_blank" rel="noreferrer">Источник ↗</a></div>'
-  )
-}
 const draft = [
   [
     'На праздники поездом',
@@ -3124,7 +3039,7 @@ function facts() {
   if (j === 1) shelfIndex = state.runs?.[1]?.dish ?? 0
 
   if (j === 3) nextTrain = ((state.runs?.[3]?.set || 0) + 1) % 3
-  let primary = ctl(j === 6 ? 'К салюту' : 'К дому', 'home')
+  let primary = j === 6 ? actions(ctl('К салюту', 'home')) : ''
   let save =
     j < 3
       ? '<a download="NSD-' + (25 + j) + '.png" href="' + cards[j] + '">Сохранить PNG ↓</a>'
@@ -3142,12 +3057,12 @@ function facts() {
         ? ctl('К окну ' + (25 + day) + ' декабря', 'today', 'mini')
         : ''
   display(
-    result11(j) +
-      article12(j) +
-      attribution12(j) +
-      (j === 1 ? priceResult() : '') +
-      actions(primary, save) +
-      '<div class="extras11 asks13">' +
+    eyeExplain(j, state.runs?.[j]) +
+      duelCompare(j) + primary +
+      duelActions(j) +
+      '<details class="dataFull"><summary>Вся инфографика</summary>' +
+      article12(j) + actions(save) + revealExtra(j) + '</details>' +
+      '<details class="otherActions"><summary>Ещё</summary><div class="extras11 asks13">' +
       ([0, 5].includes(j) ? ctl('Загадать другу ↓', 'friendcard13', 'mini') : '') +
       (bonus ||
         ctl(
@@ -3163,9 +3078,8 @@ function facts() {
         )) +
       (j === 6 ? ctl(has ? 'Смотреть фильм' : 'Смотреть премьеру', 'movie0', 'mini') : '') +
       '</div>' +
-      revealExtra(j) +
       foot +
-      channelLink(),
+      channelLink() + '</details>',
   )
 }
 function album() {
@@ -3275,6 +3189,10 @@ box.addEventListener('click', (e) => {
     g = game,
     n = Number(a.match(/\d+$/)?.[0] || 0)
   if (completion13 && a !== 'close') return
+  if (a === 'forecastConfirm' && mode === 'game' && game.forecasting) {
+    game.forecasting = false
+    return win()
+  }
   if (a === 'pet' && mode === 'game') return pingPet(t)
   if (current === 2 && mode === 'game' && a.startsWith('city_')) return cityAction(a)
   if (a.startsWith('price_') && current === 1 && mode === 'game' && g.checkout && quiz[1].a[n]) {
@@ -3429,6 +3347,15 @@ modal.addEventListener('click', (e) => {
   if (e.target === modal && mode !== 'game' && mode !== 'intro') leaveScreen()
 })
 document.addEventListener('keydown', (e) => {
+  if (!houseMenu.hidden) {
+    if (e.key === 'Escape') setHouseMenu(false)
+    if (e.key === 'Tab') {
+      const last = [...houseMenu.querySelectorAll('button')].filter(el=>el.offsetParent).at(-1)
+      if (e.shiftKey && document.activeElement === menuButton) { e.preventDefault(); last?.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); menuButton.focus() }
+    }
+    return
+  }
   if (!modal.hidden) {
     if (e.key === 'Escape') return leaveScreen()
     if (e.key === 'Tab') {
@@ -3541,7 +3468,7 @@ function scene14(n) {
   const [name] = neighbors14[n]
   return (
     '<div class="cut14"><div>' +
-    room(n, true, false, false, true) +
+    paperRoom(n) +
     '</div><div>' +
     storyArt(n) +
     '</div></div><span class="cast14">' +
@@ -3570,110 +3497,44 @@ function peek13(j) {
   return '<span class="peek13" aria-hidden="true">' + svg(150, 150, s) + '</span>'
 }
 function renderDock13() {
-  const f = focusDay,
-    seen = unlocked(f),
-    kitty = hiddenChapter() >= 0,
-    opening = firstVisit13 && !seen,
-    top = hunt === 6
-  dock13.hidden = top
+  const f = focusDay
+  const kitty = hiddenChapter() >= 0
+  const top = hunt === 6
+  const finale = catFinal()
   $('#go').hidden = !top
   $('#premiere').hidden = true
   document.body.classList.toggle('roof13', top)
-  document.body.classList.toggle('ended13', catFinal())
-  $('#friend').hidden = top || kitty || catFinal() || !modal.hidden
+  document.body.classList.toggle('ended13', finale)
+  $('#friend').hidden = top || kitty || finale || !modal.hidden
+  dock13.hidden = top
+  dock13.className = ''
+  dock13.replaceChildren()
   if (top) return
-  let headline = opening
-    ? 'Куда кот унес звезду?'
-    : seen
-      ? kitty
-        ? clues13[route[f]]
-        : f === 6
-          ? catFinal()
-            ? 'Звезду видно со всего двора!'
-            : 'Мандарин ждет на премьере'
-          : changed[f]
-      : mystery13[f]
-  let subtitle = opening
-    ? 'Лена снимает фильм о соседях, а Мандарин утащил звезду. В каждом окне своя игра и инфографика'
-    : seen
-      ? !launch.free && f < day
-        ? 'Последнее открытое окно — ' + (25 + day) + ' декабря'
-        : f === 6
-          ? catFinal()
-            ? 'С Новым годом!'
-            : 'Осталось узнать, куда пропала звезда'
-          : launch.free
-            ? kitty
-              ? 'Ищи кота в окнах без дат'
-              : 'Карточка и история Мандарина в альбоме'
-            : tease13[f]
-      : suspended[f]
-        ? 'Игра сохранена на этом устройстве'
-        : 'Новая игра и инфографика • ' + (f + 25) + ' декабря'
-  if (!seen && !opening && !suspended[f]) subtitle = neighbors14[f][1]
-  if (seen && kitty)
-    headline = [
-      'Мандарин в цветах?',
-      'Кто шуршит за банками?',
-      'Под торшером два уха!',
-      'Мандарин за книгами?',
-      'Кто мурлычет под часами?',
-      'У снеговика чей-то хвост!',
-      'Кто там за красной кружкой?',
-    ][route[f]]
-  if (seen && kitty && f === 0)
-    headline =
-      [
-        'Хвост за цветком!',
-        'Хвост за банками!',
-        'Под торшером усы!',
-        'Хвост за книгами!',
-        'Под часами два уха!',
-        'За снеговиком два уха!',
-        'Усы за красной кружкой!',
-      ][route[f]] + ' Погладь кота'
-  if (!canSave13) subtitle = 'Прогресс доступен, пока открыта игра'
-  let action = !seen
-    ? suspended[f]
-      ? 'Продолжить игру'
-      : opening
-        ? 'Играть · ' + (25 + f) + ' декабря'
-        : play13[f]
-    : f === 6
-      ? catFinal()
-        ? 'Открытка дома'
-        : 'Смотреть премьеру'
-      : !launch.free && f < day
-        ? 'К окну ' + (day + 25) + ' декабря'
-        : 'Инфографика дня'
-  dock13.className = (opening ? 'first13 ' : '') + ($('#friend').hidden ? '' : 'kitty13 ')
-  dock13.innerHTML =
-    '<div class="dockCopy"><strong>' +
-    headline +
-    '</strong><small>' +
-    subtitle +
-    '</small></div><button type="button" id="launch13">' +
-    action +
-    ' <i>' +
-    sketchArrow() +
-    '</i></button>'
-  $('#launch13').onclick = () => {
-    if (seen && f === 6) return catFinal() ? celebration13() : openRoof()
-    if (seen && !launch.free && f < day) return goHome(day, true)
-    openDay(f)
-  }
-  if (catFinal()) {
-    const filmButton = document.createElement('button')
-    filmButton.id = 'filmReplay'
-    filmButton.textContent = 'Смотреть фильм'
-    filmButton.onclick = () => {
+  if (finale) {
+    dock13.className = 'finalButtons'
+    dock13.innerHTML = '<button id="launch13">Открытка</button><button id="filmReplay">Смотреть фильм</button>'
+    $('#launch13').onclick = celebration13
+    $('#filmReplay').onclick = () => {
       current = 6
       game = {}
       filmShow()
     }
-    dock13.appendChild(filmButton)
+    return
   }
+  if (kitty) {
+    dock13.className = 'clueBubble'
+    dock13.textContent = ['Ищи кота за цветком', 'Ищи кота за банками', 'Кот прячется под торшером', 'Ищи кота за книгами', 'Ищи кота под часами', 'Ищи кота за снеговиком', 'Ищи кота за красной кружкой'][route[f]]
+    return
+  }
+  let hint = ''
+  if (!canSave13) hint = 'Прогресс сохранится только до закрытия игры'
+  else if (firstVisit13 && !unlocked(f)) hint = eyeHooks[f].join(' ') + ' Жми ' + (25 + f)
+  else if (!unlocked(f) && suspended[f]) hint = 'Продолжим? Нажми на окно ' + (25+f)
+  dock13.hidden = !hint
+  dock13.className = 'catBubble'
+  dock13.textContent = hint
 }
+
 function postPreview13() {
   stopAll()
   mode = 'post'
@@ -3752,7 +3613,16 @@ function finish13(j) {
     let cue = gamebox.querySelector('.cue')
     if (cue) cue.textContent = words[j]
   }
-  win(paused ? 0 : j === 3 ? 890 : 790)
+  if (eyeQuestions[j]) {
+    game.forecasting = true
+    if (!unlocked(j)) {
+      ;(state.drafts ??= {})[j] = game
+      remember()
+    }
+    if (paused) return startForecast()
+    return later(startForecast, 560)
+  }
+  win(paused ? 0 : 790)
 }
 function tinyFace13(id) {
   const hair = ['#efe2ce', '#c67336', '#5c3134', '#734130', '#733b2e', '#2d2935', '#e2a253', '#66382a'][id],
@@ -4074,12 +3944,9 @@ function motion(t) {
 function togglePause() {
   parallax()
   document.body.classList.toggle('pause', paused)
-  $('#audio').innerHTML = svg(
-    20,
-    20,
-    paused ? path('M5 3L17 10L5 17Z', F) : rec(4, 3, 4, 14, F, 1) + rec(12, 3, 4, 14, F, 1),
-  )
-  $('#audio').setAttribute('aria-label', paused ? 'Включить движение' : 'Остановить движение')
+  const label = paused ? 'Включить анимацию' : 'Остановить анимацию'
+  $('#audio').setAttribute('aria-label', label)
+  $('#audio').textContent = label
   if (day === 6) salute()
 }
 $('#audio').onclick = () => {
@@ -4116,14 +3983,6 @@ function priceQuestion() {
   )
 }
 
-function priceResult() {
-  const q = quiz[1],
-    choice = state.runs?.[1]?.price
-  if (!Number.isInteger(choice)) return ''
-  const verdict = choice === q.correct ? 'Верно!' : 'Твой ответ — ' + q.a[choice]
-  return '<p class="receipt"><strong>' + verdict + '</strong> ' + q.note + '</p>'
-}
-
 function channelLink() {
   return (
     '<a class="channel" target="_blank" rel="noopener noreferrer" href="' +
@@ -4158,6 +4017,7 @@ function initAdvent() {
   setPreviewTools()
   if (!launch.preview && launch.latest < 0) {
     $('main').hidden = true
+    $('header').hidden = true
     $('footer').hidden = true
     todayEl.textContent = 'Новогодний адвент'
     $('#soon').hidden = false

@@ -21,6 +21,9 @@ let html = read('index.html')
   .replaceAll('cover.webp', cover)
   .replaceAll('rs-news.woff2', font)
   .replaceAll('icon.svg', embed('icon.svg', 'image/svg+xml'))
+for (const name of ['lit.webp', 'dark.webp', 'stage.webp', 'props.webp']) {
+  html = html.replaceAll(name, embed(name, 'image/webp'))
+}
 for (const n of [25, 26, 27]) {
   const file = 'day' + n + '.png'
   html = html.replaceAll(file, embed(file, 'image/png'))

@@ -1,0 +1,61 @@
+#box .duelIntro, #box .duelCompare, #box .duelNotice {
+  font-size: 14px;
+  line-height: 1.25;
+  color: #40585b;
+}
+#box .duelIntro {margin: 3px 0 9px; font-weight: 540}
+#box .duelCompare {margin: 1px 0 10px}
+#box .duelCompare strong {
+  display: block;
+  color: var(--nsd-green);
+  font-size: 16px;
+  margin-bottom: 2px;
+  font-weight: 680;
+}
+#box .duel {text-align: center; margin-top: 5px}
+#box .duel [hidden] {display: none}
+#box .duel button, #box .duel a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  color: var(--nsd-green);
+  font-weight: 580;
+  font-size: 15px;
+  line-height: 1.2;
+  text-decoration: none;
+}
+#box .duel .duelInvite {
+  width: 100%;
+  background: #f1e7d4;
+  border-radius: 5px;
+  font-size: 16px;
+  gap: 10px;
+}
+#box .duelInvite::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.7px 1.7px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+#box .duelInvite[aria-expanded=true]::after {transform: translateY(2px) rotate(225deg)}
+#box .duelLinks {display: flex; flex-wrap: wrap; justify-content: space-evenly}
+#box .duel .duelLinks > * {padding:6px; background:none}
+#box .duelNotice:not(:empty) {margin: 2px 0 8px}
+#box .duel textarea {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  color: var(--nsd-green);
+  background: #fffdf7;
+  border: 1px solid #7e968c;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 16px;
+  user-select: text;
+  -webkit-user-select: text;
+  resize: vertical;
+}

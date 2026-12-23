@@ -51,7 +51,8 @@ const launch = (() => {
       if (tg.isVersionAtLeast('7.7')) tg.disableVerticalSwipes?.()
       if (tg.isVersionAtLeast('6.1'))
         tg.BackButton?.onClick(() => {
-          if (!modal.hidden) leaveScreen()
+          if (!houseMenu.hidden) setHouseMenu(false)
+          else if (!modal.hidden) leaveScreen()
         })
       document.addEventListener('click', (event) => {
         const link = event.target.closest('a[href]')

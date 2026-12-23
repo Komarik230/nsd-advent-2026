@@ -73,10 +73,26 @@ def play(page, args):
         check_layout(f"{n}-game")
         print("Opened", n, flush=True)
 
+    def forecast(n):
+        prediction = {25: "5.4", 28: "7.3", 29: "2", 31: "10.3"}[n]
+        slider = page.locator("#box input#forecastRange")
+        slider.wait_for(state="visible")
+        slider.fill(prediction)
+        assert slider.input_value() == prediction
+        if n == 25:
+            page.reload(wait_until="domcontentloaded")
+            slider.wait_for(state="visible")
+            assert slider.input_value() == prediction, "Forecast was not restored"
+        check_layout(f"{n}-forecast")
+        tap("forecastConfirm")
+
     def done(n):
-        page.wait_for_selector("#box .graphic")
+        page.wait_for_selector("#box .storyReveal")
+        page.wait_for_selector("#box details.dataFull:not([open]) .graphic", state="attached")
         page.wait_for_function("() => document.querySelector('#box .graphic')?.naturalWidth > 0")
         assert page.evaluate("j => !!state.seen[j]", n-25)
+        accuracy = page.evaluate("j => state.runs[j].accuracy", n-25)
+        assert type(accuracy) in (int, float) and 0 <= accuracy <= 100, (n, accuracy)
         check_layout(f"{n}-result")
         print("Collected", n, page.locator("#box").inner_text().splitlines()[:5], flush=True)
 
@@ -89,10 +105,28 @@ def play(page, args):
         page.goto(url_for_day(args.url), wait_until="domcontentloaded")
         page.wait_for_selector("#house [data-level]")
         assert page.evaluate("(!launch.preview || location.protocol === 'file:') && new Date().getDate() === 23")
-        opened = page.locator('#house .window.on[data-level]:enabled:not([aria-disabled="true"])')
+        opened = page.locator('#house .window.on[data-level]:visible:enabled:not([aria-disabled="true"])')
         assert sorted(opened.evaluate_all("els => els.map(el => +el.dataset.level)")) == list(range(7))
         assert not page.locator("#nav .locked").count()
         page.evaluate("() => document.fonts.ready.then(() => true)")
+
+        toggle = page.locator("#menuToggle")
+        controls = ("#nav", "#week", "#audio", "#help", "#goUp")
+
+        def verify_menu(is_open):
+            toggle.wait_for(state="visible")
+            for selector in controls:
+                page.locator(selector).wait_for(state="visible" if is_open else "hidden")
+            expanded = toggle.get_attribute("aria-expanded")
+            if expanded is not None:
+                assert expanded == str(is_open).lower()
+
+        verify_menu(False)
+        toggle.tap()
+        verify_menu(True)
+        assert page.locator("#nav [data-day]:visible").count() == 7
+        toggle.tap()
+        verify_menu(False)
 
         # Compare perceived brightness of the actual top sky color, irrespective of
         # whether CSS exposes it as a hex or rgb() value.
@@ -117,6 +151,12 @@ def play(page, args):
         page.wait_for_function(f"start => ({brightness})() < start - 10", arg=light)
         dark = page.evaluate(brightness)
         assert dark < light - 10, (light, dark)
+        # A dated window itself opens its game, independently of the menu and deep links.
+        first_window = page.locator('#house .window.on[data-level="0"]')
+        first_window.scroll_into_view_if_needed()
+        first_window.tap()
+        page.wait_for_selector("#box .game6 .row14")
+        assert page.evaluate("current === 0")
         print(f"23 Dec: all windows open, sky brightness {light:.1f} -> {dark:.1f}", flush=True)
 
     def check_fireworks():
@@ -135,6 +175,7 @@ def play(page, args):
     rows.nth(0).tap()
     assert page.evaluate("game.steps") == [1, 3, 2, 0]
     rows.nth(1).drag_to(rows.nth(3))
+    forecast(25)
     done(25)
     assert page.evaluate("state.runs[0].n") == 2
 
@@ -149,7 +190,7 @@ def play(page, args):
         [...document.querySelectorAll('#box button')].some(b=>b.innerText.includes('11,6'))""")
     price()
     done(26)
-    tap("home")
+    tap("close")
     # Find this chapter's hidden cat and verify that the photo has been added.
     cat = page.locator('[data-side][aria-label*="Мандарин"]')
     if cat.count():
@@ -174,7 +215,22 @@ def play(page, args):
     assert all(abs(q-z/1047*100)<0.001 for q,z in zip(shares,[1047,397,315,111,84]))
     tap("city_open")
     done(27)
-    tap("home")
+    page.locator('[data-duel="toggle"]').tap()
+    telegram = page.locator('.duelLinks a').get_attribute('href')
+    from urllib.parse import parse_qs, urlsplit
+    invitation = parse_qs(urlsplit(telegram).query)
+    assert urlsplit(telegram).hostname == 't.me'
+    assert parse_qs(urlsplit(invitation['url'][0]).query) == {'day': ['27'], 'duel': ['67']}
+    if args.downloads:
+        with page.expect_download() as downloaded:
+            page.locator('[data-duel="story"]').tap()
+        assert downloaded.value.suggested_filename == 'NSD-27-story.png'
+        image_header = downloaded.value.path().read_bytes()[:24]
+        assert int.from_bytes(image_header[16:20], 'big') == 1080
+        assert int.from_bytes(image_header[20:24], 'big') == 1920
+    page.locator('.dataFull > summary').tap()
+    page.locator('.dataFull .graphic').wait_for(state='visible')
+    tap("close")
     assert page.locator(".new-deco").count() == 1
 
     day(28)
@@ -185,6 +241,7 @@ def play(page, args):
         page.locator("#box .seats button.suggest").tap()
         if not page.locator("#box .seats").count() or page.evaluate("() => !!game.complete"):
             break
+    forecast(28)
     done(28)
 
     day(29)
@@ -192,6 +249,7 @@ def play(page, args):
     assert len(calls) == 6 and calls[0] == 2, calls
     for k in calls[1:]:
         tap(f"dial{k}")
+    forecast(29)
     done(29)
 
     day(30)
@@ -215,6 +273,7 @@ def play(page, args):
     for a, b in pairs.values():
         tap(a)
         tap(b)
+    forecast(31)
     done(31)
     # The first visit to the roof must not require the movie or a manual click on a star.
     page.locator('#box [data-act="close"]').filter(has_text="К дому").tap()
@@ -236,6 +295,7 @@ def play(page, args):
         assert downloaded.value.path().stat().st_size > 10000
     tap("fire")
     check_fireworks()
+    page.locator("#menuToggle").tap()
     page.locator("#week").tap()
     tap("summary")
     page.wait_for_selector("#box .sum11")
